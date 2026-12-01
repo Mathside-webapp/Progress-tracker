@@ -3,15 +3,15 @@
    Provides app-shell caching, a graceful offline fallback, and controlled updates. */
 
 // Previous deployment cache: mathside-pwa-v46-create-class-theme.
-const CACHE_NAME = 'mathside-pwa-v47-dashboard-mobile-fixes';
+const CACHE_NAME = 'mathside-pwa-v47.1-missing-only-restore';
 const CACHE_PREFIX = 'mathside-pwa-';
 
 const APP_SHELL = [
   './css/teacher-mobile-fixes-v47.css?v=47.0',
   './css/teacher-create-theme-v46.css?v=46.0',
   './js/teacher-create-theme-v46.js?v=46.0',
-  './js/app.js?v=46.0-class-theme-creation',
-  './js/v12-archive-features.js?v=46.0-class-theme-creation',
+  './js/app.js?v=47.1-missing-only-restore',
+  './js/v12-archive-features.js?v=47.1-missing-only-restore',
   './css/teacher-art-v44.css?v=44.0',
   './js/teacher-class-designs-v44.js?v=45.0',
   './assets/teacher-art-v44/activities.png',
@@ -58,7 +58,7 @@ const APP_SHELL = [
   './css/teacher-v36-polish.css?v=36.0',
   './css/teacher-performance-design-b-v37.css?v=37.0',
   './assets/teacher-performance-v37/performance-header.png',
-  './js/v15-performance-tasks.js?v=44.0',
+  './js/v15-performance-tasks.js?v=47.1-missing-only-restore',
   './assets/teacher-section-headers-v34/01-dashboard-hd.png',
   './assets/teacher-section-headers-v34/02-classes-hd.png',
   './assets/teacher-section-headers-v33/01-dashboard.png',
@@ -256,9 +256,9 @@ const APP_SHELL = [
   './assets/empty-states/competencies.png',
   './assets/empty-states/archive.png',
   './assets/empty-states/records.png',
-  './js/app.js?v=24.39-cleared-to-do',
-  './js/student-v8.js?v=24.39-cleared-to-do',
-  './js/v10-features.js?v=24.39-bell-to-do',
+  './js/app.js?v=47.1-missing-only-restore',
+  './js/student-v8.js?v=47.1-missing-only-restore',
+  './js/v10-features.js?v=47.1-missing-only-restore',
   './js/design-v9.js?v=9',
   './js/pwa.js?v=30.0-safe-refresh',
   './js/push-notifications.js?v=24.38-student-alerts',
@@ -266,13 +266,13 @@ const APP_SHELL = [
   './css/v14-layout-fixes.css?v=14.0',
   './css/v15-performance-calendar.css?v=15.11',
   './css/performance-class-mode.css?v=2',
-  './js/v12-archive-features.js?v=24.39-clear-confirm',
-  './js/v15-performance-tasks.js?v=24.23-class-leader-rating'
+  './js/v12-archive-features.js?v=47.1-missing-only-restore',
+  './js/v15-performance-tasks.js?v=47.1-missing-only-restore'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll([...new Set(APP_SHELL)]))
   );
 });
 

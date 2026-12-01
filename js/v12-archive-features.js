@@ -476,8 +476,10 @@
     try {
       await withLoading(
         allPerformance ? 'Unarchiving performance task…' : 'Unarchiving activity…',
-        'Restoring the task only. Old submissions, proof files, and feedback cannot be recovered; saved Class Record scores and statuses stay in Excel export.',
+        'Reopening for students without a recorded submission only. Existing Class Record scores and statuses stay protected.',
         async () => {
+          const {data: version, error: migrationError} = await db.rpc('mathside_missing_only_restore_version');
+          if (migrationError || version !== 'missing-only-restore-v1') throw new Error('Install sql/Mathside-Missing-Only-Restore.sql in Supabase before restoring activities.');
           const now = Date.now();
           const scheduledIds = assignments
             .filter(a => a.publish_at && new Date(a.publish_at).getTime() > now)
@@ -503,7 +505,7 @@
         }
       );
       toast(
-        allPerformance ? 'Performance task restored without old submissions. Saved scores remain in Class Record export.' : 'Activity restored without old submissions. Saved scores remain in Class Record export.',
+        allPerformance ? 'Performance task reopened for students without a record only.' : 'Activity reopened for students without a record only.',
         'success',
         'Unarchived'
       );

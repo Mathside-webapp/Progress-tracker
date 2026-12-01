@@ -764,6 +764,7 @@
     const preserved = savedClassRecordValue(assignment, studentId, snapshots, archivedScores);
     // Archived team memberships and submissions were deliberately deleted.
     // The durable score/status snapshot supplies this cell in the export.
+    if (assignment.reopened_missing_only && preserved) return preserved;
     if (assignment.status === 'archived') return preserved || { value: '—', note: '' };
     const ownSubmission = state.submissions.find(s => s.assignment_id === assignment.id && s.student_id === studentId);
     if ((assignment.collaboration_mode || 'individual') === 'individual') {
@@ -868,6 +869,7 @@
       const values = workAssignments.map(a => {
         if (workType === 'pt') return performanceTaskExportScore(a, student.id, performanceData, archivedScores, archivedSnapshots).value;
         const preserved = savedClassRecordValue(a, student.id, archivedSnapshots, archivedScores);
+        if (a.reopened_missing_only && preserved) return preserved.value;
         if (a.status === 'archived') return preserved ? preserved.value : (archivedUnavailable ? 'Unavailable' : '—');
         const sub = state.submissions.find(x => String(x.assignment_id) === String(a.id) && String(x.student_id) === String(student.id));
         if (!sub) return preserved ? preserved.value : '—';
@@ -1000,7 +1002,8 @@
           const scoreValues = writtenAssignments.map(a => {
             const sub = state.submissions.find(s => String(s.assignment_id) === String(a.id) && String(s.student_id) === String(student.id));
             const preserved = savedClassRecordValue(a, student.id, archivedSnapshots, archivedScores);
-            if (a.status === 'archived') return preserved ? preserved.value : '—';
+            if (a.reopened_missing_only && preserved) return preserved.value;
+        if (a.status === 'archived') return preserved ? preserved.value : '—';
             if (!sub) return preserved ? preserved.value : '—';
             const numericScore = submissionNumericScore(sub);
             if (numericScore !== null) return numericScore;

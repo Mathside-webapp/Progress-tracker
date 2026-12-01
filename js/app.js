@@ -635,12 +635,16 @@ function studentHasRecordedSubmission(assignmentId, studentId = state.user?.id) 
 
 // Scheduled, archived, and unpublished work must never produce "unfinished"
 // reminders. The teacher can still find archived grades in student history.
+function studentRestoreLocked(assignment) {
+  return Boolean(assignment?.reopened_missing_only && studentHasRecordedSubmission(assignment.id));
+}
 function studentNeedsToSubmit(assignment) {
   if (!assignment || assignment.status !== 'published' || assignment.archived_at) return false;
   const release = assignment.publish_at ? new Date(assignment.publish_at).getTime() : 0;
   if (Number.isFinite(release) && release > Date.now()) return false;
   // A teacher-cleared submission needs attention again, even if older
   // archived/history records still contain a completed-credit entry.
+  if (studentRestoreLocked(assignment)) return false;
   if (studentClearedSubmission(assignment.id)) return true;
   return !studentHasRecordedSubmission(assignment.id);
 }
@@ -1270,9 +1274,10 @@ async function loadStudentData() {
     }
     return rows;
   }
-  const [studentScores, studentHistory] = await Promise.all([
+  const [studentScores, studentHistory, studentSnapshots] = await Promise.all([
     readOwnArchive('mathside_archived_scores','assignment_id,student_id,score,archived_at'),
-    readOwnArchive('mathside_submission_history','assignment_id,student_id,status,submitted_at,archived_at')
+    readOwnArchive('mathside_submission_history','assignment_id,student_id,status,submitted_at,archived_at'),
+    readOwnArchive('mathside_class_record_snapshots','assignment_id,student_id,score,display_status,archived_at')
   ]);
   // Clearing deletes the original response, so keep the red To Do notice
   // in a private RLS-protected table, separate from the 7-day bell.
@@ -1294,6 +1299,11 @@ async function loadStudentData() {
     if ((data||[]).length<500) break;
   }
   state.clearedSubmissions = clearedRows;
+  // Class Record snapshots include pending/not-rated submissions and zero scores.
+  for (const row of studentSnapshots) {
+    if (row.score != null && !studentScores.some(s => s.assignment_id === row.assignment_id)) studentScores.push(row);
+    if (!studentHistory.some(h => h.assignment_id === row.assignment_id)) studentHistory.push({...row, status:row.score != null ? 'graded' : 'submitted'});
+  }
   state.archivedScores = studentScores;
   state.submissionHistory = studentHistory;
 
@@ -3877,7 +3887,7 @@ function formatStudentDate(value) {
 
 function studentClearedSubmission(assignmentId) {
   // A new live response always supersedes the prior cleared attempt.
-  if (submissionFor(assignmentId)) return null;
+  if (submissionFor(assignmentId) || studentRestoreLocked(assignmentById(assignmentId))) return null;
   return (state.clearedSubmissions || []).find(row => String(row.assignment_id) === String(assignmentId)) || null;
 }
 
@@ -4072,8 +4082,9 @@ function renderStudentAssignments() {
         statusClass = 'status-todo';
       }
     }
-    const canSubmit = a.status !== 'archived' && (!submitted || (Boolean(a.allow_resubmission) && Boolean(submitted?.resubmit_allowed)));
-    const actionLabel = a.status === 'archived' ? 'Archived' : submitted ? (canSubmit ? 'Submit again' : 'Submitted') : overdue ? 'Submit late' : 'Open task';
+    if (studentRestoreLocked(a)) { status = 'Submitted · Record saved'; statusClass = 'status-submitted'; }
+    const canSubmit = a.status !== 'archived' && !studentRestoreLocked(a) && (!submitted || (Boolean(a.allow_resubmission) && Boolean(submitted?.resubmit_allowed)));
+    const actionLabel = studentRestoreLocked(a) ? 'Submission closed' : a.status === 'archived' ? 'Archived' : submitted ? (canSubmit ? 'Submit again' : 'Submitted') : overdue ? 'Submit late' : 'Open task';
     return `<article class="assignment-card student-task-card ${taskState}">
       <div class="assignment-thumb">${a.image_url ? activityReferenceMarkup(a) : iconSvg('calculator', 'assignment-line-icon')}</div>
       <div class="student-task-body">
@@ -4226,6 +4237,7 @@ document.addEventListener('click', event => {
   if (!btn || btn.disabled) return;
   const assignment = assignmentById(btn.dataset.answerAssignment);
   if (!assignment) return;
+  if (assignment.status !== 'published' || studentRestoreLocked(assignment) || (studentHasRecordedSubmission(assignment.id) && !submissionFor(assignment.id) && !studentClearedSubmission(assignment.id))) return toast('Your previous submission is recorded. This activity is closed for you.', 'orange');
   activeStudentAssignment = assignment;
   $('#answerAssignmentTitle').textContent = assignment.title;
   $('#answerInstructions').textContent = assignment.instructions || '';
@@ -4289,6 +4301,7 @@ $('#answerForm').addEventListener('submit', async event => {
   event.preventDefault();
   if (!requireSupabase() || !activeStudentAssignment || state.profile?.role !== 'student') return;
   if (isPerformanceTask(activeStudentAssignment)) return;
+  if (studentRestoreLocked(assignmentById(activeStudentAssignment.id) || activeStudentAssignment)) return toast('Your previous submission is recorded. This activity is closed for you.', 'orange');
   const qs = questionsFor(activeStudentAssignment.id);
   const answers = qs.map(q => {
     const answer = q.question_type === 'mcq'

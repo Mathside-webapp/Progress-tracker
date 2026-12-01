@@ -1930,8 +1930,8 @@
       const st=archived && history?.graded ? {label:'Graded · Archived',cls:'archived'}
         : archived && history?.submitted ? {label:'Submitted · Archived',cls:'archived'}
         : performanceStatus(a);
-      const canNewAttempt = !sub || Boolean(sub.resubmit_allowed);
-      const primary = archived ? '<span class="v8-history-tag">Saved record</span>'
+      const canNewAttempt = !studentRestoreLocked(a) && (!sub || Boolean(sub.resubmit_allowed));
+      const primary = archived || studentRestoreLocked(a) ? '<span class="v8-history-tag">Record saved · Submission closed</span>'
         : sub ? `<button type="button" class="v8-view-button" data-preview-response="${esc(sub.id)}">View</button>`
         : studentHasRecordedSubmission(a.id) ? '<span class="v8-history-tag">Record saved</span>'
         : `<button type="button" class="v8-view-button" data-submit-performance="${esc(a.id)}">Open</button>`;
@@ -1957,6 +1957,7 @@
 
   async function openStudentPerformanceTask(id) {
     const a = assignmentById(id); if (!a || !isPerformanceTask(a)) return;
+    if (a.status !== 'published' || studentRestoreLocked(a)) return toast('Your previous submission is recorded. This task is closed for you.', 'orange');
     activePerformanceTaskId = id;
     $('#performanceStudentTitle').textContent = a.title;
     $('#performanceStudentInstructions').textContent = a.instructions || '';
@@ -2042,6 +2043,7 @@
     event.preventDefault();
     if (!requireSupabase() || state.profile?.role !== 'student') return;
     const a = assignmentById(activePerformanceTaskId); if (!a) return;
+    if (studentRestoreLocked(a)) return toast('Your previous submission is recorded. This task is closed for you.', 'orange');
     const existing = submissionFor(a.id);
     if (a.status === 'archived') return toast('This performance task has been archived.', 'orange');
     if (existing && !existing.resubmit_allowed) return toast('Your teacher must allow another attempt before you can resubmit.', 'orange');

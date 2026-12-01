@@ -22,7 +22,9 @@ const context={state,Date};
 vm.createContext(context);
 vm.runInContext(`
 function submissionFor(assignmentId,studentId=state.user.id){return state.submissions.find(s=>s.assignment_id===assignmentId&&s.student_id===studentId)}
+function assignmentById(id){return state.assignments?.find(a=>a.id===id)}
 ${extract('studentHasRecordedSubmission')}
+${extract('studentRestoreLocked')}
 ${extract('studentClearedSubmission')}
 ${extract('studentAssignmentState')}
 ${extract('studentNeedsToSubmit')}
@@ -39,3 +41,19 @@ state.submissions=[];
 state.clearedSubmissions=[];
 assert.equal(context.studentAssignmentState(active),'submitted','Recorded history without a clear is still submitted');
 console.log('PASS: clearing overrides history and overdue, and resubmitting restores Submitted state');
+
+// Reopened tasks override stale clearing flags, but ordinary tasks retain them.
+active.reopened_missing_only=true; state.assignments=[active];
+state.clearedSubmissions=[{assignment_id:'A'}];
+assert.equal(context.studentRestoreLocked(active),true);
+assert.equal(context.studentAssignmentState(active),'submitted');
+assert.equal(context.studentNeedsToSubmit(active),false);
+state.submissionHistory=[];state.archivedScores=[{assignment_id:'A',student_id:'learner',score:0}];
+assert.equal(context.studentRestoreLocked(active),true,'Zero is a recorded grade');
+assert.equal(context.studentNeedsToSubmit(active),false);
+state.archivedScores=[];state.clearedSubmissions=[];
+assert.equal(context.studentRestoreLocked(active),false,'Blank record is eligible');
+assert.equal(context.studentNeedsToSubmit(active),true);
+state.submissions=[{assignment_id:'A',student_id:'learner',resubmit_allowed:true}];
+assert.equal(context.studentRestoreLocked(active),true,'First reopened submission closes the task');
+console.log('PASS: reopened tasks protect history, zero scores and newly submitted work');
