@@ -1954,7 +1954,7 @@
     const matching = activeFilter ? tasks.filter(task => studentAssignmentState(task) === activeFilter) : tasks;
     const archived = activeFilter === 'submitted' ? tasks.filter(task => studentAssignmentState(task) === 'archived') : [];
     list.innerHTML = matching.length ? matching.map(renderRow).join('') :
-      `<div class="v8-empty"><b>${tasks.length ? 'No matching performance tasks.' : 'No performance tasks yet.'}</b>${tasks.length ? 'Select another status to see your work.' : 'Your teacher’s tasks will appear here once posted.'}</div>`;
+      window.MathsideStudent.emptyTasks('performance tasks', activeFilter, tasks.length > 0);
     if (archived.length) list.insertAdjacentHTML('beforeend', `<details class="ms-student-card"><summary>Archived performance tasks</summary>${archived.map(renderRow).join('')}</details>`);
   }
   window.renderStudentPerformanceTasks = renderStudentPerformanceTasks;

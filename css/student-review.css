@@ -176,9 +176,35 @@ body.v8-student-active::before, body.v8-student-active::after { display: none !i
 .ms-student-chip { display: inline-block; margin-top: 8px; background: #e8f2ff; color: #285b9f; border-radius: 20px; padding: 5px 10px; font-size: .78rem; font-weight: 750; }
 @keyframes student-review-appear { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
-#studentApp.v8-shell .student-panel-view.active { animation: student-review-appear .26s ease both; }
+@keyframes student-review-panel-in { from { transform: translateY(4px); } to { transform: none; } }
+#studentApp.v8-shell .student-panel-view.active { animation: student-review-panel-in .22s ease-out; }
 .ms-student-home-grid, .ms-student-task-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin-bottom: 16px; }
 .ms-student-task-grid { grid-template-columns: minmax(0,2.1fr) minmax(215px,.93fr); align-items: start; }
+#studentApp .ms-student-task-grid .v8-activity-row {
+  grid-template-columns: 44px minmax(0,1.5fr) minmax(0,.9fr) minmax(0,.85fr) minmax(0,1fr);
+  gap: 10px;
+  padding: 13px 14px;
+}
+#studentApp .ms-student-task-grid .v8-activity-row > :is(.v8-history-tag,.v8-status,.v8-view-button,.v8-resubmit) {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+#studentApp .ms-student-task-grid .v8-activity-row > :is(.v8-status,.v8-view-button) { padding-inline: 9px; }
+#studentApp .ms-student-task-grid .v8-empty {
+  border: 1px solid var(--student-border);
+  border-radius: var(--student-radius);
+  padding: 24px 20px;
+}
+@media (min-width: 760px) and (max-width: 1090px) {
+  #studentApp .ms-student-task-grid .v8-activity-row { grid-template-columns: 44px minmax(0,1fr) minmax(0,1fr); }
+  #studentApp .ms-student-task-grid .v8-activity-row > .v8-task-icon { grid-column: 1; grid-row: 1 / 3; }
+  #studentApp .ms-student-task-grid .v8-activity-row > .v8-task-title { grid-column: 2 / -1; }
+  #studentApp .ms-student-task-grid .v8-activity-row > .v8-due { grid-column: 2 / -1; }
+  #studentApp .ms-student-task-grid .v8-activity-row > .v8-status { grid-column: 2; }
+}
 .ms-student-card {
   min-width: 0;
   border: 1px solid var(--student-border);
@@ -253,9 +279,25 @@ body.v8-student-active::before, body.v8-student-active::after { display: none !i
 .ms-student-trend-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 12px; font-size: .82rem; }
 .ms-student-trend-row progress { grid-column: 1/-1; }
 #studentApp progress { width: 100%; height: 9px; accent-color: var(--student-orange); }
+#studentApp :is(.ms-student-trend-row progress,#studentReviewMastery) {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--student-peach);
+}
+#studentApp :is(.ms-student-trend-row progress,#studentReviewMastery)::-webkit-progress-bar { background: var(--student-peach); }
+#studentApp :is(.ms-student-trend-row progress,#studentReviewMastery)::-webkit-progress-value { background: var(--student-orange); border-radius: 10px; }
+#studentApp :is(.ms-student-trend-row progress,#studentReviewMastery)::-moz-progress-bar { background: var(--student-orange); border-radius: 10px; }
 #studentApp #studentReviewMastery { accent-color: #69ae83; }
+#studentApp #studentReviewMastery::-webkit-progress-value { background: #69ae83; }
+#studentApp #studentReviewMastery::-moz-progress-bar { background: #69ae83; }
 #studentReviewMasteryLabel { margin-top: 6px; }
 #studentApp [data-student-panel-view="grades"] > .ms-student-card, #studentReviewSkillProgress { margin-bottom: 16px; }
+.ms-student-feedback-note + .ms-student-feedback-note { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--student-border); }
+.ms-student-feedback-note p { overflow-wrap: anywhere; white-space: pre-wrap; }
+#studentApp #studentGradeList .v8-feedback-row { grid-template-columns: 46px minmax(0,1fr) auto; }
 
 #studentApp .ms-journey { border-color: #cee3ec; background: #eaf4ff; }
 #studentApp .ms-journey .ms-journey-banner { background: transparent; color: #285b9f; padding: 11px 14px; }
@@ -295,6 +337,16 @@ body.v8-student-active::before, body.v8-student-active::after { display: none !i
   .ms-student-welcome .ms-student-mascot { width: 22%; right: 6px; }
   .ms-student-chip { margin-top: 5px; font-size: .71rem; }
   .ms-student-home-grid, .ms-student-task-grid { grid-template-columns: minmax(0,1fr); gap: 13px; margin-bottom: 13px; }
+  #studentApp .ms-student-task-grid .v8-activity-row {
+    grid-template-columns: 36px minmax(0,1fr) minmax(0,1fr) !important;
+    gap: 7px;
+  }
+  #studentApp .ms-student-task-grid .v8-activity-row > .v8-task-title,
+  #studentApp .ms-student-task-grid .v8-activity-row > .v8-due { grid-column: 2 / -1; }
+  #studentApp .ms-student-task-grid .v8-activity-row > .v8-status { grid-column: 2; }
+  #studentApp .ms-student-task-grid .v8-activity-row > :is(.v8-history-tag,.v8-view-button) { grid-column: 3; grid-row: 3; }
+  #studentApp .ms-student-task-grid .v8-activity-row > .v8-task-icon { grid-column: 1; grid-row: 1 / 3; width: 36px; height: 36px; }
+  #studentApp #studentGradeList .v8-feedback-row { grid-template-columns: 32px minmax(0,1fr) auto !important; gap: 8px; }
   .ms-student-card { padding: 13px 14px; }
   .ms-student-card h2, .ms-student-list-heading { font-size: 1.06rem; }
   .ms-student-task-types button { padding-inline: 5px; font-size: .81rem; }

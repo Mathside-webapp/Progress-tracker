@@ -57,7 +57,7 @@
 <link rel="stylesheet" href="css/teacher-art-v44.css?v=44.0"/>
 <link rel="stylesheet" href="css/teacher-create-theme-v46.css?v=46.0"/>
 <link rel="stylesheet" href="css/teacher-mobile-fixes-v47.css?v=47.0"/>
-<link rel="stylesheet" href="css/student-review.css?v=1"/>
+<link rel="stylesheet" href="css/student-review.css?v=2"/>
 
 </head>
 <body>
@@ -494,7 +494,14 @@
     <section class="ms-student-card "><h2><img class="ms-student-icon" src="assets/student-review/icons/grades.png" alt="">Score Trend</h2><div id="studentReviewTrend" class="ms-student-trend"></div></section>
     <section class="ms-student-card "><h2><img class="ms-student-icon" src="assets/student-review/icons/grades.png" alt="">Recent Scores</h2><div data-ms-recent-scores></div></section>
   </div>
-  <section class="v8-feedback v8-paper"><header class="v8-section-heading"><h2><img class="ms-student-icon" src="assets/student-review/icons/feedback.png" alt="">Teacher Feedback</h2><span class="v8-sr" id="studentGradedCount">0 graded</span></header><div class="v8-feedback-list" id="studentGradeList"></div></section>
+  <section class="ms-student-card ms-student-grade-feedback" aria-labelledby="studentGradeFeedbackTitle">
+    <h2 id="studentGradeFeedbackTitle"><img class="ms-student-icon" src="assets/student-review/icons/feedback.png" alt="">Teacher Feedback</h2>
+    <div id="studentReviewGradeFeedback"></div>
+  </section>
+  <section class="v8-feedback v8-paper" aria-labelledby="studentGradedWorkTitle">
+    <header class="v8-section-heading"><h2 id="studentGradedWorkTitle"><img class="ms-student-icon" src="assets/student-review/icons/grades.png" alt="">Graded Work</h2><span class="v8-sr" id="studentGradedCount">0 graded</span></header>
+    <div class="v8-feedback-list" id="studentGradeList"></div>
+  </section>
 </section>
 <section class="student-panel-view v10-student-feature" data-student-panel-view="todo" hidden>
   <header class="ms-student-banner" data-scene="todo">
@@ -1184,13 +1191,13 @@
   </section>
 </dialog>
 <script src="js/competency-tracker.js?v=42.0-teacher-competencies&amp;student-review=1"></script>
-<script src="js/student-v8.js?v=47.1-missing-only-restore&amp;student-review=1"></script>
+<script src="js/student-v8.js?v=47.1-missing-only-restore&amp;student-review=2"></script>
 <script src="js/v10-features.js?v=47.1-missing-only-restore"></script>
 <script src="js/design-v9.js?v=9"></script>
 <script src="js/pwa.js?v=30.0-safe-refresh"></script>
 <script src="js/push-notifications.js?v=24.38-student-alerts"></script>
 <script src="js/v12-archive-features.js?v=47.1-missing-only-restore"></script>
-<script src="js/v15-performance-tasks.js?v=47.1-missing-only-restore&amp;student-review=1"></script>
+<script src="js/v15-performance-tasks.js?v=47.1-missing-only-restore&amp;student-review=2"></script>
 <script src="js/friendly-editors.js?v=1"></script>
 <script src="js/orange-exact-forms.js?v=3"></script>
 <script src="js/teacher-preview-match-v24.31.js?v=41.0"></script>

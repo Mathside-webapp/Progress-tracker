@@ -4,15 +4,20 @@
   const shell = document.getElementById('studentApp');
   const iconPaths = {
     task:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h5"/>',
-    calendar:'<rect x="3" y="5" width="18" height="17" rx="2"/><path d="M7 2v6M17 2v6M3 11h18"/>',
-    check:'<circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/>'
+    calendar:'<rect x="3" y="5" width="18" height="17" rx="2"/><path d="M7 2v6M17 2v6M3 11h18"/>'
   };
   const icon = name => `<svg class="v8-icon" viewBox="0 0 24 24" aria-hidden="true">${iconPaths[name] || iconPaths.task}</svg>`;
   const empty = (title,body) => `<div class="v8-empty"><b>${esc(title)}</b>${esc(body)}</div>`;
+  function emptyTasks(label, filter, hasTasks, searching = false) {
+    if (!hasTasks) return empty(`No ${label} yet.`, `Your teacher’s ${label} will appear here once posted.`);
+    if (searching) return empty(`No matching ${label}.`, 'Try another search term or status.');
+    const status = { ongoing: 'pending', submitted: 'submitted', missed: 'missed' }[filter];
+    return empty(`No ${status || 'matching'} ${label}.`, 'Select another status to see your work.');
+  }
   const date = value => value && Number.isFinite(new Date(value).getTime()) ? new Date(value) : null;
   const formatDate = value => date(value) ? new Intl.DateTimeFormat('en',{month:'short',day:'numeric',year:'numeric'}).format(date(value)) : '';
   const startedKey = () => `mathside:v8:started:${state.user?.id || 'guest'}`;
-  let expandedFeedback=false;
+  let expandedGrades=false;
   function readLocal(key,fallback=null) { try {return JSON.parse(localStorage.getItem(key)) ?? fallback;} catch {return fallback;} }
   function startedIds() { const ids=readLocal(startedKey(),[]);return Array.isArray(ids)?ids.filter(x=>typeof x==='string'):[]; }
   function kind(a) {
@@ -138,14 +143,14 @@
       const grade=(archived||locked)&&progress?.graded&&progress.score!==null
         ? `<small>Saved grade: ${esc(String(progress.score))}${progress.maximum>0?` / ${progress.maximum}`:''} points</small>` : '';
       return `<article class="v8-activity-row ${archived?'is-archived':''} ${cleared?'is-cleared':''}"><span class="v8-task-icon ${k.color}">${icon('task')}</span><div class="v8-task-title"><b>${esc(a.title)}</b><small>${esc(k.label)}</small>${grade}</div>${due(a)}<span class="v8-status ${s.key}">${esc(s.label)}</span>${archived||locked?'<span class="v8-history-tag">Record saved · Submission closed</span>':`<button type="button" class="v8-view-button" ${action} aria-label="${cleared?'Open for resubmission':'View'} ${esc(a.title)}">${cleared?'Resubmit':'View'}</button>`}${sub && !archived && !locked && sub.resubmit_allowed?`<button class="v8-resubmit" data-answer-assignment="${esc(a.id)}">Submit new attempt</button>`:''}${cleared?`<div class="v8-cleared-reason"><b>Reason for clearing:</b><p>${esc(cleared.reason_text || 'Your teacher cleared this submission.')}</p>${cleared.teacher_note?`<p><b>Teacher note:</b> ${esc(cleared.teacher_note)}</p>`:''}</div>`:''}</article>`;
-    }).join(''):empty(writtenAssignments.length?'No matching activities.':'No activities yet.',writtenAssignments.length?'Try another search term or filter.':'Your teacher’s activities will appear here.');
+    }).join(''):emptyTasks('activities', studentTaskFilter, writtenAssignments.length + oldCompleted.length > 0, Boolean(needle));
   }
   function renderGrades() {
     renderMetrics();
     const graded=studentActivityProgress().filter(p => p.graded)
       .sort((a,b)=>(date(b.when)?.getTime()||0)-(date(a.when)?.getTime()||0));
     $('#studentGradedCount').textContent=`${graded.length} graded`;
-    $('#studentGradeList').innerHTML=graded.length?(expandedFeedback?graded:graded.slice(0,3)).map(p=>{
+    $('#studentGradeList').innerHTML=graded.length?(expandedGrades?graded:graded.slice(0,3)).map(p=>{
       const a=p.assignment,k=kind(a||{}),when=p.when;
       const archived=p.archived;
       const pct=p.percent===null?'—':`${Math.round(p.percent)}%`;
@@ -153,13 +158,15 @@
       const titleMarkup=p.live && !archived
         ? `<button type="button" data-preview-response="${esc(p.live.id)}" title="View your response">${esc(label)}</button>`
         : `<b>${esc(label)}</b>`;
-      const feedback=p.live?.feedback || (archived
-        ? 'Archived result saved. Original answers and attachments are no longer available.'
-        : 'Your teacher has reviewed this activity.');
       const extra=archived?'<span class="v8-history-tag">Archived result</span>':'';
       const scoreTitle=p.score===null?'Saved grade':`${p.score} of ${p.maximum || 'unknown'} points`;
-      return `<article class="v8-feedback-row ${archived?'v8-archived-result':''}"><span class="v8-task-icon ${k.color}">${icon('task')}</span><div class="v8-feedback-title">${titleMarkup}<time>${esc(formatDate(when) || 'Date unavailable')}</time>${extra}</div><div class="v8-feedback-score"><span>Score</span><strong title="${esc(scoreTitle)}">${pct}</strong>${p.percent===null&&p.score!==null?`<small>${esc(String(p.score))} pts</small>`:''}</div><div class="v8-feedback-message">${icon('check')}<p>${esc(feedback)}</p></div></article>`;
-    }).join('')+(graded.length>3?`<button type="button" class="v8-more-feedback" data-v8-action="all-feedback">${expandedFeedback?'Show recent feedback':`View all feedback (${graded.length})`}</button>`:''):empty('Your feedback will appear here.','Complete an activity. Once your teacher reviews it, you’ll see your score and comments here.');
+      return `<article class="v8-feedback-row ${archived?'v8-archived-result':''}"><span class="v8-task-icon ${k.color}">${icon('task')}</span><div class="v8-feedback-title">${titleMarkup}<time>${esc(formatDate(when) || 'Date unavailable')}</time>${extra}</div><div class="v8-feedback-score"><span>Score</span><strong title="${esc(scoreTitle)}">${pct}</strong>${p.percent===null&&p.score!==null?`<small>${esc(String(p.score))} pts</small>`:''}</div></article>`;
+    }).join('')+(graded.length>3?`<button type="button" class="v8-more-feedback" data-v8-action="all-grades">${expandedGrades?'Show recent grades':`View all grades (${graded.length})`}</button>`:''):empty('No graded work yet.','Your scores will appear here after your teacher reviews your work.');
+    const comments = graded.filter(item => item.live?.feedback?.trim());
+    $('#studentReviewFeedback').textContent = comments[0]?.live.feedback || 'Your teacher’s recent comments will appear here.';
+    $('#studentReviewGradeFeedback').innerHTML = comments.length ? comments.map(item =>
+      `<article class="ms-student-feedback-note"><h3>${esc(item.assignment?.title || 'Reviewed activity')}</h3><p>${esc(item.live.feedback)}</p></article>`
+    ).join('') : '<p>No teacher comments yet.</p>';
   }
   const reviewIcon = name => `<img class="ms-student-icon" src="assets/student-review/icons/${name}.png" alt="">`;
   const goalOptions = [
@@ -210,9 +217,6 @@
       const percent = Math.round(item.percent);
       return `<div class="ms-student-trend-row"><span>${esc(title)}</span><strong>${percent}%</strong><progress aria-label="${esc(title)}" value="${percent}" max="100">${percent}%</progress></div>`;
     }).join('') || '<p>Your score trend will appear after your work is reviewed.</p>';
-    const feedback = studentActivityProgress().filter(item => item.live?.feedback)
-      .sort((a,b) => (date(b.when)?.getTime() || 0) - (date(a.when)?.getTime() || 0))[0];
-    $('#studentReviewFeedback').textContent = feedback?.live.feedback || 'Your teacher’s recent comments will appear here.';
   }
   function renderDueCards() {
     const nextTasks = upcomingTasks();
@@ -283,7 +287,7 @@
       window.renderStudentPerformanceTasks?.();
     }
     const action=event.target.closest('[data-v8-action]')?.dataset.v8Action;
-    if(action==='all-feedback'){expandedFeedback=!expandedFeedback;renderGrades();}
+    if(action==='all-grades'){expandedGrades=!expandedGrades;renderGrades();}
     if(action==='upcoming')toast('This activity is not open yet. Your teacher will make it available on its scheduled date.');
     if(action==='archived')toast('This activity has been archived. You can still view it, but you can no longer upload or submit answers.', 'orange', 'Activity archived');
     if(action==='copy-username'){
@@ -299,7 +303,7 @@
     }
   });
   new MutationObserver(()=>syncPanel()).observe(shell,{attributes:true,attributeFilter:['hidden']});
-  window.MathsideStudent={render,renderIdentity,renderActivities,renderGrades,syncPanel};
+  window.MathsideStudent={render,renderIdentity,renderActivities,renderGrades,syncPanel,emptyTasks};
   window.MathsideDesign={render};
   if(state.profile?.role==='student')render();
   else syncPanel();
