@@ -1,0 +1,316 @@
+/* Student styling for the live Mathside workspace. */
+body.v8-student-active {
+  padding: 0 !important;
+  background: #ffbf80 !important;
+  overflow-x: clip;
+  overflow-y: visible;
+}
+body.v8-student-active::before, body.v8-student-active::after { display: none !important; }
+
+#studentApp.v8-shell {
+  --student-ink: #17223e;
+  --student-muted: #536079;
+  --student-orange: #f57b19;
+  --student-peach: #ffebd8;
+  --student-border: #e7e8ed;
+  --student-shadow: 0 3px 0 #e8b38558;
+  --student-radius: 19px;
+  --student-max: 1280px;
+  --student-nav-height: 63px;
+  display: block !important;
+  isolation: isolate;
+  overflow: visible !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 100dvh;
+  margin: 0 !important;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--student-ink);
+  background: linear-gradient(148deg,#ffd099 0%,#ffbf80 46%,#ffab63 100%) !important;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+#studentApp.v8-shell[hidden], #studentApp [hidden] { display: none !important; }
+#studentApp.v8-shell::before {
+  content: "";
+  position: fixed;
+  inset: auto 0 0;
+  z-index: -1;
+  height: clamp(250px,44vh,380px);
+  background: url("../assets/student-review/backgrounds/student-waves.png") center bottom / 100% 100% no-repeat;
+  pointer-events: none;
+}
+#studentApp .v8-workspace { background: transparent !important; min-width: 0; }
+#studentApp .v8-workspace::before { content: none; }
+#studentApp .v8-main {
+  width: 100%;
+  max-width: var(--student-max);
+  min-height: calc(100dvh - 68px);
+  margin: auto;
+  padding: 19px 26px 32px !important;
+  background: transparent !important;
+  overflow: visible;
+}
+
+#studentApp .ms-student-header {
+  position: sticky;
+  top: 0;
+  z-index: 16;
+  background: white;
+  border-bottom: 1px solid var(--student-border);
+}
+.ms-student-header-inner {
+  max-width: var(--student-max);
+  min-height: 68px;
+  margin: auto;
+  padding: 0 26px;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+#studentApp .ms-student-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+  text-decoration: none;
+  margin: 0;
+  font: 800 1.45rem/1.15 "Segoe UI", system-ui, sans-serif;
+  color: var(--student-ink);
+}
+.ms-student-brand img { width: 28px; height: 28px; }
+.ms-student-nav, .ms-student-header-tools { display: flex; align-items: center; gap: 6px; }
+.ms-student-header-tools { margin-inline-start: auto; }
+.ms-student-icon { width: 24px; height: 24px; flex: none; object-fit: contain; vertical-align: middle; }
+.ms-student-nav-btn, .ms-student-icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: 7px;
+  padding: 6px 11px;
+  border: 0;
+  border-radius: 11px;
+  background: white;
+  color: var(--student-ink);
+  font: inherit;
+  font-size: .88rem;
+  font-weight: 750;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ms-student-nav-btn .ms-student-icon { width: 21px; height: 21px; }
+.ms-student-icon-btn { width: 44px; padding: 0; background: #f6f6f9; }
+#studentApp .ms-student-icon-btn .v8-avatar { width: 34px; height: 34px; background: #ffe4ca; color: #863a14; font: 800 .75rem system-ui; }
+.ms-student-nav-btn:hover, .ms-student-nav-btn.active, .ms-student-nav-btn[aria-expanded="true"], .ms-student-icon-btn:hover { background: var(--student-peach); color: #883905; }
+.ms-student-news { position: absolute; top: 3px; right: 1px; min-width: 17px; border-radius: 10px; padding: 2px 4px; background: #bd3159; color: white; font-size: .62rem; }
+#studentTodoNavBadge, #studentFeedbackNavBadge { border-radius: 8px; padding: 3px 5px; background: #ffe3ca; color: #873708; font-size: .67rem; }
+.ms-student-more-backdrop { background: #30221a1e; position: fixed; inset: 0; z-index: 17; }
+.ms-student-more {
+  position: fixed;
+  top: 66px;
+  left: var(--student-more-left, 430px);
+  width: min(246px, calc(100vw - 24px));
+  max-height: calc(100dvh - 78px);
+  overflow: auto;
+  z-index: 18;
+  background: white;
+  border: 1px solid var(--student-border);
+  border-radius: 15px;
+  padding: 10px;
+  box-shadow: 0 10px 25px #4e301d33;
+  animation: student-review-appear .2s ease both;
+}
+.ms-student-more > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px 5px; }
+.ms-student-more .ms-student-icon-btn { width: 36px; min-height: 36px; font-size: 1.2rem; }
+.ms-student-more .ms-student-nav-btn { width: 100%; justify-content: start; border-top: 1px solid var(--student-border); text-align: left; }
+
+.ms-student-banner {
+  min-height: clamp(136px,12vw,160px);
+  margin: 0 0 16px;
+  padding: 18px max(24%,100px) 18px 24px;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  background: var(--student-peach);
+  border-radius: var(--student-radius);
+  overflow: hidden;
+}
+.ms-student-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--student-scene) center / cover no-repeat;
+  opacity: .38;
+}
+.ms-student-banner[data-scene="todo"] { --student-scene: url("../assets/student-review/backgrounds/scenes/todo-list.png"); }
+.ms-student-banner[data-scene="skills"], .ms-student-banner[data-scene="grades"] { --student-scene: url("../assets/student-review/backgrounds/scenes/grades.png"); }
+.ms-student-banner[data-scene="grades"] { background: #fce8ea; }
+.ms-student-banner[data-scene="feedback"] { --student-scene: url("../assets/student-review/backgrounds/scenes/inbox.png"); background: #e8f2ff; }
+.ms-student-banner[data-scene="calendar"] { --student-scene: url("../assets/student-review/backgrounds/scenes/calendar.png"); background: #f0e9fc; }
+.ms-student-banner[data-scene="account"] { --student-scene: url("../assets/student-review/backgrounds/scenes/account.png"); background: #f0e9fc; }
+.ms-student-banner h1 { margin: 0; font: 800 clamp(1.7rem,3.45vw,2.4rem)/1.16 "Segoe UI", system-ui, sans-serif; color: var(--student-ink); overflow-wrap: anywhere; letter-spacing: -.025em; }
+.ms-student-banner p { margin: 7px 0 0; color: var(--student-muted); font-size: .94rem; font-weight: 600; }
+.ms-student-banner-icon { width: 44px; height: 44px; display: grid; place-items: center; flex: none; border-radius: 11px; background: white; }
+.ms-student-mascot {
+  position: absolute;
+  inset-block: 6px;
+  right: clamp(12px,4.2vw,55px);
+  width: clamp(100px,14vw,168px);
+  height: calc(100% - 12px);
+  object-fit: contain;
+  animation: student-review-appear .58s cubic-bezier(.2,.8,.3,1) both;
+}
+.ms-student-welcome { padding-inline-start: clamp(137px,15%,192px); }
+.ms-student-campus { position: absolute; inset: 0; z-index: -2; }
+.ms-student-campus img { display: block; width: 100%; height: 100%; object-fit: fill; }
+.ms-student-portrait { position: absolute; left: 7px; bottom: 0; width: clamp(130px,15%,183px); height: 97%; object-fit: contain; object-position: bottom center; }
+.ms-student-welcome h1 { font-size: clamp(1.85rem,3.8vw,2.65rem); }
+.ms-student-welcome p { color: var(--student-ink); font-size: clamp(.84rem,1.55vw,1.18rem); font-weight: 750; margin: 0 0 2px; }
+.ms-student-chip { display: inline-block; margin-top: 8px; background: #e8f2ff; color: #285b9f; border-radius: 20px; padding: 5px 10px; font-size: .78rem; font-weight: 750; }
+@keyframes student-review-appear { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+#studentApp.v8-shell .student-panel-view.active { animation: student-review-appear .26s ease both; }
+.ms-student-home-grid, .ms-student-task-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin-bottom: 16px; }
+.ms-student-task-grid { grid-template-columns: minmax(0,2.1fr) minmax(215px,.93fr); align-items: start; }
+.ms-student-card {
+  min-width: 0;
+  border: 1px solid var(--student-border);
+  border-radius: var(--student-radius);
+  background: white;
+  padding: 15px 16px;
+  box-shadow: var(--student-shadow);
+}
+.ms-student-card h2, .ms-student-list-heading {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 11px;
+  color: var(--student-ink);
+  font: 800 1.14rem/1.22 "Segoe UI",system-ui,sans-serif;
+}
+.ms-student-card p { margin: 0; color: var(--student-muted); }
+.ms-student-card h3 { margin: 0 0 5px; color: var(--student-ink); font-size: 1rem; overflow-wrap: anywhere; }
+#studentApp :is(.v8-paper,.v8-activity-row,.v10-todo-card,.v10-feedback-card,.v8-empty,.v10-feature-empty) {
+  background: white;
+  border-color: var(--student-border) !important;
+  box-shadow: var(--student-shadow) !important;
+}
+#studentApp :is(.v8-section-heading h2,.v8-task-title b,.v8-feedback-title b,.v10-calendar-head h2) { color: var(--student-ink); font-family: inherit; }
+#studentApp .v8-section-heading h2 .ms-student-icon { margin-inline-end: 6px; }
+.ms-student-metrics { display: flex; gap: 18px; align-items: center; }
+.ms-student-ring {
+  width: 88px;
+  height: 88px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  background: conic-gradient(var(--student-orange) var(--student-percent,0%),var(--student-peach) 0);
+}
+.ms-student-ring > div { display: grid; grid-template-columns: minmax(0,1fr); align-content: center; justify-items: center; gap: 3px; width: 74px; height: 74px; border-radius: 50%; background: white; text-align: center; }
+.ms-student-ring strong { font-size: 1.45rem; line-height: 1; }
+.ms-student-ring small { font-size: .61rem; font-weight: 700; white-space: nowrap; margin: 0; }
+.ms-student-metrics-list { display: grid; gap: 9px; }
+.ms-student-metrics-list p { display: flex; align-items: center; gap: 7px; font-size: .84rem; }
+.ms-student-metrics-list strong { color: var(--student-ink); }
+.ms-student-counts, .ms-student-badges { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
+.ms-student-counts button, .ms-student-badges button {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 5px; min-height: 46px;
+  border: 1px solid transparent; border-radius: 10px; padding: 7px 5px;
+  color: #863a14; background: var(--student-peach); cursor: pointer; font: inherit; font-weight: 750; font-size: .82rem;
+}
+.ms-student-counts button { min-height: 62px; }
+.ms-student-counts strong { font-size: 1.35rem; line-height: 1; }
+.ms-student-counts button[data-ms-count="submitted"], .ms-student-badges button[data-ms-badge="on-track"] { background: #e6f5e9; color: #276244; }
+.ms-student-counts button[data-ms-count="missed"] { background: #fce8ea; color: #9c3050; }
+.ms-student-badges button[data-ms-badge="goal-setter"] { background: #f0e9fc; color: #624199; }
+.ms-student-badges button[data-earned="false"] { background: #eff1f5; color: #536079; }
+.ms-student-goals { display: grid; gap: 4px; }
+.ms-student-goals label { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 0; font-size: .9rem; cursor: pointer; }
+.ms-student-goals input { width: 17px; height: 17px; accent-color: #347450; flex: none; }
+.ms-student-score-row { display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: 9px; align-items: center; padding: 6px 0; font-size: .86rem; }
+.ms-student-score-row span > small { display: block; color: var(--student-muted); }
+.ms-student-score-row b { padding: 3px 8px; background: #e6f5e9; color: #276244; border-radius: 14px; white-space: nowrap; }
+.ms-student-soft-button, .ms-student-task-types button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 43px;
+  padding: 6px 12px; border: 1px solid #f6d8b9; border-radius: 10px; background: var(--student-peach); color: #863a14;
+  font: inherit; font-size: .875rem; font-weight: 750; cursor: pointer;
+}
+.ms-student-card p + .ms-student-soft-button, .ms-student-due .ms-student-soft-button { margin-top: 10px; }
+.ms-student-task-types { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; max-width: 480px; margin-bottom: 12px; }
+.ms-student-task-types button:not([aria-pressed="true"]) { background: white; color: var(--student-ink); border-color: var(--student-border); }
+#studentApp .ms-student-filters { max-width: 480px; grid-template-columns: repeat(3,minmax(0,1fr)); padding: 0; border: 0; background: transparent; margin-bottom: 16px; gap: 8px; }
+#studentApp .ms-student-filters .student-filter { min-height: 43px; border: 1px solid var(--student-border); border-radius: 11px; background: #f2f3f6; color: var(--student-muted); font-size: .84rem; padding: 5px 3px; }
+#studentApp .ms-student-filters .student-filter.active { background: var(--student-peach); border-color: #f9d6b5; color: #863a14; }
+.ms-student-trend { display: grid; gap: 8px; }
+.ms-student-trend-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 12px; font-size: .82rem; }
+.ms-student-trend-row progress { grid-column: 1/-1; }
+#studentApp progress { width: 100%; height: 9px; accent-color: var(--student-orange); }
+#studentApp #studentReviewMastery { accent-color: #69ae83; }
+#studentReviewMasteryLabel { margin-top: 6px; }
+#studentApp [data-student-panel-view="grades"] > .ms-student-card, #studentReviewSkillProgress { margin-bottom: 16px; }
+
+#studentApp .ms-journey { border-color: #cee3ec; background: #eaf4ff; }
+#studentApp .ms-journey .ms-journey-banner { background: transparent; color: #285b9f; padding: 11px 14px; }
+#studentApp .ms-journey .ms-journey-banner h3 { color: #285b9f; }
+#studentApp .ms-journey-scroll {
+  background: url("../assets/student-review/backgrounds/skills/map-desktop.png") center / cover no-repeat;
+}
+#studentApp .ms-journey-name { background: white; padding: 5px 8px; border-radius: 9px; color: var(--student-ink); font-size: .78rem; }
+#studentApp .ms-journey-state { font-size: .75rem; color: #324761; font-weight: 750; }
+#studentApp .ms-journey-orb { width: 60px; height: 60px; border: 0; padding: 0; box-shadow: none; background: transparent; }
+.ms-journey-orb img { width: 100%; height: 100%; object-fit: contain; }
+#studentApp .ms-journey-node.is-selected .ms-journey-name { box-shadow: 0 0 0 3px #f8b17e; }
+
+@media (max-width: 759px) {
+  #studentApp.v8-shell::before { height: clamp(160px,27vh,220px); }
+  #studentApp .v8-main { padding: 14px 16px calc(var(--student-nav-height) + env(safe-area-inset-bottom) + 26px) !important; }
+  .ms-student-header-inner { gap: 8px; padding: 0 16px; min-height: 60px; }
+  #studentApp .ms-student-brand { font-size: 1.32rem; }
+  .ms-student-nav {
+    position: fixed; inset: auto 0 0; min-height: var(--student-nav-height);
+    display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 1px;
+    padding: 5px max(env(safe-area-inset-right),7px) max(env(safe-area-inset-bottom),5px) max(env(safe-area-inset-left),7px);
+    background: white; border-top: 1px solid var(--student-border);
+  }
+  .ms-student-nav .ms-student-nav-btn { width: 100%; max-width: 85px; margin: auto; display: grid; justify-items: center; gap: 2px; padding: 3px 1px; min-height: 50px; font-size: .72rem; }
+  #studentTodoNavBadge { position: absolute; top: 2px; right: 2px; font-size: .57rem; padding: 2px 3px; }
+  .ms-student-more { inset: auto max(12px,env(safe-area-inset-right)) calc(var(--student-nav-height) + env(safe-area-inset-bottom) + 9px) auto; max-height: calc(100dvh - 100px - env(safe-area-inset-bottom)); width: min(210px,calc(100vw - 24px)); }
+  .ms-student-more-backdrop { bottom: calc(var(--student-nav-height) + env(safe-area-inset-bottom)); }
+  .ms-student-banner { min-height: 118px; margin-bottom: 13px; padding: 10px max(28%,80px) 10px 13px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; }
+  .ms-student-banner-icon { width: 28px; height: 28px; border-radius: 8px; }
+  .ms-student-banner-icon img { width: 19px; height: 19px; }
+  .ms-student-banner h1 { font-size: clamp(1.35rem,6.1vw,1.65rem); }
+  .ms-student-banner p { margin-top: 3px; font-size: .79rem; }
+  .ms-student-mascot { width: 24%; right: 8px; }
+  .ms-student-welcome { padding-inline-start: clamp(56px,23%,108px); padding-inline-end: max(24%,69px); }
+  .ms-student-portrait { width: 23%; height: 91%; left: 2px; }
+  .ms-student-welcome .ms-student-mascot { width: 22%; right: 6px; }
+  .ms-student-chip { margin-top: 5px; font-size: .71rem; }
+  .ms-student-home-grid, .ms-student-task-grid { grid-template-columns: minmax(0,1fr); gap: 13px; margin-bottom: 13px; }
+  .ms-student-card { padding: 13px 14px; }
+  .ms-student-card h2, .ms-student-list-heading { font-size: 1.06rem; }
+  .ms-student-task-types button { padding-inline: 5px; font-size: .81rem; }
+  #studentApp .ms-journey-scroll { background-image: url("../assets/student-review/backgrounds/skills/map-mobile.png"); cursor: auto; }
+  #studentApp .ms-journey-track { width: 100% !important; height: auto; display: grid; gap: 9px; padding: 12px 10px; }
+  #studentApp .ms-journey-track::before { content: ""; position: absolute; inset: 33px auto 33px 28%; border-left: 3px dashed #a3bdca; }
+  #studentApp .ms-journey-wave { display: none; }
+  #studentApp .ms-journey-node { position: relative; inset: auto !important; width: 87%; min-height: 52px; transform: none; display: grid; grid-template-columns: 40px minmax(0,1fr); justify-items: start; gap: 2px 6px; text-align: left; }
+  #studentApp .ms-journey-node:nth-of-type(even) { margin-left: 13%; }
+  #studentApp .ms-journey-orb { grid-row: 1/3; width: 40px; height: 40px; }
+  #studentApp .ms-journey-name { max-width: none; min-height: 24px; white-space: normal; }
+}
+@media (max-width: 350px) {
+  #studentApp .v8-main { padding-inline: 11px !important; }
+  .ms-student-counts button, .ms-student-badges button { font-size: .72rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #studentApp.v8-shell .student-panel-view.active, .ms-student-more, .ms-student-mascot { animation: none; }
+}

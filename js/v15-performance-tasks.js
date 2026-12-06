@@ -1909,6 +1909,7 @@
   // ---------------------------------------------------------------
   function performanceStatus(a) {
     const sub = submissionFor(a.id);
+    if (a.status === 'published' && studentClearedSubmission(a.id)) return { label:'Cleared — Resubmit', cls:'cleared' };
     if (!sub && studentHasRecordedSubmission(a.id)) return { label:'Submitted · Record saved', cls:'submitted' };
     if (sub) {
       const late = isLateSubmission(sub, a);
@@ -1916,15 +1917,26 @@
       return { label: sub.status === 'graded' ? 'Graded' : 'Submitted', cls: sub.status === 'graded' ? 'graded' : 'submitted' };
     }
     if (a.status === 'archived') return { label:'Archived', cls:'archived' };
-    if (a.due_at && new Date(a.due_at).getTime() < Date.now()) return { label:'Missed', cls:'missed' };
+    if (studentAssignmentState(a) === 'missed') return { label:'Missed', cls:'missed' };
     return { label:'To do', cls:'not-started' };
   }
 
   function renderStudentPerformanceTasks() {
     const list = $('#studentPerformanceList'); if (!list) return;
     const tasks = performanceTasks().filter(a => a.status === 'published' || a.status === 'archived').sort((a,b)=>(a.due_at?new Date(a.due_at).getTime():Infinity)-(b.due_at?new Date(b.due_at).getTime():Infinity));
-    if (!tasks.length) { list.innerHTML = '<div class="v8-empty"><b>No performance tasks yet.</b>Your teacher’s performance tasks will appear here once posted.</div>'; return; }
-    list.innerHTML = tasks.map(a => {
+    const counts = { ongoing: 0, submitted: 0, missed: 0 };
+    tasks.forEach(task => {
+      const status = studentAssignmentState(task);
+      if (Object.hasOwn(counts, status)) counts[status]++;
+    });
+    for (const button of $$('[data-ms-performance-filter]')) {
+      const status = button.dataset.msPerformanceFilter;
+      const checked = (button.getAttribute('aria-pressed') === 'true');
+      button.classList.toggle('active', checked);
+      button.querySelector('[data-ms-performance-count]').textContent = counts[status];
+    }
+    const activeFilter = $('[data-ms-performance-filter][aria-pressed="true"]')?.dataset.msPerformanceFilter;
+    const renderRow = a => {
       const sub = submissionFor(a.id), history=studentProgressFor(a.id), due = a.due_at ? `Due ${formatDeadlineDate(a.due_at)}` : 'No due date';
       const archived=a.status==='archived';
       const st=archived && history?.graded ? {label:'Graded · Archived',cls:'archived'}
@@ -1936,24 +1948,16 @@
         : studentHasRecordedSubmission(a.id) ? '<span class="v8-history-tag">Record saved</span>'
         : `<button type="button" class="v8-view-button" data-submit-performance="${esc(a.id)}">Open</button>`;
       const retry = sub && canNewAttempt && a.status !== 'archived' ? `<button type="button" class="v8-resubmit" data-submit-performance="${esc(a.id)}">Submit new attempt</button>` : '';
-      return `<article class="v8-activity-row performance-student-row ${a.status==='archived'?'is-archived':''}"><span class="v8-task-icon orange">▣</span><div class="v8-task-title"><b>${esc(a.title)}</b><small>${esc(sectionLabel(sectionById(a.section_id)))} · ${Number(a.max_points||0)} pts</small></div><span class="v8-due"><span>${esc(due)}</span></span><span class="v8-status ${st.cls}">${st.label}</span>${primary}${retry}</article>`;
-    }).join('');
+      const clearing = st.cls === 'cleared' ? studentClearedSubmission(a.id) : null;
+      return `<article class="v8-activity-row performance-student-row ${archived?'is-archived':''} ${clearing?'is-cleared':''}"><span class="v8-task-icon orange"><img class="ms-student-icon" src="assets/student-review/icons/performance-tasks.png" alt=""></span><div class="v8-task-title"><b>${esc(a.title)}</b><small>${esc(sectionLabel(sectionById(a.section_id)))} · ${Number(a.max_points||0)} pts</small></div><span class="v8-due"><span>${esc(due)}</span></span><span class="v8-status ${st.cls}">${st.label}</span>${primary}${retry}${clearing?`<div class="v8-cleared-reason"><b>Reason for clearing:</b><p>${esc(clearing.reason_text || 'Your teacher cleared this submission.')}</p>${clearing.teacher_note?`<p><b>Teacher note:</b> ${esc(clearing.teacher_note)}</p>`:''}</div>`:''}</article>`;
+    };
+    const matching = activeFilter ? tasks.filter(task => studentAssignmentState(task) === activeFilter) : tasks;
+    const archived = activeFilter === 'submitted' ? tasks.filter(task => studentAssignmentState(task) === 'archived') : [];
+    list.innerHTML = matching.length ? matching.map(renderRow).join('') :
+      `<div class="v8-empty"><b>${tasks.length ? 'No matching performance tasks.' : 'No performance tasks yet.'}</b>${tasks.length ? 'Select another status to see your work.' : 'Your teacher’s tasks will appear here once posted.'}</div>`;
+    if (archived.length) list.insertAdjacentHTML('beforeend', `<details class="ms-student-card"><summary>Archived performance tasks</summary>${archived.map(renderRow).join('')}</details>`);
   }
   window.renderStudentPerformanceTasks = renderStudentPerformanceTasks;
-
-  showStudentPanel = function(panel='overview') {
-    const allowed = new Set(['overview','activities','performance','grades','todo','calendar','feedback','account']);
-    activeStudentPanel = allowed.has(panel) ? panel : 'overview';
-    $$('[data-student-panel-view]').forEach(view => { const active = view.dataset.studentPanelView === activeStudentPanel; view.hidden = !active; view.classList.toggle('active', active); });
-    $$('[data-student-panel]').forEach(btn => btn.classList.toggle('active', btn.dataset.studentPanel === activeStudentPanel));
-    if (activeStudentPanel === 'activities') renderStudentAssignments();
-    if (activeStudentPanel === 'performance') renderStudentPerformanceTasks();
-    if (activeStudentPanel === 'grades') renderStudentGrades();
-    if (activeStudentPanel === 'account') renderStudentAccount();
-    if (activeStudentPanel === 'overview' && state.profile?.role === 'student') window.MathsideCompetencies?.renderStudent?.();
-    window.MathsideV10?.renderStudentPanel?.(activeStudentPanel);
-    window.MathsideStudent?.syncPanel();
-  };
 
   async function openStudentPerformanceTask(id) {
     const a = assignmentById(id); if (!a || !isPerformanceTask(a)) return;

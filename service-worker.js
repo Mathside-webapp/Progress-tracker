@@ -2,15 +2,54 @@
    GitHub Pages + localhost friendly.
    Provides app-shell caching, a graceful offline fallback, and controlled updates. */
 
-// Previous deployment cache: mathside-pwa-v46-create-class-theme.
-const CACHE_NAME = 'mathside-pwa-v47.1-missing-only-restore';
+// Prior deployment caches: mathside-pwa-v47.1-missing-only-restore and mathside-pwa-v46-create-class-theme.
+const CACHE_NAME = 'mathside-pwa-student-review-v1';
 const CACHE_PREFIX = 'mathside-pwa-';
 
 const APP_SHELL = [
+  './css/student-review.css?v=1',
+  './assets/student-review/backgrounds/hero/home-desktop.png',
+  './assets/student-review/backgrounds/hero/home-mobile.png',
+  './assets/student-review/backgrounds/scenes/account.png',
+  './assets/student-review/backgrounds/scenes/calendar.png',
+  './assets/student-review/backgrounds/scenes/grades.png',
+  './assets/student-review/backgrounds/scenes/inbox.png',
+  './assets/student-review/backgrounds/scenes/todo-list.png',
+  './assets/student-review/backgrounds/skills/map-desktop.png',
+  './assets/student-review/backgrounds/skills/map-mobile.png',
+  './assets/student-review/backgrounds/student-waves.png',
+  './assets/student-review/badges/goal-setter.png',
+  './assets/student-review/badges/high-scorer.png',
+  './assets/student-review/badges/on-track.png',
+  './assets/student-review/icons/account.png',
+  './assets/student-review/icons/activities.png',
+  './assets/student-review/icons/bell.png',
+  './assets/student-review/icons/calendar.png',
+  './assets/student-review/icons/feedback.png',
+  './assets/student-review/icons/goal.png',
+  './assets/student-review/icons/grades.png',
+  './assets/student-review/icons/home.png',
+  './assets/student-review/icons/inbox.png',
+  './assets/student-review/icons/missed.png',
+  './assets/student-review/icons/more.png',
+  './assets/student-review/icons/performance-tasks.png',
+  './assets/student-review/icons/skills.png',
+  './assets/student-review/icons/submitted.png',
+  './assets/student-review/icons/todo-list.png',
+  './assets/student-review/icons/trophy.png',
+  './assets/student-review/illustrations/mascot-celebrate.png',
+  './assets/student-review/illustrations/mascot-checklist.png',
+  './assets/student-review/illustrations/mascot-mail.png',
+  './assets/student-review/illustrations/mascot-point.png',
+  './assets/student-review/illustrations/mascot-wave.png',
+  './assets/student-review/illustrations/student-welcome.png',
+  './assets/student-review/skills/node-in-progress.png',
+  './assets/student-review/skills/node-locked.png',
+  './assets/student-review/skills/node-mastered.png',
   './css/teacher-mobile-fixes-v47.css?v=47.0',
   './css/teacher-create-theme-v46.css?v=46.0',
   './js/teacher-create-theme-v46.js?v=46.0',
-  './js/app.js?v=47.1-missing-only-restore',
+  './js/app.js?v=47.1-missing-only-restore&student-review=1',
   './js/v12-archive-features.js?v=47.1-missing-only-restore',
   './css/teacher-art-v44.css?v=44.0',
   './js/teacher-class-designs-v44.js?v=45.0',
@@ -38,7 +77,6 @@ const APP_SHELL = [
   './assets/teacher-records-v41/class-record-header.png',
   './css/teacher-submissions-v39.css?v=39.0',
   './js/teacher-submissions-v39.js?v=39.0',
-  './assets/teacher-submissions-v39/submissions-header.png',
   './',
   './index.html',
   './css/teacher-pixelmatch-v27.css?v=27.2',
@@ -58,12 +96,10 @@ const APP_SHELL = [
   './css/teacher-v36-polish.css?v=36.0',
   './css/teacher-performance-design-b-v37.css?v=37.0',
   './assets/teacher-performance-v37/performance-header.png',
-  './js/v15-performance-tasks.js?v=47.1-missing-only-restore',
+  './js/v15-performance-tasks.js?v=47.1-missing-only-restore&student-review=1',
   './assets/teacher-section-headers-v34/01-dashboard-hd.png',
   './assets/teacher-section-headers-v34/02-classes-hd.png',
-  './assets/teacher-section-headers-v33/01-dashboard.png',
   './assets/teacher-section-headers-v33/02-classes.png',
-  './assets/teacher-section-headers-v33/02-classes-header-objects.png',
   './js/teacher-classes-design-a-v32.js?v=44.0',
   './assets/teacher-classes-v32/classes-header-art.png',
   './assets/teacher-classes-v32/class-roster-empty.png',
@@ -225,7 +261,7 @@ const APP_SHELL = [
   './css/design-v9.css?v=9.1',
   './css/v10-features.css?v=11.5',
   './css/competency-tracker.css?v=16.0-add-competency',
-  './js/competency-tracker.js?v=42.0-teacher-competencies',
+  './js/competency-tracker.js?v=42.0-teacher-competencies&student-review=1',
   './css/competency-dashboard-polish.css?v=16',
   './css/mobile-header-safety.css?v=19.0',
   './css/student-v20-refresh.css?v=20.0',
@@ -256,8 +292,8 @@ const APP_SHELL = [
   './assets/empty-states/competencies.png',
   './assets/empty-states/archive.png',
   './assets/empty-states/records.png',
-  './js/app.js?v=47.1-missing-only-restore',
-  './js/student-v8.js?v=47.1-missing-only-restore',
+  './js/app.js?v=47.1-missing-only-restore&student-review=1',
+  './js/student-v8.js?v=47.1-missing-only-restore&student-review=1',
   './js/v10-features.js?v=47.1-missing-only-restore',
   './js/design-v9.js?v=9',
   './js/pwa.js?v=30.0-safe-refresh',
@@ -267,7 +303,7 @@ const APP_SHELL = [
   './css/v15-performance-calendar.css?v=15.11',
   './css/performance-class-mode.css?v=2',
   './js/v12-archive-features.js?v=47.1-missing-only-restore',
-  './js/v15-performance-tasks.js?v=47.1-missing-only-restore'
+  './js/v15-performance-tasks.js?v=47.1-missing-only-restore&student-review=1'
 ];
 
 self.addEventListener('install', (event) => {

@@ -188,6 +188,8 @@
   }
   async function student(){
     const root=$('ctStudentContent');if(!root)return;
+    const progress=$('studentReviewSkillProgress');
+    if(progress)progress.hidden=true;
     const request=++studentRequestSerial;
     root.innerHTML='<div class="v20-ct-state"><span class="v20-ct-spinner" aria-hidden="true"></span><h3>Preparing your learning progress…</h3><p>Reading your competencies and recorded assessment results.</p></div>';
     if(!client() || !me()){
@@ -232,12 +234,17 @@
         history:Array.isArray(item.history)?item.history:[]
       }));
       if(!items.length){
-        root.innerHTML='<div class="v20-ct-state v20-ct-welcome"><span class="v20-ct-state-icon" aria-hidden="true">◎</span><h3>Your competencies will appear on your Dashboard</h3><p>Your teacher hasn’t linked any of your assigned activities to a competency yet. Once they do, you’ll see milestones here—even before a score is recorded.</p><button type="button" class="v20-ct-retry">Refresh progress</button></div>';
+        root.innerHTML='<div class="v20-ct-state v20-ct-welcome"><span class="v20-ct-state-icon" aria-hidden="true">◎</span><h3>Your learning path is ready for your first competency</h3><p>Milestones appear here when your teacher links them to your activities.</p><button type="button" class="v20-ct-retry">Refresh progress</button></div>';
         root.querySelector('.v20-ct-retry')?.addEventListener('click',student);return;
       }
       const mastered=items.filter(c=>(c.teacherLevel||suggestedLevel(c.percent)).toLowerCase()==='mastered').length;
-      const assessed=items.filter(c=>c.percent!==null && Number.isFinite(c.percent));
-      const avg=assessed.length?Math.round(assessed.reduce((t,c)=>t+c.percent,0)/assessed.length):null;
+      if(progress){
+        const meter=$('studentReviewMastery');
+        meter.max=items.length;
+        meter.value=mastered;
+        $('studentReviewMasteryLabel').textContent=`${mastered} of ${items.length} mastered`;
+        progress.hidden=false;
+      }
       // Student-only scrollable zigzag; all scoring comes from the existing secure query.
       const journeyX = 110, journeyGap = 190, topY = 70, bottomY = 220;
       const journeyWidth = Math.max(650, journeyX * 2 + journeyGap * (items.length - 1));
@@ -249,17 +256,18 @@
       },'');
       root.innerHTML=`
         <section class="ms-journey" aria-labelledby="msJourneyTitle">
-          <header class="ms-journey-banner"><span class="ms-journey-star" aria-hidden="true">✦</span><h3 id="msJourneyTitle">My math skills</h3></header>
-          <div class="ms-journey-scroll" tabindex="0" aria-label="Your competencies. Swipe or scroll horizontally to explore more skills.">
+          <header class="ms-journey-banner"><h3 id="msJourneyTitle">Learning path</h3></header>
+          <div class="ms-journey-scroll" tabindex="0" aria-label="Your competencies">
             <div class="ms-journey-track" style="width:${journeyWidth}px">
               <svg class="ms-journey-wave" viewBox="0 0 ${journeyWidth} 330" preserveAspectRatio="none" aria-hidden="true"><path d="${journeyLine}" fill="none" stroke="#ead0ba" stroke-width="8" stroke-linecap="round" stroke-dasharray="10 16"/></svg>
               ${items.map((c,i)=>{
                 const level=(c.teacherLevel||suggestedLevel(c.percent));
-                const tone=c.percent===null?'not-assessed':level.toLowerCase()==='mastered'?'mastered':'developing';
+                const tone=level.toLowerCase()==='mastered'?'mastered':c.percent===null?'not-assessed':'developing';
                 const value=c.percent===null?'—':Math.round(c.percent)+'%';
-                const status=c.percent===null?'Not assessed':level.toLowerCase()==='mastered'?'Completed':'In progress';
+                const status=tone==='mastered'?'Mastered':tone==='not-assessed'?'Not assessed':'In progress';
+                const marker=tone==='mastered'?'mastered':tone==='not-assessed'?'locked':'in-progress';
                 const pos=journeyPoints[i];
-                return `<button type="button" class="ms-journey-node ${tone}" data-index="${i}" style="left:${pos.x}px;top:${i%2===0?32:182}px" title="${esc(c.name)}" aria-label="${esc(c.name)}, ${value}, ${esc(status)}. View scores."><span class="ms-journey-orb"><strong>${value}</strong><small aria-hidden="true">${tone==='mastered'?'✓':tone==='not-assessed'?'·':'★'}</small></span><span class="ms-journey-name">${esc(c.name)}</span><span class="ms-journey-state">${esc(status)}</span></button>`;
+                return `<button type="button" class="ms-journey-node ${tone}" data-index="${i}" style="left:${pos.x}px;top:${i%2===0?40:190}px" title="${esc(c.name)}" aria-label="${esc(c.name)}, ${value}, ${esc(status)}. View scores."><span class="ms-journey-orb"><img src="assets/student-review/skills/node-${marker}.png" alt=""></span><span class="ms-journey-name">${esc(c.name)}</span><span class="ms-journey-state">${esc(status)}</span></button>`;
               }).join('')}
             </div>
           </div>

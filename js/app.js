@@ -3845,7 +3845,7 @@ $('#confirmDeleteAssignmentBtn')?.addEventListener('click', async () => {
 
 // ---------- STUDENT WORKSPACE NAV ----------
 function showStudentPanel(panel = 'overview') {
-  const allowed = new Set(['overview', 'activities', 'performance', 'grades', 'todo', 'calendar', 'feedback', 'account']);
+  const allowed = new Set(['overview', 'activities', 'performance', 'skills', 'grades', 'todo', 'calendar', 'feedback', 'chat', 'account']);
   activeStudentPanel = allowed.has(panel) ? panel : 'overview';
   $$('[data-student-panel-view]').forEach(view => {
     const active = view.dataset.studentPanelView === activeStudentPanel;
@@ -3854,8 +3854,9 @@ function showStudentPanel(panel = 'overview') {
   });
   $$('[data-student-panel]').forEach(btn => btn.classList.toggle('active', btn.dataset.studentPanel === activeStudentPanel));
   if (activeStudentPanel === 'activities') renderStudentAssignments();
+  if (activeStudentPanel === 'performance') window.renderStudentPerformanceTasks?.();
   if (activeStudentPanel === 'grades') renderStudentGrades();
-  if (activeStudentPanel === 'overview' && state.profile?.role === 'student') window.MathsideCompetencies?.renderStudent?.();
+  if (activeStudentPanel === 'skills' && state.profile?.role === 'student') window.MathsideCompetencies?.renderStudent?.();
   if (activeStudentPanel === 'account') renderStudentAccount();
   window.MathsideV10?.renderStudentPanel?.(activeStudentPanel);
   window.MathsideStudent?.syncPanel();

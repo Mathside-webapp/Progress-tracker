@@ -74,38 +74,38 @@
     const change=marked.length>=6?Math.round(mean(marked.slice(0,3))-mean(marked.slice(3,6))):null;
     const values={average:average===null?'—':`${average}%`,total:String(total),highest:highest===null?'—':`${highest}%`};
     const notes={average:change===null?(marked.length?'Reviewed work':'Awaiting grades'):`${change>=0?'↑':'↓'} ${Math.abs(change)}%`,total:`${completed} completed`,highest:highest===null?'Awaiting grades':highest===100?'Excellent!':'Keep it up!'};
+    shell.querySelectorAll('[data-ms-ring]').forEach(ring => ring.style.setProperty('--student-percent', (average ?? 0) + '%'));
     shell.querySelectorAll('[data-v8-metric]').forEach(n=>n.textContent=values[n.dataset.v8Metric]);
     shell.querySelectorAll('[data-v8-note]').forEach(n=>{const k=n.dataset.v8Note;n.textContent=notes[k];n.classList.toggle('v8-positive',k==='average' && change!==null && change>=0);n.classList.toggle('v8-negative',k==='average' && change!==null && change<0);});
     shell.querySelectorAll('[data-v8-detail]').forEach(n=>{const k=n.dataset.v8Detail;n.textContent=k==='average' && change!==null?(change>0?'Good improvement!':'Recent score trend'):'';});
   }
   function renderIdentity() {
-    const profile=state.profile||{},section=studentClassForDashboard();
-    const gender=String(profile.gender||'').trim().toLowerCase();
-    const artwork=gender==='female'?'girl':gender==='male'?'boy':'neutral';
-    shell.dataset.avatar=artwork;
-    const name=profile.display_name || 'Student';
-    $('#studentWelcome').textContent=name;
-    $('#v8HeaderGrade').textContent=section?.grade_level?`Grade ${section.grade_level}`:profile.grade_level?`Grade ${profile.grade_level}`:'My classroom';
-    $('#v8GreetingName').textContent=`${name.split(/\s+/)[0]}!`;
-    const hour=new Date().getHours();
-    $('#v8Greeting').textContent=window.MATHSIDE_PREVIEW?'Good morning,':hour<12?'Good morning,':hour<18?'Good afternoon,':'Good evening,';
-    const hero=$('#v8HeroCharacter');
-    const src=artwork==='neutral'?'':`assets/student-${artwork}.png`;
-    if(src && hero.getAttribute('src')!==src)hero.src=src;
-    hero.hidden=!src;
-    const initials=name.trim().split(/\s+/).filter(Boolean).slice(0,2).map(part=>part[0]).join('').toUpperCase() || 'ST';
-    shell.querySelectorAll('[data-v8-avatar]').forEach(n=>{
-      n.textContent=initials;
-      n.style.backgroundImage='none';
-      n.classList.remove('has-art','custom-photo');
+    const profile = state.profile || {};
+    const section = studentClassForDashboard();
+    const name = profile.display_name || 'Student';
+    const grade = section?.grade_level || profile.grade_level;
+    const gradeLabel = grade ? 'Grade ' + grade : 'My classroom';
+    $('#studentWelcome').textContent = name;
+    $('#v8HeaderGrade').textContent = gradeLabel;
+    $('#v8GreetingName').textContent = name + '!';
+    $('#studentReviewClass').textContent = [gradeLabel, section?.name].filter(Boolean).join(' · ');
+    shell.querySelectorAll('[data-v8-avatar]').forEach(node => {
+      node.textContent = studentInitials(name);
+      node.classList.remove('has-art', 'custom-photo');
+      node.style.backgroundImage = 'none';
     });
   }
+  function upcomingTasks() {
+    return state.assignments.filter(studentNeedsToSubmit)
+      .filter(task => studentAssignmentState(task) === 'ongoing')
+      .sort((a,b) => (date(a.due_at)?.getTime() ?? Infinity) - (date(b.due_at)?.getTime() ?? Infinity));
+  }
   function renderUpcoming() {
-    const list=state.assignments.filter(a=>studentNeedsToSubmit(a)).sort((a,b)=>(date(a.due_at)?.getTime()??Infinity)-(date(b.due_at)?.getTime()??Infinity)).slice(0,3);
+    const list=upcomingTasks().slice(0,3);
     $('#v8UpcomingList').innerHTML=list.length?list.map(a=>{
       const k=kind(a);const upcoming=status(a).key==='upcoming';
       return `<button type="button" class="v8-upcoming-row" ${upcoming?'data-v8-action="upcoming"':`data-answer-assignment="${esc(a.id)}"`}><span class="v8-dot ${k.color}"></span><span class="v8-task-icon ${k.color}">${icon('task')}</span><span class="v8-task-title"><b>${esc(a.title)}</b></span>${due(a)}${statusMarkup(a)}</button>`;
-    }).join(''):empty('You’re all caught up!',state.assignments.length?'Great work. Check Grades & Feedback for your teacher’s comments.':'Your teacher’s activities will appear here once they are posted.');
+    }).join(''):empty('No upcoming deadlines.',state.assignments.length?'Use View All to check your pending work.':'Your teacher’s activities will appear here once they are posted.');
   }
   function renderActivities() {
     const needle=studentTaskSearch.trim().toLowerCase();
@@ -121,8 +121,13 @@
     const counts={ongoing:0,submitted:0,missed:0};
     writtenAssignments.forEach(a=>{const key=studentAssignmentState(a);if(key in counts)counts[key]+=1;});
     counts.submitted+=oldCompleted.length;
+    $('#studentReviewCounts').innerHTML = [
+      ['ongoing', 'To-Do', 'todo-list'],
+      ['submitted', 'Submitted', 'submitted'],
+      ['missed', 'Missed', 'missed'],
+    ].map(([key, label, mark]) => `<button type="button" data-ms-count="${key}">${reviewIcon(mark)}<strong>${counts[key]}</strong><span>${label}</span></button>`).join('');
     shell.querySelectorAll('[data-student-filter-count]').forEach(n=>{n.textContent=String(counts[n.dataset.studentFilterCount]||0);});
-    shell.querySelectorAll('.student-filter').forEach(n=>{const active=n.dataset.studentFilter===studentTaskFilter;n.classList.toggle('active',active);n.setAttribute('aria-pressed',String(active));});
+    shell.querySelectorAll('[data-student-filter]').forEach(n=>{const active=n.dataset.studentFilter===studentTaskFilter;n.classList.toggle('active',active);n.setAttribute('aria-pressed',String(active));});
     $('#studentAssignmentList').innerHTML=list.length?list.map(a=>{
       const k=kind(a),sub=submissionFor(a.id),progress=studentProgressFor(a.id),cleared=a.status==='published'?studentClearedSubmission(a.id):null,s=cleared
         ? {key:'cleared',label:'Cleared — Resubmit'} : a.status==='archived'
@@ -156,20 +161,129 @@
       return `<article class="v8-feedback-row ${archived?'v8-archived-result':''}"><span class="v8-task-icon ${k.color}">${icon('task')}</span><div class="v8-feedback-title">${titleMarkup}<time>${esc(formatDate(when) || 'Date unavailable')}</time>${extra}</div><div class="v8-feedback-score"><span>Score</span><strong title="${esc(scoreTitle)}">${pct}</strong>${p.percent===null&&p.score!==null?`<small>${esc(String(p.score))} pts</small>`:''}</div><div class="v8-feedback-message">${icon('check')}<p>${esc(feedback)}</p></div></article>`;
     }).join('')+(graded.length>3?`<button type="button" class="v8-more-feedback" data-v8-action="all-feedback">${expandedFeedback?'Show recent feedback':`View all feedback (${graded.length})`}</button>`:''):empty('Your feedback will appear here.','Complete an activity. Once your teacher reviews it, you’ll see your score and comments here.');
   }
-  function syncPanel() {
-    removeLegacyRankingCards();
-    document.body.classList.toggle('v8-student-active',!shell.hidden);
-    shell.querySelectorAll('.v8-nav-link').forEach(n=>{
-      const active=n.dataset.studentPanel===activeStudentPanel;n.classList.toggle('active',active);
-      if(active)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current');
+  const reviewIcon = name => `<img class="ms-student-icon" src="assets/student-review/icons/${name}.png" alt="">`;
+  const goalOptions = [
+    'Submit 3 activities on time',
+    'Raise my average grade to 90%',
+    'Master 3 competencies',
+  ];
+  const badges = [
+    { id:'on-track', label:'On Track', detail:'Submit three activities on time.' },
+    { id:'high-scorer', label:'High Scorer', detail:'Earn a score of at least 95% on an activity.' },
+    { id:'goal-setter', label:'Goal Setter', detail:'Check off one of your learning goals.' },
+  ];
+  const goalsKey = () => `mathside:student-goals:${state.user?.id}`;
+  function checkedGoals() {
+    const values = state.user?.id ? readLocal(goalsKey(), []) : [];
+    return Array.isArray(values) ? values : [];
+  }
+  function renderGoalsAndBadges() {
+    const checked = checkedGoals();
+    $('#studentReviewGoals').innerHTML = goalOptions.map((label, index) =>
+      `<label><input type="checkbox" data-ms-goal="${index}" ${checked.includes(index) ? 'checked' : ''}>${label}</label>`
+    ).join('');
+    renderBadges(checked);
+  }
+  function renderBadges(checked = checkedGoals()) {
+    const onTime = studentActivityProgress().filter(progress => {
+      const submitted = date(progress.live?.submitted_at);
+      const due = date(progress.assignment?.due_at);
+      return submitted && due && submitted <= due && !isPerformanceTask(progress.assignment);
+    }).length;
+    const earned = [onTime >= 3, scores().some(item => item.percent >= 95), checked.length > 0];
+    $('#studentReviewBadges').innerHTML = badges.map((badge, index) =>
+      `<button type="button" data-ms-badge="${badge.id}" data-earned="${earned[index]}" aria-label="${badge.label}, ${earned[index] ? 'earned' : 'in progress'}"><img class="ms-student-icon" src="assets/student-review/badges/${badge.id}.png" alt="">${badge.label}</button>`
+    ).join('');
+  }
+  function renderReviewScores() {
+    const recent = scores().slice(0, 5);
+    const markup = recent.slice(0, 3).map(item => {
+      const title = item.progress.assignment?.title || 'Archived activity';
+      const points = item.total > 0 && item.progress.score !== null ? `${item.progress.score} / ${item.total}` : '';
+      return `<div class="ms-student-score-row"><span>${esc(title)}${item.progress.archived ? '<small>Archived</small>' : ''}</span><span>${esc(points)}</span><b>${Math.round(item.percent)}%</b></div>`;
+    }).join('');
+    shell.querySelectorAll('[data-ms-recent-scores]').forEach(host => {
+      host.innerHTML = markup || '<p>Your reviewed scores will appear here.</p>';
     });
+    $('#studentReviewTrend').innerHTML = [...recent].reverse().map(item => {
+      const title = item.progress.assignment?.title || 'Archived activity';
+      const percent = Math.round(item.percent);
+      return `<div class="ms-student-trend-row"><span>${esc(title)}</span><strong>${percent}%</strong><progress aria-label="${esc(title)}" value="${percent}" max="100">${percent}%</progress></div>`;
+    }).join('') || '<p>Your score trend will appear after your work is reviewed.</p>';
+    const feedback = studentActivityProgress().filter(item => item.live?.feedback)
+      .sort((a,b) => (date(b.when)?.getTime() || 0) - (date(a.when)?.getTime() || 0))[0];
+    $('#studentReviewFeedback').textContent = feedback?.live.feedback || 'Your teacher’s recent comments will appear here.';
+  }
+  function renderDueCards() {
+    const nextTasks = upcomingTasks();
+    shell.querySelectorAll('[data-ms-due]').forEach(host => {
+      const task = nextTasks.find(task => isPerformanceTask(task) === (host.dataset.msDue === 'performance'));
+      host.innerHTML = task
+        ? `<h3>${esc(task.title)}</h3><p>${esc(task.due_at ? 'Due ' + formatDate(task.due_at) : 'No due date')}</p><button type="button" class="ms-student-soft-button" data-answer-assignment="${esc(task.id)}">Open task</button>`
+        : '<p>No upcoming deadlines in this category.</p>';
+    });
+  }
+  function syncPanel() {
+    document.body.classList.toggle('v8-student-active', !shell.hidden);
+    shell.querySelectorAll('.ms-student-nav-btn[data-student-panel]').forEach(button => {
+      const panel = button.dataset.studentPanel;
+      const active = panel === activeStudentPanel || (panel === 'activities' &&
+        button.closest('.ms-student-nav') && ['performance','todo'].includes(activeStudentPanel));
+      button.classList.toggle('active', active);
+      if (active) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    });
+    $('#studentMore').classList.toggle('active', ['feedback','calendar','chat','account'].includes(activeStudentPanel));
     renderIdentity();
   }
-  function render(){renderIdentity();renderMetrics();renderUpcoming();renderActivities();renderGrades();syncPanel();}
+  function render() {
+    renderIdentity();
+    renderMetrics();
+    renderUpcoming();
+    renderActivities();
+    renderGrades();
+    renderReviewScores();
+    renderDueCards();
+    renderGoalsAndBadges();
+    syncPanel();
+  }
+  shell.addEventListener('change', event => {
+    const control = event.target.closest('[data-ms-goal]');
+    if (!control || !state.user?.id) return;
+    const values = new Set(checkedGoals());
+    const index = Number(control.dataset.msGoal);
+    if (control.checked) values.add(index);
+    else values.delete(index);
+    try {
+      localStorage.setItem(goalsKey(), JSON.stringify([...values]));
+      renderBadges([...values]);
+    } catch {
+      control.checked = !control.checked;
+      toast('Your browser couldn’t save the learning goal.', 'orange');
+    }
+  });
   document.addEventListener('click',event=>{
+    const count = event.target.closest('[data-ms-count]');
+    if (count) {
+      studentTaskFilter = count.dataset.msCount;
+      studentTaskSearch = '';
+      showStudentPanel('activities');
+      $('#studentMain').focus();
+    }
+    const badgeControl = event.target.closest('[data-ms-badge]');
+    if (badgeControl) {
+      const badge = badges.find(item => item.id === badgeControl.dataset.msBadge);
+      if (badge) toast(badge.detail, 'orange', badge.label);
+    }
+    const performanceFilter = event.target.closest('[data-ms-performance-filter]');
+    if (performanceFilter) {
+      shell.querySelectorAll('[data-ms-performance-filter]').forEach(button => {
+        button.setAttribute('aria-pressed', String(button === performanceFilter));
+      });
+      window.renderStudentPerformanceTasks?.();
+    }
     const action=event.target.closest('[data-v8-action]')?.dataset.v8Action;
     if(action==='all-feedback'){expandedFeedback=!expandedFeedback;renderGrades();}
-    if(action==='view-tasks'){studentTaskFilter='ongoing';studentTaskSearch='';studentTaskSort='due';showStudentPanel('activities');}
     if(action==='upcoming')toast('This activity is not open yet. Your teacher will make it available on its scheduled date.');
     if(action==='archived')toast('This activity has been archived. You can still view it, but you can no longer upload or submit answers.', 'orange', 'Activity archived');
     if(action==='copy-username'){
@@ -191,65 +305,41 @@
   else syncPanel();
 })();
 
-/* Mathside V10.5: mobile student burger navigation + account/notification relocation. */
+/* The same More panel opens from either navigation layout. */
 (() => {
-  'use strict';
   const shell = document.getElementById('studentApp');
-  const drawer = document.getElementById('studentMobileDrawer');
-  const toggle = document.getElementById('studentMenuToggle');
-  const closeBtn = document.getElementById('studentMenuClose');
-  const backdrop = document.getElementById('studentMenuBackdrop');
-  const mobileTools = document.getElementById('studentMobileTools');
-  const topbar = shell?.querySelector('.v8-topbar');
-  const notification = document.getElementById('studentNotificationBtn');
-  const account = shell?.querySelector('.v8-user-menu');
-  if (!shell || !drawer || !toggle || !backdrop || !mobileTools || !topbar) return;
-
-  const mq = window.matchMedia('(max-width: 760px)');
-
-  function setOpen(open) {
-    if (!mq.matches) open = false;
-    drawer.classList.toggle('is-open', open);
+  const toggle = document.getElementById('studentMore');
+  const menu = document.getElementById('studentMoreMenu');
+  const close = document.getElementById('studentMoreClose');
+  const backdrop = document.getElementById('studentMoreBackdrop');
+  function positionMenu() {
+    const anchor = toggle.getBoundingClientRect();
+    menu.style.setProperty('--student-more-left', Math.max(12, Math.min(anchor.left, innerWidth - menu.offsetWidth - 12)) + 'px');
+  }
+  function setOpen(open, restoreFocus = false) {
+    menu.hidden = !open;
     backdrop.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
-    document.body.classList.toggle('v8-mobile-menu-open', open && !shell.hidden);
-    if (open) closeBtn?.focus({ preventScroll: true });
+    if (open) {
+      positionMenu();
+      close.focus({ preventScroll: true });
+    } else if (restoreFocus) toggle.focus({ preventScroll: true });
   }
-
-  function syncTools() {
-    if (mq.matches) {
-      if (account && account.parentElement !== mobileTools) mobileTools.appendChild(account);
-      if (notification && notification.parentElement !== mobileTools) mobileTools.appendChild(notification);
-    } else {
-      if (notification && notification.parentElement !== topbar) topbar.appendChild(notification);
-      if (account && account.parentElement !== topbar) topbar.appendChild(account);
-      setOpen(false);
-    }
-  }
-
-  toggle.addEventListener('click', () => setOpen(!drawer.classList.contains('is-open')));
-  closeBtn?.addEventListener('click', () => setOpen(false));
-  backdrop.addEventListener('click', () => setOpen(false));
-  notification?.addEventListener('click', () => setOpen(false));
-
-  document.addEventListener('click', event => {
-    if (mq.matches && event.target.closest('#studentMobileDrawer [data-student-panel]')) {
-      setOpen(false);
-    }
-  });
+  toggle.addEventListener('click', () => setOpen(menu.hidden, !menu.hidden));
+  close.addEventListener('click', () => setOpen(false, true));
+  backdrop.addEventListener('click', () => setOpen(false, true));
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && drawer.classList.contains('is-open')) setOpen(false);
+    if (event.key === 'Escape' && !menu.hidden) setOpen(false, true);
   });
-
-  const onChange = () => syncTools();
-  if (typeof mq.addEventListener === 'function') mq.addEventListener('change', onChange);
-  else if (typeof mq.addListener === 'function') mq.addListener(onChange);
-
-  new MutationObserver(() => {
-    if (shell.hidden) setOpen(false);
-  }).observe(shell, { attributes:true, attributeFilter:['hidden'] });
-
-  syncTools();
+  document.addEventListener('click', event => {
+    if (!event.target.closest('#studentApp [data-student-panel], #studentApp [data-ms-count]')) return;
+    setOpen(false);
+    window.scrollTo(0, 0);
+    document.getElementById('studentMain').focus({ preventScroll: true });
+  });
+  window.addEventListener('resize', () => { if (!menu.hidden) positionMenu(); });
+  new MutationObserver(() => { if (shell.hidden) setOpen(false); })
+    .observe(shell, { attributes:true, attributeFilter:['hidden'] });
 })();
 
 /* Mathside V10.7.2: hard-isolate the student portal from teacher/public UI. */
