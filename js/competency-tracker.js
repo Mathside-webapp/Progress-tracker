@@ -131,6 +131,7 @@
     : percent >= 40 ? 'Beginning' : 'Needs support';
   function studentErrorView(text,sqlNeeded=false){
     const root=$('ctStudentContent');if(!root)return;
+    const mini=$('msKitHomeSkills');if(mini)mini.textContent='Learning progress could not be loaded. Open Skills to retry.';
     root.innerHTML=`<div class="v20-ct-state v20-ct-error"><span class="v20-ct-state-icon" aria-hidden="true">!</span><h3>We couldn’t load your competency progress</h3><p>${esc(text)}</p>${sqlNeeded?'<small>Teacher setup: Run <strong>supabase/sql/30-student-competency-progress-repair.sql</strong> in Supabase SQL Editor.</small>':''}<button type="button" class="v20-ct-retry">Try again</button></div>`;
     root.querySelector('.v20-ct-retry')?.addEventListener('click',student);
   }
@@ -188,6 +189,7 @@
   }
   async function student(){
     const root=$('ctStudentContent');if(!root)return;
+    const home=$('msKitHomeSkills');if(home)home.textContent='Loading your learning path…';
     const progress=$('studentReviewSkillProgress');
     if(progress)progress.hidden=true;
     const request=++studentRequestSerial;
@@ -233,6 +235,12 @@
         total:Number(item.total_activities||0), assessed:Number(item.assessed_activities||0),
         history:Array.isArray(item.history)?item.history:[]
       }));
+      const mini=$('msKitHomeSkills');
+      if(mini)mini.innerHTML=items.length?'<div class="ms-kit-mini-path">'+items.slice(0,5).map(c=>{
+        const mastered=(c.teacherLevel||suggestedLevel(c.percent)).toLowerCase()==='mastered';
+        const marker=mastered?'mastered':c.percent===null?'locked':'in-progress';
+        return `<button type="button" data-student-panel="skills" class="ms-kit-mini-node" aria-label="${esc(c.name)}"><img src="assets/student-review/skills/node-${marker}.png" alt=""><span>${esc(c.name)}</span></button>`;
+      }).join('')+'</div>':'<p>Your teacher’s linked competencies will appear here.</p>';
       if(!items.length){
         root.innerHTML='<div class="v20-ct-state v20-ct-welcome"><span class="v20-ct-state-icon" aria-hidden="true">◎</span><h3>Your learning path is ready for your first competency</h3><p>Milestones appear here when your teacher links them to your activities.</p><button type="button" class="v20-ct-retry">Refresh progress</button></div>';
         root.querySelector('.v20-ct-retry')?.addEventListener('click',student);return;

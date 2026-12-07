@@ -1,0 +1,93 @@
+/* Student-only PNG classroom kit; actual artwork from approved interactive preview. */
+body.v8-student-active{background:#e99b50 url('../assets/classroom-kit/cork.png') repeat !important;background-size:280px!important;padding:0 12px!important}
+#studentApp.v8-shell{--kit-paper:url('../assets/classroom-kit/cream-paper.png');--kit-graph:url('../assets/classroom-kit/graph-paper.png');--student-ink:#101b39;--student-muted:#425575;max-width:1300px!important;width:calc(100% - 24px)!important;min-height:0;margin:18px auto 30px!important;padding:9px!important;border:2px solid #914019!important;border-radius:24px!important;box-shadow:0 0 0 3px #ffc66c,0 0 0 6px #b3571b,0 10px 22px #542b236b!important;background:var(--kit-paper) center/cover!important;font-family:'Arial Rounded MT Bold','Trebuchet MS',Arial,sans-serif}
+#studentApp.v8-shell::before,#studentApp.v8-shell::after{display:block;content:'';position:absolute;inset:auto;top:-20px;left:-15px;width:32px;height:52px;z-index:20;background:url('../assets/classroom-kit/pin.png') center/contain no-repeat;pointer-events:none;transform:rotate(-18deg)}
+#studentApp.v8-shell::after{left:auto;right:-15px;transform:rotate(22deg)}
+#studentApp .ms-student-header{position:relative;top:auto;background:var(--kit-paper) center/cover!important;border:2px solid #c76520;border-radius:16px 16px 9px 9px;box-shadow:0 3px 0 #8a3d2440}
+#studentApp .ms-student-header-inner{min-height:66px;padding:8px 16px;justify-content:space-between;gap:14px}
+#studentApp .ms-student-brand{font-size:1.65rem;font-weight:900;white-space:nowrap}
+#studentApp .ms-student-brand img{width:38px;height:38px}
+#studentApp .ms-student-header-tools{margin-inline-start:0}
+#studentApp .ms-student-nav{gap:7px;justify-content:center}
+#studentApp .ms-student-nav [data-kit-nav]{width:112px;height:52px;min-height:0;flex:none;background:var(--nav-art) center/contain no-repeat!important;border:0!important;box-shadow:none!important;padding:0;color:transparent!important}
+#studentApp .ms-student-nav [data-kit-nav]>.ms-student-icon,#studentApp .ms-student-nav [data-kit-nav]>span:not([id]){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#studentApp [data-kit-nav="home"]{--nav-art:url('../assets/classroom-kit/nav-home.png')}#studentApp [data-kit-nav="home"]:is(.active,[aria-expanded="true"]){--nav-art:url('../assets/classroom-kit/nav-home-active.png')}
+#studentApp [data-kit-nav="todo"]{--nav-art:url('../assets/classroom-kit/nav-todo.png')}#studentApp [data-kit-nav="todo"]:is(.active,[aria-expanded="true"]){--nav-art:url('../assets/classroom-kit/nav-todo-active.png')}
+#studentApp [data-kit-nav="skills"]{--nav-art:url('../assets/classroom-kit/nav-skills.png')}#studentApp [data-kit-nav="skills"]:is(.active,[aria-expanded="true"]){--nav-art:url('../assets/classroom-kit/nav-skills-active.png')}
+#studentApp [data-kit-nav="grades"]{--nav-art:url('../assets/classroom-kit/nav-grades.png')}#studentApp [data-kit-nav="grades"]:is(.active,[aria-expanded="true"]){--nav-art:url('../assets/classroom-kit/nav-grades-active.png')}
+#studentApp [data-kit-nav="more"]{--nav-art:url('../assets/classroom-kit/nav-more.png')}#studentApp [data-kit-nav="more"]:is(.active,[aria-expanded="true"]){--nav-art:url('../assets/classroom-kit/nav-more-active.png')}
+#studentApp .ms-student-icon-btn{background:none;box-shadow:none}
+#studentApp #studentNotificationBtn>.ms-student-icon{width:38px;height:38px}
+#studentApp .ms-kit-account-icon{font-size:0!important;width:38px;height:38px;border:2px solid #21304c;background:#fff9ed url('../assets/student-review/icons/account.png') center/70% no-repeat!important}
+#studentApp .v8-main{max-width:none;min-height:0;padding:0!important;margin:0!important}
+#studentApp .student-panel-view.active{padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
+#studentApp .ms-student-banner{isolation:isolate;min-height:142px;margin:0;padding:18px 24px;background:#ff952d url('../assets/classroom-kit/hero.png') center/100% 100% no-repeat!important;border-radius:10px 10px 0 0;overflow:hidden}
+#studentApp .ms-student-banner::before{display:block;content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#ff991a 0%,#ff991ae0 35%,#ff991a00 100%),url('../assets/classroom-kit/classroom.png') right center/auto 100% no-repeat;opacity:1}
+#studentApp .ms-student-banner::after{display:none}
+#studentApp .ms-student-welcome{min-height:194px}
+#studentApp .ms-student-welcome .ms-student-greeting{width:56%;position:relative;z-index:3}
+#studentApp .ms-kit-welcome{width:min(100%,555px);aspect-ratio:4.3;background:url('../assets/classroom-kit/welcome-title.png') center/contain no-repeat!important;display:block!important;color:transparent!important;font-size:1px!important;padding:0!important;border:0!important;box-shadow:none!important;transform:none!important}
+#studentApp .ms-student-banner:not(.ms-student-welcome)>div{max-width:65%}
+#studentApp .ms-student-banner:not(.ms-student-welcome) h1{background:url('../assets/classroom-kit/paper-title.png') center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;transform:none!important;padding:16px 25px!important;font-weight:900}
+#studentApp .ms-student-banner:not(.ms-student-welcome) h1::before{display:none}
+#studentApp .ms-student-banner:not(.ms-student-welcome) p{margin:4px 18px 0;font-size:.8rem}
+#studentApp .ms-student-banner[data-scene="todo"] h1,#studentApp .ms-student-banner[data-scene="skills"] h1,#studentApp .ms-student-banner[data-scene="grades"] h1{width:min(460px,100%);aspect-ratio:4.5;color:transparent!important;display:block!important;padding:0!important;font-size:1px!important}
+#studentApp .ms-student-banner[data-scene="todo"] h1{background-image:url('../assets/classroom-kit/todo-title.png')!important}
+#studentApp [data-student-panel-view="todo"] .ms-student-banner h1{background-image:url('../assets/classroom-kit/paper-title.png')!important;color:#101b39!important;font-size:1.6rem!important;aspect-ratio:auto;padding:12px 25px!important}
+#studentApp .ms-student-banner[data-scene="skills"] h1{background-image:url('../assets/classroom-kit/skills-title.png')!important}
+#studentApp .ms-student-banner[data-scene="grades"] h1{background-image:url('../assets/classroom-kit/grades-title.png')!important}
+#studentApp .ms-student-mascot{position:absolute;bottom:0;top:auto;right:5%;height:92%;width:auto;max-width:29%;object-fit:contain;animation:none}
+#studentApp .ms-student-welcome .ms-student-mascot{right:24%;height:97%;z-index:2}
+#studentApp .ms-kit-chalkboard{position:absolute;right:1.7%;bottom:5px;width:25%;max-height:96%;object-fit:contain;z-index:1}
+#studentApp .ms-kit-books{position:absolute;bottom:1px;left:1%;width:10%;max-height:60%;object-fit:contain}
+#studentApp .ms-classroom-board{position:relative;min-height:440px;padding:24px 25px 27px;border:23px solid transparent!important;border-image:url('../assets/classroom-kit/board-frame.png') 39 fill stretch!important;border-image-width:28px!important;background:var(--kit-paper) center/cover!important;background-clip:padding-box!important;border-radius:0!important;box-shadow:none!important;margin-top:-5px;isolation:isolate}
+#studentApp .ms-classroom-home{gap:14px}
+#studentApp .ms-classroom-status-strip .ms-student-counts{gap:14px}
+#studentApp .ms-classroom-status-strip .ms-student-counts button{display:block!important;position:relative;min-height:0!important;border:0!important;box-shadow:none!important;background:none!important;padding:0!important;border-radius:0!important;width:100%;transition:transform .15s}
+#studentApp .ms-classroom-status-strip .ms-student-counts button:hover{transform:translateY(-2px)}
+#studentApp .ms-kit-status-art{display:block;width:100%;height:auto}
+#studentApp .ms-classroom-status-strip .ms-student-counts strong{position:absolute;left:81%;top:48%;transform:translate(-50%,-50%);font-size:clamp(1.1rem,2.4vw,2rem);color:#15213b;font-weight:900}
+#studentApp .ms-classroom-home-grid{grid-template-columns:1.17fr 1fr;gap:15px}
+#studentApp .ms-classroom-board .ms-classroom-notebook,#studentApp .ms-classroom-board .ms-student-due,#studentApp .ms-classroom-board .ms-classroom-score-card,#studentApp .ms-classroom-board .ms-student-grade-feedback{position:relative;isolation:isolate;border:0!important;border-radius:19px!important;background:transparent!important;box-shadow:none!important;padding:24px 25px 23px 46px;min-height:195px}
+#studentApp .ms-classroom-board .ms-classroom-notebook::before,#studentApp .ms-classroom-board .ms-student-due::before,#studentApp .ms-classroom-board .ms-classroom-score-card::before,#studentApp .ms-classroom-board .ms-student-grade-feedback::before{content:'';position:absolute;inset:-2px;z-index:-1;background:url('../assets/classroom-kit/notebook-wide.png') center/100% 100% no-repeat!important;border:0;border-radius:0;pointer-events:none}
+#studentApp .ms-kit-home-bottom .ms-classroom-notebook::before,#studentApp .ms-classroom-board .ms-student-due::before{background-image:url('../assets/classroom-kit/notebook-large.png')!important}
+#studentApp .ms-classroom-board .ms-student-card h2,#studentApp .ms-classroom-board .v8-section-heading h2{background:url('../assets/classroom-kit/paper-title.png') center/100% 100% no-repeat!important;box-shadow:none!important;border:0!important;transform:none!important;padding:12px 22px;font-weight:900;color:#101b39}
+#studentApp .ms-classroom-board .ms-classroom-notebook h2,#studentApp .ms-classroom-board .ms-student-due h2{display:block;width:min(65%,245px);height:52px;font-size:1px!important;color:transparent!important;margin:-18px 0 6px;padding:0!important;overflow:hidden;background-size:contain!important}
+#studentApp .ms-classroom-deadlines h2,#studentApp .ms-student-due h2{background-image:url('../assets/classroom-kit/due-title.png')!important}
+#studentApp .ms-classroom-goals h2{background-image:url('../assets/classroom-kit/goals-title.png')!important}
+#studentApp .ms-kit-home-skills h2{background-image:url('../assets/classroom-kit/skills-title.png')!important}
+#studentApp .ms-kit-home-grades h2{background-image:url('../assets/classroom-kit/grades-title.png')!important}
+#studentApp .ms-student-due h2 img{display:none}
+#studentApp .ms-classroom-card-head{margin:0;min-height:42px}
+#studentApp .ms-classroom-card-head h2{margin-top:-18px!important}
+#studentApp .ms-classroom-text-link{width:88px;height:33px;background:url('../assets/classroom-kit/view-all.png') center/contain no-repeat!important;color:transparent!important;text-decoration:none;flex:none;padding:0;border:0}
+#studentApp .ms-classroom-deadline-row{grid-template-columns:32px minmax(0,1fr) 133px;gap:10px;padding:9px 0;border-bottom:1px solid #90b1cf66;border-top:0}
+#studentApp .ms-classroom-deadline-row:last-child{border-bottom:0}
+#studentApp .ms-classroom-deadline-row .ms-kit-open{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;min-height:0;line-height:1;transform:none}
+#studentApp .ms-kit-open img{width:100%;height:auto;display:block}
+#studentApp .ms-classroom-goals .ms-student-goals label{line-height:1.4;min-height:26px;font-size:.92rem}
+#studentApp .ms-classroom-goals input{accent-color:#e96b0d}
+#studentApp .ms-classroom-goal-count{font-size:.76rem}
+#studentApp .ms-kit-mini-path{display:flex;gap:7px;align-items:flex-start;justify-content:space-around;position:relative}
+#studentApp .ms-kit-mini-path::before{content:'';position:absolute;top:28px;left:8%;right:8%;height:5px;background:#4f99db;z-index:-1}
+#studentApp .ms-kit-mini-node{background:none;border:0;padding:0;min-width:0;flex:1;text-align:center;color:#101b39;font-size:.72rem;font-weight:800;overflow-wrap:anywhere}
+#studentApp .ms-kit-mini-node img{display:block;width:58px;height:58px;object-fit:contain;margin:0 auto 4px}
+#studentApp .ms-kit-link{border:0;background:none;text-decoration:underline;color:#943a09;font-size:.8rem;font-weight:800;margin-top:8px;padding:5px 0}
+#studentApp .ms-kit-mini-score{display:grid;grid-template-columns:minmax(0,1fr) minmax(55px,.65fr) auto;gap:7px;align-items:center;font-size:.82rem;line-height:1.4;margin:6px 0}
+#studentApp .ms-kit-mini-score progress{height:12px;accent-color:#ff790d}
+#studentApp .ms-kit-feedback{background:#eaf3fc;border:1px solid #d4e1ee;border-radius:9px;padding:9px;font-size:.8rem!important;overflow-wrap:anywhere;margin-top:8px}
+#studentApp .ms-classroom-board .v8-activity-row,#studentApp .ms-classroom-board .v10-todo-card,#studentApp .ms-classroom-board .v10-feedback-card,#studentApp .ms-classroom-board .v8-paper{background:var(--kit-paper) center/cover!important;border:1px solid #b96b39!important;box-shadow:0 3px 0 #a15c3540!important}
+#studentApp .ms-journey-scroll{background:var(--kit-graph) center/420px auto!important}
+#studentApp .ms-classroom-board .ms-student-task-types button,#studentApp .ms-classroom-board .ms-student-filters .student-filter{background-image:url('../assets/classroom-kit/cream-paper.png');background-blend-mode:multiply}
+#studentApp .ms-classroom-board .ms-student-status{background:var(--status-art) center/100% 100% no-repeat!important;color:transparent!important;min-width:79px;width:79px;height:30px;padding:0}
+#studentApp [data-ms-status="ongoing"]{--status-art:url('../assets/classroom-kit/todo-pill.png')}
+#studentApp [data-ms-status="submitted"]{--status-art:url('../assets/classroom-kit/submitted-pill.png')}
+#studentApp [data-ms-status="missed"]{--status-art:url('../assets/classroom-kit/missed-pill.png')}
+#studentApp [data-ms-status="archived"]{color:#596477!important;background:#e9e9e9!important}
+#studentApp .ms-classroom-board .ms-classroom-score-card,#studentApp .ms-classroom-board .ms-student-grade-feedback{min-height:160px}
+#studentApp .ms-classroom-board .ms-classroom-score-card h2,#studentApp .ms-classroom-board .ms-student-grade-feedback h2{margin-top:-10px}
+#studentApp .ms-student-more{background:var(--kit-paper) center/cover!important;z-index:40}
+#studentApp .ms-classroom-board .ms-student-due{min-height:190px}
+@media(max-width:1050px){#studentApp .ms-student-nav [data-kit-nav]{width:90px;height:45px}#studentApp .ms-student-brand{font-size:1.4rem}#studentApp .ms-classroom-board{padding:14px 12px;border-width:20px!important;border-image-width:24px!important}#studentApp .ms-classroom-deadline-row{grid-template-columns:28px minmax(0,1fr) 100px}#studentApp .ms-classroom-board .ms-classroom-notebook{padding-left:35px;padding-right:16px}}
+@media(max-width:759px){body.v8-student-active{padding:0!important;background-size:200px!important}#studentApp.v8-shell{width:calc(100% - 14px)!important;margin:9px 7px 100px!important;padding:4px!important;border-radius:17px!important;box-shadow:0 0 0 2px #ffca7d,0 0 0 4px #b3571b,0 6px 12px #8a401b55!important}#studentApp.v8-shell::before,#studentApp.v8-shell::after{display:none}#studentApp .ms-student-header-inner{padding:7px 11px;min-height:48px}#studentApp .ms-student-brand{font-size:1.35rem}#studentApp .ms-student-brand img{width:30px;height:30px}#studentApp .ms-student-nav{position:fixed;inset:auto 0 0;z-index:35;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:8px 7px max(8px,env(safe-area-inset-bottom));background:#10213b;border-top:3px solid #f49b45;box-shadow:0 -2px 9px #60310d55}#studentApp .ms-student-nav [data-kit-nav]{width:100%;height:auto;aspect-ratio:2.1;min-height:38px;max-width:none}#studentApp .ms-student-banner{min-height:111px;padding:13px 10px}#studentApp .ms-student-welcome{min-height:142px}#studentApp .ms-student-welcome .ms-student-greeting{width:65%}#studentApp .ms-student-welcome .ms-student-mascot{right:2%;height:87%;max-width:35%}#studentApp .ms-kit-chalkboard{display:none}#studentApp .ms-kit-books{width:14%}#studentApp .ms-classroom-board{padding:10px 8px 13px;border-width:12px!important;border-image-width:16px!important;min-height:0}#studentApp .ms-classroom-status-strip .ms-student-counts{gap:5px}#studentApp .ms-classroom-status-strip .ms-student-counts strong{font-size:clamp(.7rem,3.5vw,1.25rem)}#studentApp .ms-classroom-home-grid{grid-template-columns:1fr;gap:13px}#studentApp .ms-classroom-board .ms-classroom-notebook,#studentApp .ms-classroom-board .ms-student-due,#studentApp .ms-classroom-board .ms-classroom-score-card,#studentApp .ms-classroom-board .ms-student-grade-feedback{padding:17px 16px 20px 31px;min-height:156px}#studentApp .ms-classroom-board .ms-classroom-notebook::before{background-image:url('../assets/classroom-kit/notebook-large.png')!important}#studentApp .ms-classroom-board .ms-classroom-notebook h2{height:43px;margin:-10px 0 3px}#studentApp .ms-classroom-card-head h2{margin-top:-10px!important}#studentApp .ms-classroom-text-link{width:69px}#studentApp .ms-classroom-deadline-row{grid-template-columns:25px minmax(0,1fr) 93px;gap:6px;padding:8px 0}#studentApp .ms-classroom-deadline-row h3{font-size:.84rem}#studentApp .ms-kit-mini-node img{width:44px;height:44px}#studentApp .ms-kit-mini-path::before{top:22px}#studentApp .ms-kit-mini-node{font-size:.64rem}#studentApp .ms-student-more{bottom:76px;top:auto;position:fixed}#studentApp .ms-student-banner:not(.ms-student-welcome) h1{font-size:1.4rem}#studentApp .ms-student-banner:not(.ms-student-welcome) p{font-size:.7rem}}
+@media(prefers-reduced-motion:reduce){#studentApp *{animation:none!important;transition:none!important}}

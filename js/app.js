@@ -3856,7 +3856,7 @@ function showStudentPanel(panel = 'overview') {
   if (activeStudentPanel === 'activities') renderStudentAssignments();
   if (activeStudentPanel === 'performance') window.renderStudentPerformanceTasks?.();
   if (activeStudentPanel === 'grades') renderStudentGrades();
-  if (activeStudentPanel === 'skills' && state.profile?.role === 'student') window.MathsideCompetencies?.renderStudent?.();
+  if (['overview','skills'].includes(activeStudentPanel) && state.profile?.role === 'student') window.MathsideCompetencies?.renderStudent?.();
   if (activeStudentPanel === 'account') renderStudentAccount();
   window.MathsideV10?.renderStudentPanel?.(activeStudentPanel);
   window.MathsideStudent?.syncPanel();

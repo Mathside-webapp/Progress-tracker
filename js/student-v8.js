@@ -62,7 +62,7 @@
     const gradeLabel = grade ? 'Grade ' + grade : 'My classroom';
     $('#studentWelcome').textContent = name;
     $('#v8HeaderGrade').textContent = gradeLabel;
-    $('#v8GreetingName').textContent = name + '!';
+    $('#v8GreetingName').textContent = '';
     $('#studentReviewClass').textContent = [gradeLabel, section?.name].filter(Boolean).join(' · ');
     shell.querySelectorAll('[data-v8-avatar]').forEach(node => {
       node.textContent = studentInitials(name);
@@ -76,10 +76,10 @@
       .sort((a,b) => (date(a.due_at)?.getTime() ?? Infinity) - (date(b.due_at)?.getTime() ?? Infinity));
   }
   function renderUpcoming() {
-    const list=upcomingTasks().slice(0,3);
+    const list=upcomingTasks().slice(0,2);
     $('#v8UpcomingList').innerHTML=list.length?list.map(a=>{
       const action=isUpcoming(a)?'data-v8-action="upcoming"':isPerformanceTask(a)?`data-submit-performance="${esc(a.id)}"`:`data-answer-assignment="${esc(a.id)}"`;
-      return `<article class="ms-classroom-deadline-row"><img class="ms-classroom-task-icon" src="assets/student-review/icons/${isPerformanceTask(a)?'performance-tasks':'activities'}.png" alt=""><div><h3>${esc(a.title)}</h3>${due(a)}</div><button type="button" class="ms-classroom-button" ${action}>Open ${isPerformanceTask(a)?'task':'activity'} <span aria-hidden="true">→</span></button></article>`;
+      return `<article class="ms-classroom-deadline-row"><img class="ms-classroom-task-icon" src="assets/student-review/icons/${isPerformanceTask(a)?'performance-tasks':'activities'}.png" alt=""><div><h3>${esc(a.title)}</h3>${due(a)}</div><button type="button" class="ms-classroom-button ms-kit-open" ${action} aria-label="Open ${esc(a.title)}"><img src="assets/classroom-kit/open-activity.png" alt="Open activity"></button></article>`;
     }).join(''):empty('No upcoming deadlines.',state.assignments.length?'Use View All to check your pending work.':'Your teacher’s activities will appear here once they are posted.');
   }
   function renderActivities() {
@@ -100,7 +100,7 @@
       ['ongoing', 'To-Do', 'todo-list'],
       ['submitted', 'Submitted', 'submitted'],
       ['missed', 'Missed', 'missed'],
-    ].map(([key, label, mark]) => `<button type="button" data-ms-count="${key}">${reviewIcon(mark)}<strong>${counts[key]}</strong><span>${label}</span></button>`).join('');
+    ].map(([key, label, mark]) => `<button type="button" data-ms-count="${key}"><img class="ms-kit-status-art" src="assets/classroom-kit/${key==='ongoing'?'todo':key}-status.png" alt=""><strong>${counts[key]}</strong><span class="v8-sr">${label}</span></button>`).join('');
     shell.querySelectorAll('[data-student-filter-count]').forEach(n=>{n.textContent=String(counts[n.dataset.studentFilterCount]||0);});
     shell.querySelectorAll('[data-student-filter]').forEach(n=>{const active=n.dataset.studentFilter===studentTaskFilter;n.classList.toggle('active',active);n.setAttribute('aria-pressed',String(active));});
     $('#studentAssignmentList').innerHTML=list.length?list.map(a=>{
@@ -131,6 +131,7 @@
     }).join('')+(graded.length>3?`<button type="button" class="v8-more-feedback" data-v8-action="all-grades">${expandedGrades?'Show recent grades':`View all grades (${graded.length})`}</button>`:''):empty('No graded work yet.','Your scores will appear here after your teacher reviews your work.');
     const comments = graded.filter(item => item.live?.feedback?.trim());
     $('#studentReviewFeedback').textContent = comments[0]?.live.feedback || 'Your teacher’s recent comments will appear here.';
+    $('#msKitHomeFeedback').textContent = comments[0]?.live.feedback || 'Teacher feedback will appear here.';
     $('#studentReviewGradeFeedback').innerHTML = comments.length ? comments.map(item =>
       `<article class="ms-student-feedback-note"><h3>${esc(item.assignment?.title || 'Reviewed activity')}</h3><p><img class="ms-student-icon" src="assets/student-review/icons/feedback.png" alt="">${esc(item.live.feedback)}</p></article>`
     ).join('') : '<p>No teacher comments yet.</p>';
@@ -157,7 +158,7 @@
       `<label><input type="checkbox" data-ms-goal="${index}" ${checked.includes(index) ? 'checked' : ''}>${label}</label>`
     ).join('');
     $('#studentClassroomGoalCount').textContent = `${checked.length} of ${goalOptions.length} goals completed`;
-    renderBadges(checked);
+    // Achievements removed from the student workspace.
   }
   function renderBadges(checked = checkedGoals()) {
     const onTime = studentActivityProgress().filter(progress => {
@@ -166,12 +167,18 @@
       return submitted && due && submitted <= due && !isPerformanceTask(progress.assignment);
     }).length;
     const earned = [onTime >= 3, scores().some(item => item.percent >= 95), checked.length > 0];
-    $('#studentReviewBadges').innerHTML = badges.map((badge, index) =>
+    const host = $('#studentReviewBadges'); if (!host) return;
+    host.innerHTML = badges.map((badge, index) =>
       `<button type="button" data-ms-badge="${badge.id}" data-earned="${earned[index]}" aria-label="${badge.label}, ${earned[index] ? 'earned' : 'in progress'}"><img class="ms-student-icon" src="assets/student-review/badges/${badge.id}.png" alt="">${badge.label}</button>`
     ).join('');
   }
   function renderReviewScores() {
     const recent = scores().slice(0, 5);
+    $('#msKitHomeScores').innerHTML = recent.slice(0,2).map(item => {
+      const title=item.progress.assignment?.title || 'Archived activity', percent=Math.round(item.percent);
+      const points=item.total>0&&item.progress.score!==null?item.progress.score+'/'+item.total:percent+'%';
+      return `<div class="ms-kit-mini-score"><span>${esc(title)}</span><progress max="100" value="${percent}" aria-label="${esc(title)}"></progress><b>${esc(points)}</b></div>`;
+    }).join('') || '<p>No graded work yet.</p>';
     const markup = recent.slice(0, 3).map(item => {
       const title = item.progress.assignment?.title || 'Archived activity';
       const points = item.total > 0 && item.progress.score !== null ? `${item.progress.score} / ${item.total}` : '';
@@ -230,7 +237,7 @@
     try {
       localStorage.setItem(goalsKey(), JSON.stringify([...values]));
       $('#studentClassroomGoalCount').textContent = `${values.size} of ${goalOptions.length} goals completed`;
-      renderBadges([...values]);
+      // Goals remain saved locally; no achievement panel.
     } catch {
       control.checked = !control.checked;
       toast('Your browser couldn’t save the learning goal.', 'orange');

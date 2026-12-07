@@ -58,6 +58,7 @@
 <link rel="stylesheet" href="css/teacher-create-theme-v46.css?v=46.0"/>
 <link rel="stylesheet" href="css/teacher-mobile-fixes-v47.css?v=47.0"/>
 <link rel="stylesheet" href="css/student-review.css?v=5"/>
+<link rel="stylesheet" href="css/student-classroom-kit.css?v=1"/>
 
 </head>
 <body>
@@ -394,15 +395,15 @@
   <div class="ms-student-header-inner">
     <a class="v8-brand ms-student-brand" data-student-panel="overview" href="#"><img src="assets/mathside-icon.svg?v=12.3" alt=""><span>Mathside</span></a>
     <nav class="ms-student-nav" aria-label="Student navigation">
-      <button class="ms-student-nav-btn" data-student-panel="overview" type="button"><img class="ms-student-icon" src="assets/student-review/icons/home.png" alt=""><span>Home</span></button>
-      <button class="ms-student-nav-btn" data-student-panel="activities" type="button"><img class="ms-student-icon" src="assets/student-review/icons/todo-list.png" alt=""><span>To-Do List</span><span hidden id="studentTodoNavBadge">0</span></button>
-      <button class="ms-student-nav-btn" data-student-panel="skills" type="button"><img class="ms-student-icon" src="assets/student-review/icons/skills.png" alt=""><span>Skills</span></button>
-      <button class="ms-student-nav-btn" data-student-panel="grades" type="button"><img class="ms-student-icon" src="assets/student-review/icons/grades.png" alt=""><span>Grades</span></button>
-      <button class="ms-student-nav-btn" type="button" id="studentMore" aria-controls="studentMoreMenu" aria-expanded="false"><img class="ms-student-icon" src="assets/student-review/icons/more.png" alt=""><span>More</span></button>
+      <button class="ms-student-nav-btn" data-student-panel="overview" type="button" data-kit-nav="home"><img class="ms-student-icon" src="assets/student-review/icons/home.png" alt=""><span>Home</span></button>
+      <button class="ms-student-nav-btn" data-student-panel="activities" type="button" data-kit-nav="todo"><img class="ms-student-icon" src="assets/student-review/icons/todo-list.png" alt=""><span>To-Do List</span><span hidden id="studentTodoNavBadge">0</span></button>
+      <button class="ms-student-nav-btn" data-student-panel="skills" type="button" data-kit-nav="skills"><img class="ms-student-icon" src="assets/student-review/icons/skills.png" alt=""><span>Skills</span></button>
+      <button class="ms-student-nav-btn" data-student-panel="grades" type="button" data-kit-nav="grades"><img class="ms-student-icon" src="assets/student-review/icons/grades.png" alt=""><span>Grades</span></button>
+      <button class="ms-student-nav-btn" type="button" id="studentMore" data-kit-nav="more" aria-controls="studentMoreMenu" aria-expanded="false"><img class="ms-student-icon" src="assets/student-review/icons/more.png" alt=""><span>More</span></button>
     </nav>
     <div class="ms-student-header-tools">
-      <button aria-label="Open notifications" class="ms-student-icon-btn" id="studentNotificationBtn" type="button"><img class="ms-student-icon" src="assets/student-review/icons/bell.png" alt=""><span hidden id="studentNotificationBadge" class="ms-student-news">0</span></button>
-      <button aria-label="Open my account" class="ms-student-icon-btn" data-student-panel="account" type="button"><span aria-hidden="true" class="v8-avatar" data-v8-avatar>ST</span><span hidden><b id="studentWelcome">Student</b><small id="v8HeaderGrade">My classroom</small></span></button>
+      <button aria-label="Open notifications" class="ms-student-icon-btn" id="studentNotificationBtn" type="button"><img class="ms-student-icon" src="assets/classroom-kit/bell.png" alt=""><span hidden id="studentNotificationBadge" class="ms-student-news">0</span></button>
+      <button aria-label="Open my account" class="ms-student-icon-btn" data-student-panel="account" type="button"><span aria-hidden="true" class="v8-avatar ms-kit-account-icon" data-v8-avatar>ST</span><span hidden><b id="studentWelcome">Student</b><small id="v8HeaderGrade">My classroom</small></span></button>
     </div>
   </div>
 </header>
@@ -420,8 +421,8 @@
   <header class="ms-student-banner ms-student-welcome">
     <picture class="ms-student-campus" aria-hidden="true"><source media="(max-width: 759px)" srcset="assets/student-review/backgrounds/hero/home-mobile.png"><img src="assets/student-review/backgrounds/hero/home-desktop.png" alt=""></picture>
     <img class="ms-student-portrait" src="assets/student-review/illustrations/student-welcome.png" alt="">
-    <div class="ms-student-greeting"><div class="ms-classroom-title"><span id="v8Greeting">Welcome back,</span> <h1 id="v8GreetingName">Student!</h1></div><span class="ms-student-chip" id="studentReviewClass">My classroom</span></div>
-    <img class="ms-student-mascot" src="assets/student-review/illustrations/mascot-wave.png" alt="">
+    <div class="ms-student-greeting"><h1 class="ms-kit-welcome">Welcome Back!</h1><span hidden id="v8Greeting">Welcome back</span><span hidden id="v8GreetingName"></span><span hidden id="studentReviewClass"></span></div><img class="ms-kit-chalkboard" src="assets/classroom-kit/chalkboard.png" alt=""><img class="ms-kit-books" src="assets/classroom-kit/books.png" alt="">
+    <img class="ms-student-mascot" src="assets/classroom-kit/robot-wave.png" alt="">
   </header>
   <div class="ms-classroom-board ms-classroom-home">
     <section aria-label="My Activities" class="ms-classroom-status-strip"><div id="studentReviewCounts" class="ms-student-counts"></div></section>
@@ -432,7 +433,7 @@
       </section>
       <section class="ms-student-card ms-classroom-notebook ms-classroom-goals"><h2>Learning Goals</h2><div id="studentReviewGoals" class="ms-student-goals"></div><p id="studentClassroomGoalCount" class="ms-classroom-goal-count" aria-live="polite"></p></section>
     </div>
-    <section class="ms-student-card ms-classroom-achievements"><h2><img class="ms-student-icon" src="assets/student-review/icons/trophy.png" alt="">Achievements</h2><div id="studentReviewBadges" class="ms-student-badges"></div></section>
+    <div class="ms-classroom-home-grid ms-kit-home-bottom"><section class="ms-student-card ms-classroom-notebook ms-kit-home-skills"><h2>Your Skills</h2><div id="msKitHomeSkills" aria-live="polite"><p>Loading your learning path…</p></div><button type="button" class="ms-kit-link" data-student-panel="skills">View skills →</button></section><section class="ms-student-card ms-classroom-notebook ms-kit-home-grades"><h2>Grades &amp; Feedback</h2><div id="msKitHomeScores"></div><p class="ms-kit-feedback" id="msKitHomeFeedback"></p><button type="button" class="ms-kit-link" data-student-panel="grades">View grades →</button></section></div>
     <p id="studentReviewFeedback" hidden></p>
   </div>
 </section>
@@ -440,7 +441,7 @@
   <header class="ms-student-banner" data-scene="todo">
   <span class="ms-student-banner-icon"><img class="ms-student-icon" src="assets/student-review/icons/todo-list.png" alt=""></span>
   <div><h1>To-Do List</h1><p>Track your activities and performance tasks.</p></div>
-  <img class="ms-student-mascot" src="assets/student-review/illustrations/mascot-checklist.png" alt="">
+  <img class="ms-student-mascot" src="assets/classroom-kit/robot-point.png" alt="">
 </header>
   <div class="ms-classroom-board ms-classroom-activities">
   <div class="ms-student-task-types" role="group" aria-label="Task category"><button type="button" data-student-panel="activities" data-ms-task-category aria-pressed="true"><img class="ms-student-icon" src="assets/student-review/icons/activities.png" alt="">Activities</button><button type="button" data-student-panel="performance" data-ms-task-category aria-pressed="false"><img class="ms-student-icon" src="assets/student-review/icons/performance-tasks.png" alt="">Performance Tasks</button></div>
@@ -456,7 +457,7 @@
   <header class="ms-student-banner" data-scene="todo">
   <span class="ms-student-banner-icon"><img class="ms-student-icon" src="assets/student-review/icons/todo-list.png" alt=""></span>
   <div><h1>To-Do List</h1><p>Track your activities and performance tasks.</p></div>
-  <img class="ms-student-mascot" src="assets/student-review/illustrations/mascot-checklist.png" alt="">
+  <img class="ms-student-mascot" src="assets/classroom-kit/robot-point.png" alt="">
 </header>
   <div class="ms-classroom-board ms-classroom-performance">
   <div class="ms-student-task-types" role="group" aria-label="Task category"><button type="button" data-student-panel="activities" data-ms-task-category aria-pressed="false"><img class="ms-student-icon" src="assets/student-review/icons/activities.png" alt="">Activities</button><button type="button" data-student-panel="performance" data-ms-task-category aria-pressed="true"><img class="ms-student-icon" src="assets/student-review/icons/performance-tasks.png" alt="">Performance Tasks</button></div>
@@ -472,7 +473,7 @@
   <header class="ms-student-banner" data-scene="skills">
   <span class="ms-student-banner-icon"><img class="ms-student-icon" src="assets/student-review/icons/skills.png" alt=""></span>
   <div><h1>Your Skills</h1><p>Follow your learning path.</p></div>
-  <img class="ms-student-mascot" src="assets/student-review/illustrations/mascot-point.png" alt="">
+  <img class="ms-student-mascot" src="assets/classroom-kit/robot-point.png" alt="">
 </header>
   <div class="ms-classroom-board ms-classroom-skills">
   <div id="studentReviewSkillProgress" hidden><section class="ms-student-card "><h2><img class="ms-student-icon" src="assets/student-review/icons/skills.png" alt="">Overall Progress</h2><progress id="studentReviewMastery" max="1" value="0" aria-label="Competencies mastered"></progress><p id="studentReviewMasteryLabel"></p></section></div>
@@ -487,7 +488,7 @@
   <header class="ms-student-banner" data-scene="grades">
   <span class="ms-student-banner-icon"><img class="ms-student-icon" src="assets/student-review/icons/grades.png" alt=""></span>
   <div><h1>Grades &amp; Feedback</h1><p>Check your scores and teacher comments.</p></div>
-  <img class="ms-student-mascot" src="assets/student-review/illustrations/mascot-celebrate.png" alt="">
+  <img class="ms-student-mascot" src="assets/classroom-kit/robot-point.png" alt="">
 </header>
   <div class="ms-classroom-board ms-classroom-grades">
   <section class="ms-student-card ms-classroom-score-card"><h2>Recent Scores</h2><div id="studentReviewTrend" class="ms-student-trend"></div><div data-ms-recent-scores hidden></div></section>
@@ -500,7 +501,7 @@
   <header class="ms-student-banner" data-scene="todo">
   <span class="ms-student-banner-icon"><img class="ms-student-icon" src="assets/student-review/icons/todo-list.png" alt=""></span>
   <div><h1>Pending Tasks</h1><p>Your unfinished work, arranged by deadline.</p></div>
-  <img class="ms-student-mascot" src="assets/student-review/illustrations/mascot-checklist.png" alt="">
+  <img class="ms-student-mascot" src="assets/classroom-kit/robot-point.png" alt="">
 </header>
   <div class="ms-classroom-board ms-classroom-todo">
   <div class="ms-student-task-types" role="group" aria-label="Task category"><button type="button" data-student-panel="activities" data-ms-task-category aria-pressed="false"><img class="ms-student-icon" src="assets/student-review/icons/activities.png" alt="">Activities</button><button type="button" data-student-panel="performance" data-ms-task-category aria-pressed="false"><img class="ms-student-icon" src="assets/student-review/icons/performance-tasks.png" alt="">Performance Tasks</button></div>
@@ -512,7 +513,7 @@
   <header class="ms-student-banner" data-scene="calendar">
   <span class="ms-student-banner-icon"><img class="ms-student-icon" src="assets/student-review/icons/calendar.png" alt=""></span>
   <div><h1>Calendar</h1><p>Review upcoming deadlines and due dates.</p></div>
-  <img class="ms-student-mascot" src="assets/student-review/illustrations/mascot-checklist.png" alt="">
+  <img class="ms-student-mascot" src="assets/classroom-kit/robot-point.png" alt="">
 </header>
   <div class="ms-classroom-board ms-classroom-calendar">
   <section class="v10-calendar-card v8-paper"><div class="v10-calendar-head"><button aria-label="Previous month" class="v10-calendar-nav" id="calendarPrevBtn" type="button">‹</button><h2 id="calendarMonthLabel">Month</h2><button aria-label="Next month" class="v10-calendar-nav" id="calendarNextBtn" type="button">›</button></div><div class="v10-calendar-weekdays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div><div class="v10-calendar-grid" id="studentCalendarGrid"></div></section><section class="v10-calendar-agenda v8-paper"><header class="v8-section-heading"><h2 id="studentCalendarAgendaTitle">Deadlines this month</h2><small>Tap a highlighted day to show only that day.</small></header><div id="studentCalendarAgenda"></div></section>
@@ -524,7 +525,7 @@
   <header class="ms-student-banner" data-scene="feedback">
   <span class="ms-student-banner-icon"><img class="ms-student-icon" src="assets/student-review/icons/feedback.png" alt=""></span>
   <div><h1>Feedback</h1><p>Read comments on your submitted work.</p></div>
-  <img class="ms-student-mascot" src="assets/student-review/illustrations/mascot-mail.png" alt="">
+  <img class="ms-student-mascot" src="assets/classroom-kit/robot-point.png" alt="">
 </header>
   <div class="ms-classroom-board ms-classroom-feedback">
   <div class="v10-feedback-inbox" id="studentFeedbackInbox"></div>
@@ -535,7 +536,7 @@
   <header class="ms-student-banner" data-scene="feedback">
   <span class="ms-student-banner-icon"><img class="ms-student-icon" src="assets/student-review/icons/inbox.png" alt=""></span>
   <div><h1>Chat</h1><p>Chat with your teacher and classmates.</p></div>
-  <img class="ms-student-mascot" src="assets/student-review/illustrations/mascot-mail.png" alt="">
+  <img class="ms-student-mascot" src="assets/classroom-kit/robot-point.png" alt="">
 </header>
   <div class="ms-classroom-board ms-classroom-chat">
   <section class="ms-student-card "><h2><img class="ms-student-icon" src="assets/student-review/icons/inbox.png" alt="">Class Chat</h2><p>Class messaging is coming soon.</p></section>
@@ -546,7 +547,7 @@
   <header class="ms-student-banner" data-scene="account">
   <span class="ms-student-banner-icon"><img class="ms-student-icon" src="assets/student-review/icons/account.png" alt=""></span>
   <div><h1>Account</h1><p>View your student profile.</p></div>
-  <img class="ms-student-mascot" src="assets/student-review/illustrations/mascot-wave.png" alt="">
+  <img class="ms-student-mascot" src="assets/classroom-kit/robot-point.png" alt="">
 </header>
   <div class="ms-classroom-board ms-classroom-account">
   <div class="v8-account-layout"><article class="v8-profile v8-paper"><div class="v8-profile-picture"><div aria-hidden="true" class="v8-avatar" data-v8-avatar="">ST</div></div><h2 id="studentAccountName">Student</h2><p>Student account</p><span class="v8-student-badge">STUDENT</span></article>
@@ -1186,7 +1187,7 @@
 <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
 <script defer="" id="mathliveScript" src="https://cdn.jsdelivr.net/npm/mathlive@0.110.0"></script>
 <script src="js/question-tools.js?v=1.2-per-question-choice-order"></script>
-<script src="js/app.js?v=47.1-missing-only-restore&amp;student-review=1"></script>
+<script src="js/app.js?v=47.1-missing-only-restore&amp;student-review=6"></script>
 <dialog id="ctCreateOverlay" class="ct-create-overlay" aria-labelledby="ctCreateTitle"><section class="ct-create-modal"><button id="ctCreateClose" type="button" class="ct-create-x" aria-label="Close">&times;</button><div class="ct-create-icon">+</div><h2 id="ctCreateTitle">Create New Competency</h2><p>Enter the name of the learning competency.</p><form id="ctCreateForm"><label for="ctCreateName">Competency name</label><input id="ctCreateName" maxlength="180" autocomplete="off" placeholder="e.g., Simplifying Radical Expressions" required><div id="ctCreateError" class="ct-create-error" role="alert" hidden></div><div class="ct-create-actions"><button id="ctCreateCancel" type="button" class="ct-create-cancel">Cancel</button><button id="ctCreateSubmit" type="submit" class="ct-create-submit">Add Competency</button></div></form></section></dialog>
 <dialog id="ctDeleteDialog" class="ct-delete-dialog" aria-labelledby="ctDeleteTitle" aria-describedby="ctDeleteDescription">
   <section class="ct-delete-card">
@@ -1198,8 +1199,8 @@
     <div class="ct-delete-actions"><button type="button" class="btn btn-light" id="ctDeleteCancel">Cancel</button><button type="button" class="btn ct-delete-confirm" id="ctDeleteConfirm">Delete competency</button></div>
   </section>
 </dialog>
-<script src="js/competency-tracker.js?v=42.0-teacher-competencies&amp;student-review=5"></script>
-<script src="js/student-v8.js?v=47.1-missing-only-restore&amp;student-review=5"></script>
+<script src="js/competency-tracker.js?v=42.0-teacher-competencies&amp;student-review=6"></script>
+<script src="js/student-v8.js?v=47.1-missing-only-restore&amp;student-review=6"></script>
 <script src="js/v10-features.js?v=47.1-missing-only-restore"></script>
 <script src="js/design-v9.js?v=9"></script>
 <script src="js/pwa.js?v=30.0-safe-refresh"></script>
