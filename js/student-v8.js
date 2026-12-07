@@ -75,21 +75,11 @@
       .filter(task => studentAssignmentState(task) === 'ongoing')
       .sort((a,b) => (date(a.due_at)?.getTime() ?? Infinity) - (date(b.due_at)?.getTime() ?? Infinity));
   }
-  function classroomAction(task) {
-    if (isUpcoming(task)) return 'data-v8-action="upcoming"';
-    return isPerformanceTask(task) ? `data-submit-performance="${esc(task.id)}"` : `data-answer-assignment="${esc(task.id)}"`;
-  }
   function renderUpcoming() {
-    const tasks = upcomingTasks();
-    const task = tasks[0];
-    $('#studentClassroomNext').innerHTML = task
-      ? `<h2>${esc(task.title)}</h2><p>${esc(task.due_at ? 'Due ' + formatDate(task.due_at) : 'No due date')}</p><button type="button" class="ms-classroom-cta" ${classroomAction(task)}>Open ${isPerformanceTask(task) ? 'task' : 'activity'}</button>`
-      : '<h2>You’re all caught up!</h2><p>No pending activities or performance tasks.</p><button type="button" class="ms-classroom-cta" data-student-panel="activities">View activities</button>';
-    const list=tasks.slice(1,4);
-    $('#v8UpcomingList').closest('section').hidden = list.length === 0;
+    const list=upcomingTasks().slice(0,3);
     $('#v8UpcomingList').innerHTML=list.length?list.map(a=>{
-      const color=taskColor(a);
-      return `<button type="button" class="v8-upcoming-row" ${classroomAction(a)}><span class="v8-dot ${color}"></span><span class="v8-task-icon ${color}">${icon('task')}</span><span class="v8-task-title"><b>${esc(a.title)}</b></span>${due(a)}${statusMarkup(a)}</button>`;
+      const action=isUpcoming(a)?'data-v8-action="upcoming"':isPerformanceTask(a)?`data-submit-performance="${esc(a.id)}"`:`data-answer-assignment="${esc(a.id)}"`;
+      return `<article class="ms-classroom-deadline-row"><img class="ms-classroom-task-icon" src="assets/student-review/icons/${isPerformanceTask(a)?'performance-tasks':'activities'}.png" alt=""><div><h3>${esc(a.title)}</h3>${due(a)}</div><button type="button" class="ms-classroom-button" ${action}>Open ${isPerformanceTask(a)?'task':'activity'} <span aria-hidden="true">→</span></button></article>`;
     }).join(''):empty('No upcoming deadlines.',state.assignments.length?'Use View All to check your pending work.':'Your teacher’s activities will appear here once they are posted.');
   }
   function renderActivities() {
@@ -142,14 +132,14 @@
     const comments = graded.filter(item => item.live?.feedback?.trim());
     $('#studentReviewFeedback').textContent = comments[0]?.live.feedback || 'Your teacher’s recent comments will appear here.';
     $('#studentReviewGradeFeedback').innerHTML = comments.length ? comments.map(item =>
-      `<article class="ms-student-feedback-note"><h3>${esc(item.assignment?.title || 'Reviewed activity')}</h3><p>${esc(item.live.feedback)}</p></article>`
+      `<article class="ms-student-feedback-note"><h3>${esc(item.assignment?.title || 'Reviewed activity')}</h3><p><img class="ms-student-icon" src="assets/student-review/icons/feedback.png" alt="">${esc(item.live.feedback)}</p></article>`
     ).join('') : '<p>No teacher comments yet.</p>';
   }
   const reviewIcon = name => `<img class="ms-student-icon" src="assets/student-review/icons/${name}.png" alt="">`;
   const goalOptions = [
     'Submit 3 activities on time',
-    'Earn at least 90% on an activity',
-    'Master 3 competencies',
+    'Show each step in my solutions',
+    'Submit my next task on time',
   ];
   const badges = [
     { id:'on-track', label:'On Track', detail:'Submit three activities on time.' },
@@ -163,17 +153,10 @@
   }
   function renderGoalsAndBadges() {
     const checked = checkedGoals();
-    const today = new Date();
-    const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-    monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
-    const completed = studentActivityProgress().filter(p => {
-      const submitted = date(p.live?.submitted_at);
-      return p.submitted && submitted && submitted >= monday && submitted <= today;
-    }).length;
-    $('#studentClassroomWeekly').innerHTML = `<p>Submit 3 assigned tasks</p><progress max="3" value="${Math.min(3,completed)}" aria-label="Weekly submission goal"></progress><p>${completed} of 3 complete</p>`;
     $('#studentReviewGoals').innerHTML = goalOptions.map((label, index) =>
       `<label><input type="checkbox" data-ms-goal="${index}" ${checked.includes(index) ? 'checked' : ''}>${label}</label>`
     ).join('');
+    $('#studentClassroomGoalCount').textContent = `${checked.length} of ${goalOptions.length} goals completed`;
     renderBadges(checked);
   }
   function renderBadges(checked = checkedGoals()) {
@@ -189,10 +172,6 @@
   }
   function renderReviewScores() {
     const recent = scores().slice(0, 5);
-    const latest = recent[0];
-    $('#studentClassroomLatest').innerHTML = latest
-      ? `<strong>${latest.total > 0 && latest.progress.score !== null ? esc(String(latest.progress.score)) + ' / ' + esc(String(latest.total)) : Math.round(latest.percent) + '%'}</strong><p>${esc(latest.progress.assignment?.title || 'Archived activity')}</p>`
-      : '<strong>—</strong><p>Your next reviewed score will appear here.</p>';
     const markup = recent.slice(0, 3).map(item => {
       const title = item.progress.assignment?.title || 'Archived activity';
       const points = item.total > 0 && item.progress.score !== null ? `${item.progress.score} / ${item.total}` : '';
@@ -204,7 +183,8 @@
     $('#studentReviewTrend').innerHTML = [...recent].reverse().map(item => {
       const title = item.progress.assignment?.title || 'Archived activity';
       const percent = Math.round(item.percent);
-      return `<div class="ms-student-trend-row"><span>${esc(title)}</span><strong>${percent}%</strong><progress aria-label="${esc(title)}" value="${percent}" max="100">${percent}%</progress></div>`;
+      const points = item.total > 0 && item.progress.score !== null ? `${item.progress.score}/${item.total}` : percent+'%';
+      return `<div class="ms-student-trend-row"><img class="ms-classroom-task-icon" src="assets/student-review/icons/activities.png" alt=""><span>${esc(title)}${item.progress.archived?' <small>Archived</small>':''}</span><progress aria-label="${esc(title)}" value="${percent}" max="100">${percent}%</progress><strong>${esc(points)}</strong><time>${esc(formatDate(item.when)||'')}</time></div>`;
     }).join('') || '<p>Your score trend will appear after your work is reviewed.</p>';
   }
   function renderDueCards() {
@@ -212,7 +192,7 @@
     shell.querySelectorAll('[data-ms-due]').forEach(host => {
       const task = nextTasks.find(task => isPerformanceTask(task) === (host.dataset.msDue === 'performance'));
       host.innerHTML = task
-        ? `<h3>${esc(task.title)}</h3><p>${esc(task.due_at ? 'Due ' + formatDate(task.due_at) : 'No due date')}</p><button type="button" class="ms-student-soft-button" ${classroomAction(task)}>Open task</button>`
+        ? `<h3>${esc(task.title)}</h3><p>${esc(task.due_at ? 'Due ' + formatDate(task.due_at) : 'No due date')}</p><button type="button" class="ms-student-soft-button" ${isPerformanceTask(task)?`data-submit-performance="${esc(task.id)}"`:`data-answer-assignment="${esc(task.id)}"`}>Open task</button>`
         : '<p>No upcoming deadlines in this category.</p>';
     });
   }
@@ -249,6 +229,7 @@
     else values.delete(index);
     try {
       localStorage.setItem(goalsKey(), JSON.stringify([...values]));
+      $('#studentClassroomGoalCount').textContent = `${values.size} of ${goalOptions.length} goals completed`;
       renderBadges([...values]);
     } catch {
       control.checked = !control.checked;
