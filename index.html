@@ -57,7 +57,7 @@
 <link rel="stylesheet" href="css/teacher-art-v44.css?v=44.0"/>
 <link rel="stylesheet" href="css/teacher-create-theme-v46.css?v=46.0"/>
 <link rel="stylesheet" href="css/teacher-mobile-fixes-v47.css?v=47.0"/>
-<link rel="stylesheet" href="css/student-review.css?v=3"/>
+<link rel="stylesheet" href="css/student-review.css?v=4"/>
 
 </head>
 <body>
@@ -423,18 +423,19 @@
     <div class="ms-student-greeting"><p id="v8Greeting">Welcome back,</p><h1 id="v8GreetingName">Student!</h1><span class="ms-student-chip" id="studentReviewClass">My classroom</span></div>
     <img class="ms-student-mascot" src="assets/student-review/illustrations/mascot-wave.png" alt="">
   </header>
-  <div class="ms-student-home-grid">
-    <section class="ms-student-card "><h2><img class="ms-student-icon" src="assets/student-review/icons/activities.png" alt="">My Activities</h2><div id="studentReviewCounts" class="ms-student-counts"></div></section>
-    <section class="ms-student-card "><h2><img class="ms-student-icon" src="assets/student-review/icons/goal.png" alt="">My Progress</h2><div class="ms-student-metrics-list">
-    <p><img class="ms-student-icon" src="assets/student-review/icons/trophy.png" alt=""><strong data-v8-metric="highest">—</strong> Highest score</p>
-    <p><img class="ms-student-icon" src="assets/student-review/icons/activities.png" alt=""><strong data-v8-metric="total">0</strong> Total tasks</p>
-</div></section>
-    <section class="ms-student-card "><h2><img class="ms-student-icon" src="assets/student-review/icons/goal.png" alt="">Learning Goals</h2><div id="studentReviewGoals" class="ms-student-goals"></div></section>
-    <section class="ms-student-card "><h2><img class="ms-student-icon" src="assets/student-review/icons/grades.png" alt="">Recent Scores</h2><div data-ms-recent-scores></div></section>
-    <section class="ms-student-card "><h2><img class="ms-student-icon" src="assets/student-review/icons/trophy.png" alt="">Achievements</h2><div id="studentReviewBadges" class="ms-student-badges"></div></section>
-    <section class="ms-student-card "><h2><img class="ms-student-icon" src="assets/student-review/icons/feedback.png" alt="">Teacher Feedback</h2><p id="studentReviewFeedback"></p><button class="ms-student-soft-button" type="button" data-student-panel="grades">Open Grades</button></section>
+  <div class="ms-classroom-home-top">
+    <section class="ms-student-card ms-classroom-next">
+      <div class="ms-classroom-next-copy"><p class="ms-classroom-kicker">UP NEXT</p><div id="studentClassroomNext" aria-live="polite"></div></div>
+      <img class="ms-classroom-next-art" src="assets/student-review/illustrations/mascot-checklist.png" alt="">
+    </section>
+    <section class="ms-student-card ms-classroom-counts"><h2><img class="ms-student-icon" src="assets/student-review/icons/activities.png" alt="">My Activities</h2><div id="studentReviewCounts" class="ms-student-counts"></div></section>
   </div>
-  <section class="v8-upcoming v8-paper"><header class="v8-section-heading"><h2><svg aria-hidden="true" class="v8-icon" viewbox="0 0 24 24"><rect height="17" rx="2" width="18" x="3" y="5"></rect><path d="M7 2v6M17 2v6M3 11h18M8 16l3 3 5-5"></path></svg>Due Next</h2><button data-student-panel="todo" type="button">View All</button></header><div id="v8UpcomingList"></div></section>
+  <div class="ms-classroom-home-bottom">
+    <section class="ms-student-card ms-classroom-goals"><h2><img class="ms-student-icon" src="assets/student-review/icons/goal.png" alt="">This week’s goals</h2><div id="studentClassroomWeekly" aria-live="polite"></div><details class="ms-classroom-personal"><summary>My personal goals</summary><div id="studentReviewGoals" class="ms-student-goals"></div></details></section>
+    <section class="ms-student-card ms-classroom-achievements"><h2><img class="ms-student-icon" src="assets/student-review/icons/trophy.png" alt="">Achievements</h2><div id="studentReviewBadges" class="ms-student-badges"></div></section>
+  </div>
+  <section class="v8-upcoming v8-paper ms-classroom-upcoming-list"><header class="v8-section-heading"><h2>Other upcoming work</h2><button data-student-panel="todo" type="button">View All</button></header><div id="v8UpcomingList"></div></section>
+  <p id="studentReviewFeedback" hidden></p>
 </section>
 <section class="student-panel-view" data-student-panel-view="activities" hidden>
   <header class="ms-student-banner" data-scene="todo">
@@ -480,14 +481,11 @@
   <div><h1>Grades</h1><p>Check your scores and teacher comments.</p></div>
   <img class="ms-student-mascot" src="assets/student-review/illustrations/mascot-celebrate.png" alt="">
 </header>
-  <section class="ms-student-card "><h2><img class="ms-student-icon" src="assets/student-review/icons/grades.png" alt="">Grade Summary</h2><div class="ms-student-metrics-list">
-    <p><img class="ms-student-icon" src="assets/student-review/icons/trophy.png" alt=""><strong data-v8-metric="highest">—</strong> Highest score</p>
-    <p><img class="ms-student-icon" src="assets/student-review/icons/activities.png" alt=""><strong data-v8-metric="total">0</strong> Total tasks</p>
-</div></section>
-  <div class="ms-student-home-grid">
-    <section class="ms-student-card "><h2><img class="ms-student-icon" src="assets/student-review/icons/grades.png" alt="">Score Trend</h2><div id="studentReviewTrend" class="ms-student-trend"></div></section>
-    <section class="ms-student-card "><h2><img class="ms-student-icon" src="assets/student-review/icons/grades.png" alt="">Recent Scores</h2><div data-ms-recent-scores></div></section>
+  <div class="ms-classroom-grade-top">
+    <section class="ms-student-card ms-classroom-latest"><h2>Latest result</h2><div id="studentClassroomLatest" aria-live="polite"></div></section>
+    <section class="ms-student-card"><h2><img class="ms-student-icon" src="assets/student-review/icons/grades.png" alt="">Recent scores</h2><div id="studentReviewTrend" class="ms-student-trend"></div><div data-ms-recent-scores hidden></div></section>
   </div>
+  <div class="ms-classroom-grade-bottom">
   <section class="ms-student-card ms-student-grade-feedback" aria-labelledby="studentGradeFeedbackTitle">
     <h2 id="studentGradeFeedbackTitle"><img class="ms-student-icon" src="assets/student-review/icons/feedback.png" alt="">Teacher Feedback</h2>
     <div id="studentReviewGradeFeedback"></div>
@@ -496,6 +494,7 @@
     <header class="v8-section-heading"><h2 id="studentGradedWorkTitle"><img class="ms-student-icon" src="assets/student-review/icons/grades.png" alt="">Graded Work</h2><span class="v8-sr" id="studentGradedCount">0 graded</span></header>
     <div class="v8-feedback-list" id="studentGradeList"></div>
   </section>
+  </div>
 </section>
 <section class="student-panel-view v10-student-feature" data-student-panel-view="todo" hidden>
   <header class="ms-student-banner" data-scene="todo">
@@ -524,7 +523,7 @@
   <div class="v10-feedback-inbox" id="studentFeedbackInbox"></div>
 </section>
 <section class="student-panel-view" data-student-panel-view="chat" hidden>
-  <header class="ms-student-banner" data-scene="feedback">
+  <header class="ms-student-banner" data-scene="chat">
   <span class="ms-student-banner-icon"><img class="ms-student-icon" src="assets/student-review/icons/inbox.png" alt=""></span>
   <div><h1>Chat</h1><p>Chat with your teacher and classmates.</p></div>
   <img class="ms-student-mascot" src="assets/student-review/illustrations/mascot-mail.png" alt="">
@@ -1185,7 +1184,7 @@
   </section>
 </dialog>
 <script src="js/competency-tracker.js?v=42.0-teacher-competencies&amp;student-review=1"></script>
-<script src="js/student-v8.js?v=47.1-missing-only-restore&amp;student-review=3"></script>
+<script src="js/student-v8.js?v=47.1-missing-only-restore&amp;student-review=4"></script>
 <script src="js/v10-features.js?v=47.1-missing-only-restore"></script>
 <script src="js/design-v9.js?v=9"></script>
 <script src="js/pwa.js?v=30.0-safe-refresh"></script>

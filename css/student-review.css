@@ -398,3 +398,92 @@ body.v8-student-active::before, body.v8-student-active::after { display: none !i
 @media (prefers-reduced-motion: reduce) {
   #studentApp.v8-shell .student-panel-view.active, .ms-student-more, .ms-student-mascot { animation: none; }
 }
+
+/* Orange Math Classroom – proposal fidelity pass, student only. */
+#studentApp.v8-shell { --student-radius: 18px; --student-shadow: 0 2px 0 #b9672419; background: linear-gradient(105deg,#ffad65 0%,#ffda9f 100%) !important; }
+#studentApp .v8-main { padding: 22px clamp(22px,4vw,52px) 40px !important; }
+#studentApp .ms-student-header-inner { padding-inline: clamp(22px,4vw,52px); }
+#studentApp .ms-student-banner { min-height: 104px; padding: 19px 24px; background: linear-gradient(105deg,#ff811d,#ffbf50); color: #17223e; margin-bottom: 18px; }
+#studentApp .ms-student-banner::before, #studentApp :is(.ms-classroom-next,.ms-classroom-goals,.ms-classroom-achievements,.ms-classroom-latest,.ms-student-due,.ms-student-grade-feedback)::after { content:""; position:absolute; z-index:-1; pointer-events:none; right:-35px; top:-50%; width:260px; height:200%; opacity:.58; background: repeating-radial-gradient(ellipse at 80% 50%, transparent 0 22px, #ffffff35 23px 24px, transparent 25px 45px); }
+#studentApp .ms-student-banner::before { inset:auto -35px -50% auto; }
+#studentApp .ms-student-welcome :is(.ms-student-campus,.ms-student-portrait,.ms-student-mascot), #studentApp .ms-student-banner:not(.ms-student-welcome) .ms-student-mascot { display:none; }
+#studentApp .ms-student-welcome .ms-student-greeting { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 7px; }
+#studentApp .ms-student-welcome .ms-student-greeting p, #studentApp .ms-student-welcome .ms-student-greeting h1 { font-size:clamp(1.6rem,3vw,2.35rem); font-weight:850; margin:0; }
+#studentApp .ms-student-welcome .ms-student-chip { flex-basis:max-content; background:white; color:#17223e; margin-left:0; }
+#studentApp .ms-student-banner:is([data-scene="skills"],[data-scene="feedback"]) { background:linear-gradient(110deg,#193ba9,#3456de); color:white; }
+#studentApp .ms-student-banner:is([data-scene="grades"],[data-scene="chat"]) { background:linear-gradient(110deg,#5124bd,#843ae8); color:white; }
+#studentApp .ms-student-banner[data-scene="account"] { background:linear-gradient(110deg,#08695f,#178d72); color:white; }
+#studentApp .ms-student-banner h1, #studentApp .ms-student-banner p { color:inherit; }
+#studentApp .ms-student-banner p { opacity:.88; }
+#studentApp :is(.ms-classroom-home-top,.ms-classroom-home-bottom,.ms-classroom-grade-top,.ms-classroom-grade-bottom) { display:grid; gap:18px; margin-bottom:18px; grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); }
+#studentApp :is(.ms-classroom-home-bottom,.ms-classroom-grade-bottom) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+#studentApp .ms-classroom-grade-top { grid-template-columns:minmax(0,1fr) minmax(0,1.6fr); }
+#studentApp :is(.ms-classroom-next,.ms-classroom-goals,.ms-classroom-achievements,.ms-classroom-latest,.ms-student-due,.ms-student-grade-feedback) { isolation:isolate; position:relative; overflow:hidden; border:0; box-shadow:none; }
+#studentApp :is(.ms-classroom-next,.ms-student-due,.ms-student-grade-feedback) { background:linear-gradient(110deg,#193ba9,#3456de); color:white; }
+#studentApp :is(.ms-classroom-achievements,.ms-classroom-latest) { background:linear-gradient(110deg,#5124bd,#843ae8); color:white; }
+#studentApp .ms-classroom-goals { background:linear-gradient(110deg,#075b79,#08796c); color:white; }
+#studentApp :is(.ms-classroom-next,.ms-classroom-goals,.ms-classroom-achievements,.ms-classroom-latest,.ms-student-due,.ms-student-grade-feedback) :is(h2,h3,p,small) { color:inherit; }
+#studentApp .ms-classroom-next { min-height:230px; display:flex; align-items:center; padding:24px 25px; }
+#studentApp .ms-classroom-next-copy { width:64%; position:relative; z-index:1; }
+#studentApp .ms-classroom-next-art { position:absolute; bottom:8px; right:9px; width:37%; height:89%; object-fit:contain; pointer-events:none; }
+#studentApp .ms-classroom-kicker { font-weight:800; font-size:.78rem; letter-spacing:.06em; color:#dbf6a6 !important; margin-bottom:9px; }
+#studentApp #studentClassroomNext h2 { font-size:clamp(1.45rem,2.8vw,2.25rem); overflow-wrap:anywhere; }
+#studentApp #studentClassroomNext p { opacity:.92; margin-bottom:22px; }
+#studentApp .ms-classroom-cta, #studentApp .ms-student-due .ms-student-soft-button { background:#ff861f; color:#261a10; border:0; min-height:44px; padding:10px 15px; border-radius:10px; font:inherit; font-weight:800; cursor:pointer; }
+#studentApp .ms-classroom-counts { padding:20px; }
+#studentApp .ms-classroom-counts .ms-student-counts { display:grid; grid-template-columns:1fr; gap:0; }
+#studentApp .ms-classroom-counts .ms-student-counts button { display:grid; grid-template-columns:26px 1fr auto; text-align:left; justify-items:start; min-height:48px; border:0; border-bottom:1px solid #e9e0d7; border-radius:0; background:white; padding:8px 4px; }
+#studentApp .ms-classroom-counts .ms-student-counts button strong { grid-column:3; grid-row:1; color:#17223e; justify-self:end; }
+#studentApp .ms-classroom-counts .ms-student-counts button span { grid-column:2; grid-row:1; background:#ffebd8; padding:5px 9px; border-radius:999px; }
+#studentApp .ms-classroom-counts button[data-ms-count="submitted"] span { background:#c9f3df; }
+#studentApp .ms-classroom-counts button[data-ms-count="missed"] span { background:#ffd3df; }
+#studentApp :is(.ms-classroom-goals,.ms-classroom-achievements,.ms-classroom-latest) { min-height:148px; padding:20px; }
+#studentApp #studentClassroomWeekly { display:grid; gap:8px; font-size:.9rem; }
+#studentApp #studentClassroomWeekly progress { accent-color:#d4fa89; height:11px; }
+#studentApp .ms-classroom-personal { margin-top:12px; font-size:.8rem; }
+#studentApp .ms-classroom-personal summary { cursor:pointer; font-weight:700; }
+#studentApp .ms-classroom-achievements .ms-student-badges { gap:7px; grid-template-columns:repeat(3,minmax(0,1fr)); }
+#studentApp .ms-classroom-achievements .ms-student-badges button { background:#ffffff23; color:white; min-height:68px; display:grid; justify-items:center; padding:8px 3px; }
+#studentApp .ms-classroom-achievements .ms-student-badges button[data-earned="true"] { background:#dcfce5; color:#20563b; }
+#studentApp .ms-classroom-achievements .ms-student-badges button[data-earned="false"] img { opacity:.65; }
+#studentApp .ms-classroom-latest #studentClassroomLatest strong { display:block; font-size:clamp(1.8rem,3.6vw,2.6rem); margin:12px 0; }
+#studentApp .ms-student-due { min-height:205px; padding:20px 24px 105px; }
+#studentApp .ms-student-due::before { content:""; position:absolute; bottom:8px; right:10px; width:110px; height:110px; background:url("../assets/student-review/illustrations/mascot-checklist.png") center / contain no-repeat; pointer-events:none; }
+#studentApp .ms-student-due h3 { font-size:1.4rem; }
+#studentApp .ms-student-task-types button[aria-pressed="true"] { background:#ff8a29; color:#342012; border-color:#ff8a29; }
+#studentApp .ms-student-task-grid .v8-activity-row { border-radius:14px; padding:15px 20px !important; }
+#studentApp .ms-student-more { padding:12px; border-radius:17px; box-shadow:0 14px 32px #38271540; }
+#studentApp .ms-student-more .ms-student-nav-btn { border:0; margin-top:6px; min-height:49px; padding:8px 11px; border-radius:11px; }
+#studentApp .ms-student-more .ms-student-nav-btn::after { content:"›"; margin-left:auto; font-size:1.25rem; }
+#studentApp .ms-student-more [data-student-panel="feedback"] { background:#d7e6ff; }
+#studentApp .ms-student-more [data-student-panel="chat"] { background:#e6d8fb; }
+#studentApp .ms-student-more [data-student-panel="calendar"] { background:#ffdfb9; }
+#studentApp .ms-student-more [data-student-panel="account"] { background:#c7f3db; }
+#studentApp .ms-journey { background:linear-gradient(115deg,#30339a,#6438b7); border:0; }
+#studentApp .ms-journey .ms-journey-banner, #studentApp .ms-journey .ms-journey-banner h3 { color:white; }
+#studentApp .ms-journey-scroll { background-image:linear-gradient(110deg,#302b9866,#5633b266),url("../assets/student-review/backgrounds/skills/map-desktop.png"); }
+#studentApp .ms-journey-state { color:white; }
+#studentApp .ms-classroom-grade-bottom > * { margin:0 !important; }
+#studentApp .ms-student-grade-feedback .ms-student-feedback-note p { color:white; }
+#studentApp .ms-classroom-upcoming-list { margin-top:18px; }
+#studentApp .ms-classroom-grade-bottom .v8-feedback { min-width:0; }
+@media(max-width:759px) {
+ #studentApp .v8-main { padding:14px 16px calc(var(--student-nav-height) + env(safe-area-inset-bottom) + 28px) !important; }
+ #studentApp .ms-student-header-inner { padding-inline:16px; }
+ #studentApp .ms-student-banner { min-height:92px; padding:12px 14px; flex-direction:row; align-items:center; justify-content:flex-start; gap:8px; }
+ #studentApp .ms-student-welcome .ms-student-greeting p,#studentApp .ms-student-welcome .ms-student-greeting h1 { font-size:1.5rem; }
+ #studentApp :is(.ms-classroom-home-top,.ms-classroom-home-bottom,.ms-classroom-grade-top,.ms-classroom-grade-bottom) { grid-template-columns:minmax(0,1fr); gap:13px; margin-bottom:13px; }
+ #studentApp .ms-classroom-next { min-height:190px; padding:18px; }
+ #studentApp .ms-classroom-next-copy { width:67%; }
+ #studentApp .ms-classroom-next-art { width:33%; right:3px; }
+ #studentApp .ms-classroom-counts { padding:14px; }
+ #studentApp .ms-classroom-counts .ms-student-counts { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
+ #studentApp .ms-classroom-counts .ms-student-counts button { display:flex; flex-wrap:wrap; justify-content:center; border:0; font-size:.72rem; min-height:44px; }
+ #studentApp .ms-classroom-counts .ms-student-counts button .ms-student-icon { display:none; }
+ #studentApp .ms-classroom-counts .ms-student-counts button strong { font-size:.95rem; }
+ #studentApp .ms-classroom-counts .ms-student-counts button span { padding:4px 6px; }
+ #studentApp .ms-student-due { min-height:132px; padding:16px 100px 16px 16px; }
+ #studentApp .ms-student-due::before { width:86px; height:86px; }
+ #studentApp .ms-student-task-grid .v8-activity-row { padding:11px 12px !important; }
+ #studentApp .ms-journey-scroll { background-image:linear-gradient(110deg,#302b9866,#5633b266),url("../assets/student-review/backgrounds/skills/map-mobile.png"); }
+}
