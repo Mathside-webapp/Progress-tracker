@@ -259,7 +259,7 @@
           <header class="ms-journey-banner"><h3 id="msJourneyTitle">Learning path</h3></header>
           <div class="ms-journey-scroll" tabindex="0" aria-label="Your competencies">
             <div class="ms-journey-track" style="width:${journeyWidth}px">
-              <svg class="ms-journey-wave" viewBox="0 0 ${journeyWidth} 330" preserveAspectRatio="none" aria-hidden="true"><path d="${journeyLine}" fill="none" stroke="#ead0ba" stroke-width="8" stroke-linecap="round" stroke-dasharray="10 16"/></svg>
+              <svg class="ms-journey-wave" viewBox="0 0 ${journeyWidth} 330" preserveAspectRatio="none" aria-hidden="true"><path d="${journeyLine}" fill="none" stroke="#5898de" stroke-width="8" stroke-linecap="round"/></svg>
               ${items.map((c,i)=>{
                 const level=(c.teacherLevel||suggestedLevel(c.percent));
                 const tone=level.toLowerCase()==='mastered'?'mastered':c.percent===null?'not-assessed':'developing';
@@ -272,6 +272,7 @@
             </div>
           </div>
         </section>
+        <aside class="ms-classroom-skill-summary" aria-label="Selected competency"><h3 id="msClassroomSkillName"></h3><p id="msClassroomSkillStatus"></p><progress id="msClassroomSkillProgress" max="100" value="0" aria-label="Calculated proficiency"></progress><button class="ms-classroom-button" id="msClassroomSkillOpen" type="button">View assessment evidence →</button></aside>
         <dialog id="ctStudentSkillDialog" class="ms-journey-dialog" aria-label="Competency details">
           <div class="ms-journey-dialog-head"><strong>Competency details</strong><button type="button" class="ms-journey-dialog-close" aria-label="Close competency details">×</button></div>
           <section class="ct-detail v20-ct-detail ms-journey-detail" id="ctDetail" aria-live="polite"></section>
@@ -280,6 +281,9 @@
         const c=items[i];if(!c)return;
         root.querySelectorAll('.ms-journey-node').forEach((node,j)=>{node.classList.toggle('is-selected',i===j);node.setAttribute('aria-pressed',String(i===j));});
         const level=c.teacherLevel||suggestedLevel(c.percent);
+        $('msClassroomSkillName').textContent=c.name;
+        $('msClassroomSkillStatus').textContent=`${c.assessed} of ${c.total} linked activities assessed · ${level}`;
+        $('msClassroomSkillProgress').value=c.percent===null?0:c.percent;
         const levelDescription=c.teacherLevel?'Teacher-reviewed proficiency':'Suggested from recorded scores';
         const details=c.history.map(a=>{
           const sc=a.score===null||a.score===undefined?null:Number(a.score),max=a.max===null||a.max===undefined?null:Number(a.max);
@@ -324,6 +328,7 @@
           else skillDialog.setAttribute('open','');
         }
       }));
+      root.querySelector('#msClassroomSkillOpen')?.addEventListener('click',()=>{if(skillDialog && !skillDialog.open){if(typeof skillDialog.showModal==='function')skillDialog.showModal();else skillDialog.setAttribute('open','');}});
       skillDialog?.querySelector('.ms-journey-dialog-close')?.addEventListener('click',()=>skillDialog.close());
       skillDialog?.addEventListener('click',event=>{if(event.target===skillDialog)skillDialog.close();});
       select(0);
