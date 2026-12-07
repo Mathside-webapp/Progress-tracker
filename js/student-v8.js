@@ -16,73 +16,43 @@
   }
   const date = value => value && Number.isFinite(new Date(value).getTime()) ? new Date(value) : null;
   const formatDate = value => date(value) ? new Intl.DateTimeFormat('en',{month:'short',day:'numeric',year:'numeric'}).format(date(value)) : '';
-  const startedKey = () => `mathside:v8:started:${state.user?.id || 'guest'}`;
   let expandedGrades=false;
   function readLocal(key,fallback=null) { try {return JSON.parse(localStorage.getItem(key)) ?? fallback;} catch {return fallback;} }
-  function startedIds() { const ids=readLocal(startedKey(),[]);return Array.isArray(ids)?ids.filter(x=>typeof x==='string'):[]; }
-  function kind(a) {
+  function taskColor(a) {
     const source=String(a.activity_type || a.type || a.title || '').toLowerCase();
-    if(/quiz|exam|test/.test(source))return {color:'purple',label:'Quiz'};
-    if(/performance|project/.test(source))return {color:'green',label:'Performance Task'};
-    if(/trigonometry/.test(source))return {color:'green',label:'Practice Activity'};
-    return {color:'blue',label:'Practice Activity'};
+    if(/quiz|exam|test/.test(source))return 'purple';
+    if(/performance|project|trigonometry/.test(source))return 'green';
+    return 'blue';
   }
-  function status(a) {
-    const sub=submissionFor(a.id);
-    if (a.status==='published' && studentClearedSubmission(a.id)) return {key:'cleared',label:'Cleared — Resubmit'};
-    if(!sub && studentHasRecordedSubmission(a.id)) return {key:'submitted',label:a.status==='archived'?'Submitted · Archived':'Submitted'};
-    if(sub){
-      const submittedAt=date(sub.submitted_at), dueAt=date(a.due_at);
-      const late=Boolean(submittedAt && dueAt && submittedAt.getTime()>dueAt.getTime());
-      if(late)return {key:'late',label:a.status==='archived'?'Submitted Late · Archived':'Submitted Late'};
-      return {key:'submitted',label:a.status==='archived'?'Submitted · Archived':'Submitted'};
-    }
-    if(a.status==='archived')return {key:'archived',label:'Archived'};
-    if(window.MATHSIDE_PREVIEW && a.preview_status==='upcoming')return {key:'upcoming',label:'Upcoming'};
-    if((date(a.publish_at)?.getTime() || 0)>Date.now())return {key:'upcoming',label:'Upcoming'};
-    const dueDate=date(a.due_at);
-    if(dueDate && dueDate.getTime()<Date.now())return {key:'missed',label:'Missed'};
-    if((window.MATHSIDE_PREVIEW && a.preview_status==='in-progress') || startedIds().includes(a.id))return {key:'ongoing',label:'Ongoing'};
-    return {key:'ongoing',label:'Ongoing'};
+  function isUpcoming(a) {
+    return (window.MATHSIDE_PREVIEW && a.preview_status==='upcoming')
+      || (date(a.publish_at)?.getTime() || 0)>Date.now();
   }
-  function statusMarkup(a) {const s=status(a);return `<span class="v8-status ${s.key}">${s.label}</span>`;}
-  function due(a) {
-    const d=date(a.due_at);const urgent=d && d.getTime()<Date.now()+2*86400000;
-    return `<span class="v8-due ${urgent?'is-urgent':''}">${icon('calendar')}<span>${d?`Due <time datetime="${esc(a.due_at)}">${esc(formatDate(a.due_at))}</time>`:'No due date'}</span></span>`;
+  function statusMarkup(a) {
+    const status = studentAssignmentState(a);
+    const labels = { ongoing: 'To-Do', submitted: 'Submitted', missed: 'Missed', archived: 'Archived' };
+    return `<span class="ms-student-status" data-ms-status="${status}">${labels[status]}</span>`;
+  }
+  function due(a, format = formatDate) {
+    return `<span class="v8-due">${icon('calendar')}<span>${date(a.due_at)?`Due <time datetime="${esc(a.due_at)}">${esc(format(a.due_at))}</time>`:'No due date'}</span></span>`;
+  }
+  function taskDetails(a, format) {
+    return `<div class="ms-student-task-details"><div class="v8-task-title"><b>${esc(a.title)}</b></div><div class="ms-student-task-meta">${due(a, format)}${statusMarkup(a)}</div></div>`;
   }
   function scores() {
     return studentActivityProgress().filter(p => p.graded && p.percent !== null)
       .map(p => ({s:p.live, total:p.maximum, percent:p.percent, when:p.when, progress:p}))
       .sort((a,b)=>(date(b.when)?.getTime()||0)-(date(a.when)?.getTime()||0));
   }
-  const mean = a => a.reduce((sum,x)=>sum+x.percent,0)/a.length;
-  function removeLegacyRankingCards() {
-    const allowed = new Set(['average','highest','total']);
-    shell.querySelectorAll('.v8-metric').forEach(card => {
-      const heading = card.querySelector('h3')?.textContent?.trim().toLowerCase() || '';
-      const metric = card.querySelector('[data-v8-metric]')?.dataset.v8Metric || '';
-      if (heading === 'class rank' || heading === 'your progress' || (metric && !allowed.has(metric))) {
-        card.remove();
-      }
-    });
-  }
   function renderMetrics() {
-    removeLegacyRankingCards();
-    const marked=scores(),average=marked.length?Math.round(mean(marked)):null,highest=marked.length?Math.round(Math.max(...marked.map(x=>x.percent))):null;
+    const marked=scores(),highest=marked.length?Math.round(Math.max(...marked.map(x=>x.percent))):null;
     // Published tasks remain assigned; archived tasks count only where the
     // student really submitted/completed them. Do not inflate To-Do totals.
     const active=state.assignments.filter(a=>a.status==='published'&&!a.archived_at);
     const historical=studentActivityProgress().filter(p=>p.submitted);
     const totalIds=new Set([...active.map(a=>String(a.id)),...historical.map(p=>p.assignmentId)]);
-    const completedIds=new Set(historical.filter(p=>!studentClearedSubmission(p.assignmentId)).map(p=>p.assignmentId));
-    const total=totalIds.size,completed=completedIds.size;
-    const change=marked.length>=6?Math.round(mean(marked.slice(0,3))-mean(marked.slice(3,6))):null;
-    const values={average:average===null?'—':`${average}%`,total:String(total),highest:highest===null?'—':`${highest}%`};
-    const notes={average:change===null?(marked.length?'Reviewed work':'Awaiting grades'):`${change>=0?'↑':'↓'} ${Math.abs(change)}%`,total:`${completed} completed`,highest:highest===null?'Awaiting grades':highest===100?'Excellent!':'Keep it up!'};
-    shell.querySelectorAll('[data-ms-ring]').forEach(ring => ring.style.setProperty('--student-percent', (average ?? 0) + '%'));
+    const values={total:String(totalIds.size),highest:highest===null?'—':`${highest}%`};
     shell.querySelectorAll('[data-v8-metric]').forEach(n=>n.textContent=values[n.dataset.v8Metric]);
-    shell.querySelectorAll('[data-v8-note]').forEach(n=>{const k=n.dataset.v8Note;n.textContent=notes[k];n.classList.toggle('v8-positive',k==='average' && change!==null && change>=0);n.classList.toggle('v8-negative',k==='average' && change!==null && change<0);});
-    shell.querySelectorAll('[data-v8-detail]').forEach(n=>{const k=n.dataset.v8Detail;n.textContent=k==='average' && change!==null?(change>0?'Good improvement!':'Recent score trend'):'';});
   }
   function renderIdentity() {
     const profile = state.profile || {};
@@ -108,8 +78,8 @@
   function renderUpcoming() {
     const list=upcomingTasks().slice(0,3);
     $('#v8UpcomingList').innerHTML=list.length?list.map(a=>{
-      const k=kind(a);const upcoming=status(a).key==='upcoming';
-      return `<button type="button" class="v8-upcoming-row" ${upcoming?'data-v8-action="upcoming"':`data-answer-assignment="${esc(a.id)}"`}><span class="v8-dot ${k.color}"></span><span class="v8-task-icon ${k.color}">${icon('task')}</span><span class="v8-task-title"><b>${esc(a.title)}</b></span>${due(a)}${statusMarkup(a)}</button>`;
+      const color=taskColor(a);
+      return `<button type="button" class="v8-upcoming-row" ${isUpcoming(a)?'data-v8-action="upcoming"':`data-answer-assignment="${esc(a.id)}"`}><span class="v8-dot ${color}"></span><span class="v8-task-icon ${color}">${icon('task')}</span><span class="v8-task-title"><b>${esc(a.title)}</b></span>${due(a)}${statusMarkup(a)}</button>`;
     }).join(''):empty('No upcoming deadlines.',state.assignments.length?'Use View All to check your pending work.':'Your teacher’s activities will appear here once they are posted.');
   }
   function renderActivities() {
@@ -134,15 +104,12 @@
     shell.querySelectorAll('[data-student-filter-count]').forEach(n=>{n.textContent=String(counts[n.dataset.studentFilterCount]||0);});
     shell.querySelectorAll('[data-student-filter]').forEach(n=>{const active=n.dataset.studentFilter===studentTaskFilter;n.classList.toggle('active',active);n.setAttribute('aria-pressed',String(active));});
     $('#studentAssignmentList').innerHTML=list.length?list.map(a=>{
-      const k=kind(a),sub=submissionFor(a.id),progress=studentProgressFor(a.id),cleared=a.status==='published'?studentClearedSubmission(a.id):null,s=cleared
-        ? {key:'cleared',label:'Cleared — Resubmit'} : a.status==='archived'
-        ? {key:'submitted',label:progress?.graded?'Graded · Archived':'Submitted · Archived'} : status(a);
+      const color=taskColor(a),sub=submissionFor(a.id),cleared=a.status==='published'?studentClearedSubmission(a.id):null;
       const archived=a.status==='archived';
       const locked=studentRestoreLocked(a);
-      const action=archived&&!sub?'data-v8-action="archived"':s.key==='upcoming'?'data-v8-action="upcoming"':sub?`data-preview-response="${esc(sub.id)}"`:`data-answer-assignment="${esc(a.id)}"`;
-      const grade=(archived||locked)&&progress?.graded&&progress.score!==null
-        ? `<small>Saved grade: ${esc(String(progress.score))}${progress.maximum>0?` / ${progress.maximum}`:''} points</small>` : '';
-      return `<article class="v8-activity-row ${archived?'is-archived':''} ${cleared?'is-cleared':''}"><span class="v8-task-icon ${k.color}">${icon('task')}</span><div class="v8-task-title"><b>${esc(a.title)}</b><small>${esc(k.label)}</small>${grade}</div>${due(a)}<span class="v8-status ${s.key}">${esc(s.label)}</span>${archived||locked?'<span class="v8-history-tag">Record saved · Submission closed</span>':`<button type="button" class="v8-view-button" ${action} aria-label="${cleared?'Open for resubmission':'View'} ${esc(a.title)}">${cleared?'Resubmit':'View'}</button>`}${sub && !archived && !locked && sub.resubmit_allowed?`<button class="v8-resubmit" data-answer-assignment="${esc(a.id)}">Submit new attempt</button>`:''}${cleared?`<div class="v8-cleared-reason"><b>Reason for clearing:</b><p>${esc(cleared.reason_text || 'Your teacher cleared this submission.')}</p>${cleared.teacher_note?`<p><b>Teacher note:</b> ${esc(cleared.teacher_note)}</p>`:''}</div>`:''}</article>`;
+      const action=isUpcoming(a)?'data-v8-action="upcoming"':sub?`data-preview-response="${esc(sub.id)}"`:`data-answer-assignment="${esc(a.id)}"`;
+      const control=archived||locked?'':`<button type="button" class="v8-view-button" ${action} aria-label="${cleared?'Open for resubmission':'View'} ${esc(a.title)}">${cleared?'Resubmit':'View'}</button>`;
+      return `<article class="v8-activity-row ${archived?'is-archived':''} ${cleared?'is-cleared':''}"><span class="v8-task-icon ${color}">${icon('task')}</span>${taskDetails(a)}${control}${sub && !archived && !locked && sub.resubmit_allowed?`<button class="v8-resubmit" data-answer-assignment="${esc(a.id)}">Submit new attempt</button>`:''}${cleared?`<div class="v8-cleared-reason"><b>Reason for clearing:</b><p>${esc(cleared.reason_text || 'Your teacher cleared this submission.')}</p>${cleared.teacher_note?`<p><b>Teacher note:</b> ${esc(cleared.teacher_note)}</p>`:''}</div>`:''}</article>`;
     }).join(''):emptyTasks('activities', studentTaskFilter, writtenAssignments.length + oldCompleted.length > 0, Boolean(needle));
   }
   function renderGrades() {
@@ -151,7 +118,7 @@
       .sort((a,b)=>(date(b.when)?.getTime()||0)-(date(a.when)?.getTime()||0));
     $('#studentGradedCount').textContent=`${graded.length} graded`;
     $('#studentGradeList').innerHTML=graded.length?(expandedGrades?graded:graded.slice(0,3)).map(p=>{
-      const a=p.assignment,k=kind(a||{}),when=p.when;
+      const a=p.assignment,color=taskColor(a||{}),when=p.when;
       const archived=p.archived;
       const pct=p.percent===null?'—':`${Math.round(p.percent)}%`;
       const label=a?.title || 'Archived activity';
@@ -160,7 +127,7 @@
         : `<b>${esc(label)}</b>`;
       const extra=archived?'<span class="v8-history-tag">Archived result</span>':'';
       const scoreTitle=p.score===null?'Saved grade':`${p.score} of ${p.maximum || 'unknown'} points`;
-      return `<article class="v8-feedback-row ${archived?'v8-archived-result':''}"><span class="v8-task-icon ${k.color}">${icon('task')}</span><div class="v8-feedback-title">${titleMarkup}<time>${esc(formatDate(when) || 'Date unavailable')}</time>${extra}</div><div class="v8-feedback-score"><span>Score</span><strong title="${esc(scoreTitle)}">${pct}</strong>${p.percent===null&&p.score!==null?`<small>${esc(String(p.score))} pts</small>`:''}</div></article>`;
+      return `<article class="v8-feedback-row ${archived?'v8-archived-result':''}"><span class="v8-task-icon ${color}">${icon('task')}</span><div class="v8-feedback-title">${titleMarkup}<time>${esc(formatDate(when) || 'Date unavailable')}</time>${extra}</div><div class="v8-feedback-score"><span>Score</span><strong title="${esc(scoreTitle)}">${pct}</strong>${p.percent===null&&p.score!==null?`<small>${esc(String(p.score))} pts</small>`:''}</div></article>`;
     }).join('')+(graded.length>3?`<button type="button" class="v8-more-feedback" data-v8-action="all-grades">${expandedGrades?'Show recent grades':`View all grades (${graded.length})`}</button>`:''):empty('No graded work yet.','Your scores will appear here after your teacher reviews your work.');
     const comments = graded.filter(item => item.live?.feedback?.trim());
     $('#studentReviewFeedback').textContent = comments[0]?.live.feedback || 'Your teacher’s recent comments will appear here.';
@@ -289,7 +256,6 @@
     const action=event.target.closest('[data-v8-action]')?.dataset.v8Action;
     if(action==='all-grades'){expandedGrades=!expandedGrades;renderGrades();}
     if(action==='upcoming')toast('This activity is not open yet. Your teacher will make it available on its scheduled date.');
-    if(action==='archived')toast('This activity has been archived. You can still view it, but you can no longer upload or submit answers.', 'orange', 'Activity archived');
     if(action==='copy-username'){
       const value=$('#studentAccountUsername').textContent;
       if(value==='—'){ $('#v8AccountStatus').textContent='No username is available yet.';return; }
@@ -297,13 +263,9 @@
       if(navigator.clipboard?.writeText)navigator.clipboard.writeText(value).then(()=>$('#v8AccountStatus').textContent='Username copied.').catch(fallback);else fallback();
     }
     if(event.target.closest('.v8-brand'))event.preventDefault();
-    const task=event.target.closest('[data-answer-assignment]');
-    if(task && !task.disabled && !window.MATHSIDE_PREVIEW && assignmentById(task.dataset.answerAssignment)){
-      try {const ids=new Set(startedIds());ids.add(task.dataset.answerAssignment);localStorage.setItem(startedKey(),JSON.stringify([...ids]));renderUpcoming();renderActivities();} catch {}
-    }
   });
   new MutationObserver(()=>syncPanel()).observe(shell,{attributes:true,attributeFilter:['hidden']});
-  window.MathsideStudent={render,renderIdentity,renderActivities,renderGrades,syncPanel,emptyTasks};
+  window.MathsideStudent={render,renderIdentity,renderActivities,renderGrades,syncPanel,emptyTasks,taskDetails};
   window.MathsideDesign={render};
   if(state.profile?.role==='student')render();
   else syncPanel();

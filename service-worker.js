@@ -3,11 +3,11 @@
    Provides app-shell caching, a graceful offline fallback, and controlled updates. */
 
 // Prior deployment caches: mathside-pwa-v47.1-missing-only-restore and mathside-pwa-v46-create-class-theme.
-const CACHE_NAME = 'mathside-pwa-student-review-v2';
+const CACHE_NAME = 'mathside-pwa-student-review-v3';
 const CACHE_PREFIX = 'mathside-pwa-';
 
 const APP_SHELL = [
-  './css/student-review.css?v=2',
+  './css/student-review.css?v=3',
   './assets/student-review/backgrounds/hero/home-desktop.png',
   './assets/student-review/backgrounds/hero/home-mobile.png',
   './assets/student-review/backgrounds/scenes/account.png',
@@ -96,7 +96,7 @@ const APP_SHELL = [
   './css/teacher-v36-polish.css?v=36.0',
   './css/teacher-performance-design-b-v37.css?v=37.0',
   './assets/teacher-performance-v37/performance-header.png',
-  './js/v15-performance-tasks.js?v=47.1-missing-only-restore&student-review=2',
+  './js/v15-performance-tasks.js?v=47.1-missing-only-restore&student-review=3',
   './assets/teacher-section-headers-v34/01-dashboard-hd.png',
   './assets/teacher-section-headers-v34/02-classes-hd.png',
   './assets/teacher-section-headers-v33/02-classes.png',
@@ -293,7 +293,7 @@ const APP_SHELL = [
   './assets/empty-states/archive.png',
   './assets/empty-states/records.png',
   './js/app.js?v=47.1-missing-only-restore&student-review=1',
-  './js/student-v8.js?v=47.1-missing-only-restore&student-review=2',
+  './js/student-v8.js?v=47.1-missing-only-restore&student-review=3',
   './js/v10-features.js?v=47.1-missing-only-restore',
   './js/design-v9.js?v=9',
   './js/pwa.js?v=30.0-safe-refresh',
@@ -303,7 +303,7 @@ const APP_SHELL = [
   './css/v15-performance-calendar.css?v=15.11',
   './css/performance-class-mode.css?v=2',
   './js/v12-archive-features.js?v=47.1-missing-only-restore',
-  './js/v15-performance-tasks.js?v=47.1-missing-only-restore&student-review=2'
+  './js/v15-performance-tasks.js?v=47.1-missing-only-restore&student-review=3'
 ];
 
 self.addEventListener('install', (event) => {

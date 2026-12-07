@@ -1907,20 +1907,6 @@
   // ---------------------------------------------------------------
   // STUDENT PERFORMANCE TASKS
   // ---------------------------------------------------------------
-  function performanceStatus(a) {
-    const sub = submissionFor(a.id);
-    if (a.status === 'published' && studentClearedSubmission(a.id)) return { label:'Cleared — Resubmit', cls:'cleared' };
-    if (!sub && studentHasRecordedSubmission(a.id)) return { label:'Submitted · Record saved', cls:'submitted' };
-    if (sub) {
-      const late = isLateSubmission(sub, a);
-      if (late) return { label: sub.status === 'graded' ? 'Graded · Late' : 'Submitted Late', cls:'late' };
-      return { label: sub.status === 'graded' ? 'Graded' : 'Submitted', cls: sub.status === 'graded' ? 'graded' : 'submitted' };
-    }
-    if (a.status === 'archived') return { label:'Archived', cls:'archived' };
-    if (studentAssignmentState(a) === 'missed') return { label:'Missed', cls:'missed' };
-    return { label:'To do', cls:'not-started' };
-  }
-
   function renderStudentPerformanceTasks() {
     const list = $('#studentPerformanceList'); if (!list) return;
     const tasks = performanceTasks().filter(a => a.status === 'published' || a.status === 'archived').sort((a,b)=>(a.due_at?new Date(a.due_at).getTime():Infinity)-(b.due_at?new Date(b.due_at).getTime():Infinity));
@@ -1937,19 +1923,16 @@
     }
     const activeFilter = $('[data-ms-performance-filter][aria-pressed="true"]')?.dataset.msPerformanceFilter;
     const renderRow = a => {
-      const sub = submissionFor(a.id), history=studentProgressFor(a.id), due = a.due_at ? `Due ${formatDeadlineDate(a.due_at)}` : 'No due date';
-      const archived=a.status==='archived';
-      const st=archived && history?.graded ? {label:'Graded · Archived',cls:'archived'}
-        : archived && history?.submitted ? {label:'Submitted · Archived',cls:'archived'}
-        : performanceStatus(a);
-      const canNewAttempt = !studentRestoreLocked(a) && (!sub || Boolean(sub.resubmit_allowed));
-      const primary = archived || studentRestoreLocked(a) ? '<span class="v8-history-tag">Record saved · Submission closed</span>'
+      const sub = submissionFor(a.id);
+      const archived = a.status === 'archived';
+      const closed = archived || studentRestoreLocked(a);
+      const clearing = a.status === 'published' ? studentClearedSubmission(a.id) : null;
+      const primary = closed ? ''
         : sub ? `<button type="button" class="v8-view-button" data-preview-response="${esc(sub.id)}">View</button>`
-        : studentHasRecordedSubmission(a.id) ? '<span class="v8-history-tag">Record saved</span>'
-        : `<button type="button" class="v8-view-button" data-submit-performance="${esc(a.id)}">Open</button>`;
-      const retry = sub && canNewAttempt && a.status !== 'archived' ? `<button type="button" class="v8-resubmit" data-submit-performance="${esc(a.id)}">Submit new attempt</button>` : '';
-      const clearing = st.cls === 'cleared' ? studentClearedSubmission(a.id) : null;
-      return `<article class="v8-activity-row performance-student-row ${archived?'is-archived':''} ${clearing?'is-cleared':''}"><span class="v8-task-icon orange"><img class="ms-student-icon" src="assets/student-review/icons/performance-tasks.png" alt=""></span><div class="v8-task-title"><b>${esc(a.title)}</b><small>${esc(sectionLabel(sectionById(a.section_id)))} · ${Number(a.max_points||0)} pts</small></div><span class="v8-due"><span>${esc(due)}</span></span><span class="v8-status ${st.cls}">${st.label}</span>${primary}${retry}${clearing?`<div class="v8-cleared-reason"><b>Reason for clearing:</b><p>${esc(clearing.reason_text || 'Your teacher cleared this submission.')}</p>${clearing.teacher_note?`<p><b>Teacher note:</b> ${esc(clearing.teacher_note)}</p>`:''}</div>`:''}</article>`;
+        : !clearing && studentHasRecordedSubmission(a.id) ? ''
+        : `<button type="button" class="v8-view-button" data-submit-performance="${esc(a.id)}">${clearing?'Resubmit':'Open'}</button>`;
+      const retry = !closed && sub?.resubmit_allowed ? `<button type="button" class="v8-resubmit" data-submit-performance="${esc(a.id)}">Submit new attempt</button>` : '';
+      return `<article class="v8-activity-row performance-student-row ${archived?'is-archived':''} ${clearing?'is-cleared':''}"><span class="v8-task-icon orange"><img class="ms-student-icon" src="assets/student-review/icons/performance-tasks.png" alt=""></span>${window.MathsideStudent.taskDetails(a, formatDeadlineDate)}${primary}${retry}${clearing?`<div class="v8-cleared-reason"><b>Reason for clearing:</b><p>${esc(clearing.reason_text || 'Your teacher cleared this submission.')}</p>${clearing.teacher_note?`<p><b>Teacher note:</b> ${esc(clearing.teacher_note)}</p>`:''}</div>`:''}</article>`;
     };
     const matching = activeFilter ? tasks.filter(task => studentAssignmentState(task) === activeFilter) : tasks;
     const archived = activeFilter === 'submitted' ? tasks.filter(task => studentAssignmentState(task) === 'archived') : [];

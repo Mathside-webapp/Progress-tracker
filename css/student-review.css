@@ -181,29 +181,60 @@ body.v8-student-active::before, body.v8-student-active::after { display: none !i
 .ms-student-home-grid, .ms-student-task-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin-bottom: 16px; }
 .ms-student-task-grid { grid-template-columns: minmax(0,2.1fr) minmax(215px,.93fr); align-items: start; }
 #studentApp .ms-student-task-grid .v8-activity-row {
-  grid-template-columns: 44px minmax(0,1.5fr) minmax(0,.9fr) minmax(0,.85fr) minmax(0,1fr);
-  gap: 10px;
-  padding: 13px 14px;
+  grid-template-columns: 44px minmax(0,1fr) auto;
+  gap: 10px 13px;
+  padding: 13px 16px;
 }
-#studentApp .ms-student-task-grid .v8-activity-row > :is(.v8-history-tag,.v8-status,.v8-view-button,.v8-resubmit) {
+#studentApp .ms-student-task-grid .v8-activity-row > :is(.v8-view-button,.v8-resubmit) {
   min-width: 0;
   max-width: 100%;
   white-space: normal;
   overflow-wrap: anywhere;
   text-align: center;
 }
-#studentApp .ms-student-task-grid .v8-activity-row > :is(.v8-status,.v8-view-button) { padding-inline: 9px; }
+#studentApp .ms-student-task-grid .v8-activity-row > .v8-view-button { padding-inline: 11px; }
+.ms-student-task-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  gap: 6px 12px;
+}
+.ms-student-task-details .v8-task-title { flex: 1 1 11rem; }
+.ms-student-task-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; }
+.ms-student-status {
+  display: inline-flex;
+  justify-self: start;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--student-state-bg,#eff1f5);
+  color: var(--student-state-ink,#536079);
+  font-size: .78rem;
+  font-weight: 750;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+#studentApp :is([data-student-filter="ongoing"],[data-ms-performance-filter="ongoing"],[data-ms-status="ongoing"]) {
+  --student-state-bg: #ffebd8;
+  --student-state-ink: #8b3d10;
+  --student-state-edge: #d46b2c;
+}
+#studentApp :is([data-student-filter="submitted"],[data-ms-performance-filter="submitted"],[data-ms-status="submitted"]) {
+  --student-state-bg: #e2f3e7;
+  --student-state-ink: #265f43;
+  --student-state-edge: #4d936e;
+}
+#studentApp :is([data-student-filter="missed"],[data-ms-performance-filter="missed"],[data-ms-status="missed"]) {
+  --student-state-bg: #fbe7eb;
+  --student-state-ink: #902d4b;
+  --student-state-edge: #ba5571;
+}
 #studentApp .ms-student-task-grid .v8-empty {
   border: 1px solid var(--student-border);
   border-radius: var(--student-radius);
   padding: 24px 20px;
-}
-@media (min-width: 760px) and (max-width: 1090px) {
-  #studentApp .ms-student-task-grid .v8-activity-row { grid-template-columns: 44px minmax(0,1fr) minmax(0,1fr); }
-  #studentApp .ms-student-task-grid .v8-activity-row > .v8-task-icon { grid-column: 1; grid-row: 1 / 3; }
-  #studentApp .ms-student-task-grid .v8-activity-row > .v8-task-title { grid-column: 2 / -1; }
-  #studentApp .ms-student-task-grid .v8-activity-row > .v8-due { grid-column: 2 / -1; }
-  #studentApp .ms-student-task-grid .v8-activity-row > .v8-status { grid-column: 2; }
 }
 .ms-student-card {
   min-width: 0;
@@ -230,21 +261,8 @@ body.v8-student-active::before, body.v8-student-active::after { display: none !i
 }
 #studentApp :is(.v8-section-heading h2,.v8-task-title b,.v8-feedback-title b,.v10-calendar-head h2) { color: var(--student-ink); font-family: inherit; }
 #studentApp .v8-section-heading h2 .ms-student-icon { margin-inline-end: 6px; }
-.ms-student-metrics { display: flex; gap: 18px; align-items: center; }
-.ms-student-ring {
-  width: 88px;
-  height: 88px;
-  display: grid;
-  place-items: center;
-  flex: none;
-  border-radius: 50%;
-  background: conic-gradient(var(--student-orange) var(--student-percent,0%),var(--student-peach) 0);
-}
-.ms-student-ring > div { display: grid; grid-template-columns: minmax(0,1fr); align-content: center; justify-items: center; gap: 3px; width: 74px; height: 74px; border-radius: 50%; background: white; text-align: center; }
-.ms-student-ring strong { font-size: 1.45rem; line-height: 1; }
-.ms-student-ring small { font-size: .61rem; font-weight: 700; white-space: nowrap; margin: 0; }
-.ms-student-metrics-list { display: grid; gap: 9px; }
-.ms-student-metrics-list p { display: flex; align-items: center; gap: 7px; font-size: .84rem; }
+.ms-student-metrics-list { display: flex; flex-wrap: wrap; gap: 4px 22px; }
+.ms-student-metrics-list p { display: flex; align-items: center; gap: 7px; min-height: 38px; font-size: .84rem; }
 .ms-student-metrics-list strong { color: var(--student-ink); }
 .ms-student-counts, .ms-student-badges { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
 .ms-student-counts button, .ms-student-badges button {
@@ -273,8 +291,20 @@ body.v8-student-active::before, body.v8-student-active::after { display: none !i
 .ms-student-task-types { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; max-width: 480px; margin-bottom: 12px; }
 .ms-student-task-types button:not([aria-pressed="true"]) { background: white; color: var(--student-ink); border-color: var(--student-border); }
 #studentApp .ms-student-filters { max-width: 480px; grid-template-columns: repeat(3,minmax(0,1fr)); padding: 0; border: 0; background: transparent; margin-bottom: 16px; gap: 8px; }
-#studentApp .ms-student-filters .student-filter { min-height: 43px; border: 1px solid var(--student-border); border-radius: 11px; background: #f2f3f6; color: var(--student-muted); font-size: .84rem; padding: 5px 3px; }
-#studentApp .ms-student-filters .student-filter.active { background: var(--student-peach); border-color: #f9d6b5; color: #863a14; }
+#studentApp .ms-student-filters .student-filter {
+  min-height: 43px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: var(--student-state-bg);
+  color: var(--student-state-ink);
+  font-size: .84rem;
+  gap: 4px;
+  padding: 5px 8px 5px 14px !important;
+  box-shadow: none;
+}
+#studentApp .ms-student-filters .student-filter:is(.active,:hover) { border-color: var(--student-state-edge); }
+#studentApp .ms-student-filters .student-filter strong { background: #fff9; color: var(--student-state-ink); }
+#studentApp .ms-student-filters .student-filter.active strong { background: var(--student-state-ink); color: #fff; }
 .ms-student-trend { display: grid; gap: 8px; }
 .ms-student-trend-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 12px; font-size: .82rem; }
 .ms-student-trend-row progress { grid-column: 1/-1; }
@@ -338,14 +368,13 @@ body.v8-student-active::before, body.v8-student-active::after { display: none !i
   .ms-student-chip { margin-top: 5px; font-size: .71rem; }
   .ms-student-home-grid, .ms-student-task-grid { grid-template-columns: minmax(0,1fr); gap: 13px; margin-bottom: 13px; }
   #studentApp .ms-student-task-grid .v8-activity-row {
-    grid-template-columns: 36px minmax(0,1fr) minmax(0,1fr) !important;
+    grid-template-columns: 36px minmax(0,1fr) auto !important;
     gap: 7px;
   }
-  #studentApp .ms-student-task-grid .v8-activity-row > .v8-task-title,
-  #studentApp .ms-student-task-grid .v8-activity-row > .v8-due { grid-column: 2 / -1; }
-  #studentApp .ms-student-task-grid .v8-activity-row > .v8-status { grid-column: 2; }
-  #studentApp .ms-student-task-grid .v8-activity-row > :is(.v8-history-tag,.v8-view-button) { grid-column: 3; grid-row: 3; }
-  #studentApp .ms-student-task-grid .v8-activity-row > .v8-task-icon { grid-column: 1; grid-row: 1 / 3; width: 36px; height: 36px; }
+  #studentApp .ms-student-task-grid .v8-activity-row > .v8-view-button { grid-column: 3; grid-row: 1 !important; }
+  #studentApp .ms-student-task-grid .v8-activity-row > .v8-task-icon { grid-column: 1; grid-row: 1 !important; width: 36px; height: 36px; }
+  .ms-student-task-meta .ms-student-status { font-size: .7rem; }
+  #studentApp .ms-student-filters .student-filter { padding-inline: 9px 6px !important; }
   #studentApp #studentGradeList .v8-feedback-row { grid-template-columns: 32px minmax(0,1fr) auto !important; gap: 8px; }
   .ms-student-card { padding: 13px 14px; }
   .ms-student-card h2, .ms-student-list-heading { font-size: 1.06rem; }
@@ -358,6 +387,9 @@ body.v8-student-active::before, body.v8-student-active::after { display: none !i
   #studentApp .ms-journey-node:nth-of-type(even) { margin-left: 13%; }
   #studentApp .ms-journey-orb { grid-row: 1/3; width: 40px; height: 40px; }
   #studentApp .ms-journey-name { max-width: none; min-height: 24px; white-space: normal; }
+}
+@media (max-width: 530px) {
+  #studentApp .v8-upcoming-row .ms-student-status { grid-column: 2; grid-row: 3; font-size: .7rem; }
 }
 @media (max-width: 350px) {
   #studentApp .v8-main { padding-inline: 11px !important; }
