@@ -419,7 +419,7 @@ body.v8-student-active::before, body.v8-student-active::after { display: none !i
 #studentApp .ms-student-banner::after {content:"";position:absolute;right:30%;top:25%;width:32px;height:42px;background:linear-gradient(55deg,transparent 43%,#ffe46a 44% 55%,transparent 56%) top left/29px 20px no-repeat,linear-gradient(0deg,transparent 37%,#ffe46a 38% 58%,transparent 59%) bottom right/25px 17px no-repeat;pointer-events:none;}
 #studentApp .ms-student-banner-icon {display:none;}
 #studentApp .ms-student-banner > div {z-index:1; min-width:0;}
-#studentApp .ms-student-banner h1,#studentApp .ms-classroom-title {font:900 clamp(1.55rem,3.4vw,2.85rem)/1.13 inherit;color:#111a38;letter-spacing:-.055em;}
+#studentApp .ms-student-banner h1,#studentApp .ms-classroom-title {font-family:inherit;font-weight:900;font-size:clamp(1.55rem,3.4vw,2.85rem);line-height:1.13;color:#111a38;letter-spacing:-.055em;}
 #studentApp .ms-student-banner h1 {font-family:inherit;font-weight:900; font-size:clamp(1.55rem,3.4vw,2.85rem);margin:0;}
 #studentApp .ms-student-banner:not(.ms-student-welcome) h1,#studentApp .ms-classroom-title {position:relative;display:inline-block;background:repeating-linear-gradient(0deg,transparent 0 18px,#b98e5420 18px 19px),repeating-linear-gradient(90deg,transparent 0 18px,#b98e5420 18px 19px),#fffaf0; padding:13px 19px; border:1px solid #f5e1c2; border-radius:3px 6px 4px 5px; box-shadow:2px 5px 0 #9d481d4d;transform:rotate(-1.5deg);}
 #studentApp .ms-classroom-title {font-family:inherit;font-weight:900;font-size:clamp(1.55rem,3.2vw,2.65rem);line-height:1.15;max-width:100%;overflow-wrap:anywhere;}
@@ -444,7 +444,7 @@ body.v8-student-active::before, body.v8-student-active::after { display: none !i
 #studentApp .ms-classroom-board .ms-student-card h2,#studentApp .ms-classroom-board .v8-section-heading h2 {width:max-content;max-width:100%;padding:5px 12px;background:linear-gradient(110deg,#fff39a,#ffe06a);border:1px solid #f7d775;border-radius:4px 8px 6px 3px;color:#101b3c;font-family:inherit;font-weight:900;font-size:clamp(1.03rem,1.7vw,1.25rem);box-shadow:1px 2px 0 #d9b94b55;transform:rotate(-.6deg);margin:0 0 10px;}
 #studentApp .ms-classroom-card-head {display:flex;align-items:center;justify-content:space-between;gap:7px;margin-bottom:4px;}
 #studentApp .ms-classroom-card-head h2 {margin:0;}
-#studentApp .ms-classroom-text-link {background:transparent;border:0;text-decoration:underline;color:#9f3a07;font:800 .84rem inherit;cursor:pointer;white-space:nowrap;}
+#studentApp .ms-classroom-text-link {background:transparent;border:0;text-decoration:underline;color:#9f3a07;font-family:inherit;font-weight:800;font-size:.84rem;cursor:pointer;white-space:nowrap;}
 #studentApp .ms-classroom-deadline-row {display:grid;grid-template-columns:35px minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #dce4ea;}
 #studentApp .ms-classroom-deadline-row h3 {margin:0 0 5px;font-size:1.01rem;font-weight:900;color:#101b3c;}
 #studentApp .ms-classroom-task-icon {width:33px;height:33px;object-fit:contain;filter:drop-shadow(0 1px 0 #778ba233);}
@@ -532,3 +532,13 @@ body.v8-student-active::before, body.v8-student-active::after { display: none !i
  #studentApp .ms-classroom-score-card .ms-student-trend-row strong {grid-column:3;grid-row:1;}
  #studentApp .ms-classroom-board .ms-student-card h2 {font-size:1rem;}
 }
+
+/* Small repeating raster grain adds physical paper texture without a large download. */
+#studentApp.v8-shell {
+ --ms-grain:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAACs0lEQVR42l2V2W7bMBBFT6klluMGgmOjdh7yDe0f9dvzkBRQHKheFVsO+tBDYGABAiVyljuXd8hvv389zIDvQAW8AA1wARJQACegBh6BN+AZ+BP+18AOmAC94wCMwCwBcw23Ol/5/9TAHbAAztrUrn0BXfgHOABPwF6wM+BcGhiz9zqNJho0XGgzdZy4fgI2Vrq0stLvIzAppWQMDiuDdM73N0gHKc1PrvhV+4UUA2yTgeaB66Nz90ArgEL0lY6VQVrgQd9ZANJr/5jC5mYKRh0Gk+Xy9wadOw4hIcCn/u/aX4A+ubj2/TR7I5e1YyfvU8FU/t8+pe9Rm7ukUjoz3gcOH0TZ31SwcDN7ed86l6vGKo7APumYJzO/o0hHuY1KO9gDE9cLAzfK+Uk2AKqk0RjUVNkPjePeahoVU5ioNDkGLlTg0Z45ANfSbJeA8mJnnvxudFqG9ZygCfyfpJpgVyUXpqLobZys843rmbJXg7QC6qx4E+R6dU8muYJS52cDTC2xDWgaA3QGyAGnVre6QT8IeFX8XN+dTbIVzQD8cKzDJpZWlqTwKM+DbxHsv5vgb260QhoIx8NVhJlvDLoNKlkGJZ0NnOW8BNpS7ecGakM/jOo9N9BO55kUIZUEqecT96D/PlMzhJ3HubNIO6uowtm0udmfq3tShaQXYExmnBusCndBI+pMw71IdwbLTyuYdxNncTwB6xTQv/mm0DhzK5hZ9kz7g6qrlWYrjV+OmequFPVHOPTySTmRqlHkbej0a7jRetdSqCQLIqVwSK0tcRT5VJrWoWvn4VI6+b8QwMqEC+3PQFEGznbhBM0XTr7EU0CVhVFrly+qD8f3wEaVwmVxDr2Qj4I2HHZ9uNjzXXEJh10ZAj/7/ZIvBwIlO3l+CAdgFZC+OH5ZWaPSXhXBW1BY/Q8VWAQwWu+Y0wAAAABJRU5ErkJggg==");
+ background:var(--ms-grain),repeating-linear-gradient(0deg,transparent 0 34px,#d6600a23 34px 35px),repeating-linear-gradient(90deg,transparent 0 34px,#d6600a23 34px 35px),radial-gradient(ellipse at 30% 10%,#ffd192,#ffae59 65%,#f78b38) !important;
+}
+#studentApp .ms-student-banner {background:var(--ms-grain),repeating-linear-gradient(0deg,transparent 0 25px,#a7450819 25px 26px),repeating-linear-gradient(90deg,transparent 0 25px,#a7450819 25px 26px),linear-gradient(105deg,#ff8419,#ffa13c) !important;}
+#studentApp .ms-classroom-board {background:var(--ms-grain),var(--ms-cream);background-blend-mode:soft-light,normal,normal,normal;}
+#studentApp .ms-classroom-title,#studentApp .ms-student-banner:not(.ms-student-welcome) h1 {background-image:var(--ms-grain),repeating-linear-gradient(0deg,transparent 0 18px,#b98e5420 18px 19px),repeating-linear-gradient(90deg,transparent 0 18px,#b98e5420 18px 19px);background-blend-mode:soft-light,normal,normal;}
+#studentApp .ms-classroom-board .ms-classroom-notebook,#studentApp .ms-classroom-board .ms-student-due {background:var(--ms-grain),var(--ms-paper) !important;background-blend-mode:soft-light,normal,normal,normal !important;}
