@@ -58,7 +58,7 @@
 <link rel="stylesheet" href="css/teacher-create-theme-v46.css?v=46.0"/>
 <link rel="stylesheet" href="css/teacher-mobile-fixes-v47.css?v=47.0"/>
 
-<link rel="stylesheet" href="css/student-notebook.css?v=49">
+<link rel="stylesheet" href="css/student-notebook.css?v=50">
 </head>
 <body>
 <dialog class="app-loading" hidden="" id="appLoading" aria-labelledby="loadingTitle" aria-describedby="loadingMessage">
@@ -391,11 +391,16 @@
 <!-- STUDENT APP -->
 <section id="studentApp" class="nb" hidden>
   <header class="nb-bar">
-    <button type="button" class="nb-logo" data-nb-go="overview" aria-label="Mathside home"><img src="assets/mathside-icon.svg?v=12.3" alt="">MATHSIDE</button>
-    <nav aria-label="Student navigation" id="nbNav"></nav>
+    <div class="nb-rail">
+      <button type="button" class="nb-logo" data-nb-go="overview" aria-label="Mathside home"><img src="assets/mathside-icon.svg?v=12.3" alt="">MATHSIDE</button>
+      <nav aria-label="Student navigation" id="nbNav"></nav>
+      <button class="nb-user" data-nb-go="account" type="button"><span id="nbUserIcon"></span><strong>Student<small id="nbGrade"></small></strong></button>
+    </div>
+    <div class="nb-top">
+      <span id="nbToday"></span>
+      <label class="nb-find"><input id="nbSearch" type="search" aria-label="Search tasks" placeholder="Search tasks" autocomplete="off" maxlength="160"></label>
     <button aria-label="Open notifications" id="studentNotificationBtn" type="button"><span hidden id="studentNotificationBadge">0</span></button>
-    <button type="button" id="nbMenu" aria-expanded="false" aria-controls="nbShortcuts" aria-label="Quick links"></button>
-    <div id="nbShortcuts" hidden></div>
+    </div>
   </header>
   <main id="studentMain" tabindex="-1">
     <div id="nbView"></div>
@@ -1048,7 +1053,7 @@
 <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
 <script defer="" id="mathliveScript" src="https://cdn.jsdelivr.net/npm/mathlive@0.110.0"></script>
 <script src="js/question-tools.js?v=1.2-per-question-choice-order"></script>
-<script src="js/student-notebook.js?v=49"></script>
+<script src="js/student-notebook.js?v=50"></script>
 <script src="js/app.js?v=48-notebook"></script>
 <dialog id="ctCreateOverlay" class="ct-create-overlay" aria-labelledby="ctCreateTitle"><section class="ct-create-modal"><button id="ctCreateClose" type="button" class="ct-create-x" aria-label="Close">&times;</button><div class="ct-create-icon">+</div><h2 id="ctCreateTitle">Create New Competency</h2><p>Enter the name of the learning competency.</p><form id="ctCreateForm"><label for="ctCreateName">Competency name</label><input id="ctCreateName" maxlength="180" autocomplete="off" placeholder="e.g., Simplifying Radical Expressions" required><div id="ctCreateError" class="ct-create-error" role="alert" hidden></div><div class="ct-create-actions"><button id="ctCreateCancel" type="button" class="ct-create-cancel">Cancel</button><button id="ctCreateSubmit" type="submit" class="ct-create-submit">Add Competency</button></div></form></section></dialog>
 <dialog id="ctDeleteDialog" class="ct-delete-dialog" aria-labelledby="ctDeleteTitle" aria-describedby="ctDeleteDescription">
