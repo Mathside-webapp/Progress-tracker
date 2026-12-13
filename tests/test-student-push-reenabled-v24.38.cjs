@@ -27,7 +27,7 @@ assert.match(push, /select\('id,title,type'\)/);
 assert.match(page, /id="studentNotificationBtn"/);
 assert.match(page, /id="studentNotificationBadge"/);
 assert.match(page, /js\/push-notifications\.js\?v=24\.38-student-alerts/);
-assert.match(worker, /mathside-pwa-portal-v53/);
+assert.match(worker, /mathside-pwa-portal-v54/);
 assert.match(worker, /js\/push-notifications\.js\?v=24\.38-student-alerts/);
 assert.match(bell, /Submission cleared — action needed/);
 assert.match(bell, /Open Task > To do/);

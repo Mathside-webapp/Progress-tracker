@@ -26,12 +26,12 @@ assert.match(teacher,/toast\('Submission cleared\.'/);
 assert.doesNotMatch(teacher,/The student will see a generic bell alert and the reason/);
 assert.doesNotMatch(teacher,/The student was notified in the bell and can see the reason/);
 assert.match(html,/Reason shown in the student’s To Do area/);
-assert.match(sw,/mathside-pwa-portal-v53/);
-for(const asset of ['css/student-notebook.css?v=53','js/student-notebook.js?v=53']){
+assert.match(sw,/mathside-pwa-portal-v54/);
+for(const asset of ['css/student-notebook.css?v=54','js/student-notebook.js?v=54']){
   assert.ok(html.includes(asset));
   assert.ok(sw.includes(asset));
 }
-for(const file of ['exi-apricot.png','panel-icons.png']){
+for(const file of ['home-scene.png', 'task-scene.png', 'progress-scene.png', 'calendar-scene.png', 'account-scene.png', 'panel-icons.png']){
   assert.ok(css.includes('assets/portal/'+file));
   assert.ok(sw.includes('assets/portal/'+file));
   assert.ok(fs.existsSync(path.join(__dirname,'..','assets','portal',file)));
