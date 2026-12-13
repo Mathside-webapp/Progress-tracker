@@ -375,7 +375,7 @@
     setBadge('studentNotificationBadge', state.profile?.role === 'student' ? unread.length : 0);
     setBadge('studentFeedbackNavBadge', state.profile?.role === 'student' ? unread.filter(n => n.type === 'feedback').length : 0);
     if (!box) return;
-    box.innerHTML = feature.notifications.length ? feature.notifications.map(n => `<div class="v10-notification-row ${n.read_at ? '' : 'unread'}"><button type="button" class="v10-notification-open" data-notification-id="${esc(n.id)}"><span class="v10-notification-kind">${notificationIcon(n.type)}</span><span class="v10-notification-copy"><b>${esc(n.title || 'Mathside update')}</b><small>${esc(n.title === 'Submission cleared — action needed' ? 'Your submission was cleared. Open Activities > To Do to view the reason.' : (n.body || ''))}</small><time>${esc(formatDateTime(n.created_at))}</time></span>${n.read_at ? '' : '<i></i>'}</button><button type="button" class="v10-notification-delete" data-notification-delete="${esc(n.id)}" aria-label="Delete ${esc(n.title || 'notification')}" title="Delete notification">×</button></div>`).join('') : featureEmpty('You’re all caught up.', 'New class updates will appear here.');
+    box.innerHTML = feature.notifications.length ? feature.notifications.map(n => `<div class="v10-notification-row ${n.read_at ? '' : 'unread'}"><button type="button" class="v10-notification-open" data-notification-id="${esc(n.id)}"><span class="v10-notification-kind">${notificationIcon(n.type)}</span><span class="v10-notification-copy"><b>${esc(n.title || 'Mathside update')}</b><small>${esc(n.title === 'Submission cleared — action needed' ? 'Your submission was cleared. Open Task > To do to view the reason.' : (n.body || ''))}</small><time>${esc(formatDateTime(n.created_at))}</time></span>${n.read_at ? '' : '<i></i>'}</button><button type="button" class="v10-notification-delete" data-notification-delete="${esc(n.id)}" aria-label="Delete ${esc(n.title || 'notification')}" title="Delete notification">×</button></div>`).join('') : featureEmpty('You’re all caught up.', 'New class updates will appear here.');
   }
 
   async function refreshNotifications({ force = false } = {}) {
@@ -464,8 +464,7 @@
   function routeNotification(note) {
     if (state.profile?.role === 'student') {
       if (note.title === 'Submission cleared — action needed') {
-        studentTaskFilter = 'ongoing';
-        showStudentPanel('activities');
+        showStudentPanel('todo');
         // A bell may refresh before the workspace itself; reload cleared
         // records so the red To Do card is visible without signing out.
         if (typeof refreshStudent === 'function') {

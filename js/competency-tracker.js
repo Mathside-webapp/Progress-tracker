@@ -131,7 +131,6 @@
     : percent >= 40 ? 'Beginning' : 'Needs support';
   function studentErrorView(text,sqlNeeded=false){
     const root=$('ctStudentContent');if(!root)return;
-    const mini=$('msKitHomeSkills');if(mini)mini.textContent='Learning progress could not be loaded. Open Skills to retry.';
     root.innerHTML=`<div class="v20-ct-state v20-ct-error"><span class="v20-ct-state-icon" aria-hidden="true">!</span><h3>We couldn’t load your competency progress</h3><p>${esc(text)}</p>${sqlNeeded?'<small>Teacher setup: Run <strong>supabase/sql/30-student-competency-progress-repair.sql</strong> in Supabase SQL Editor.</small>':''}<button type="button" class="v20-ct-retry">Try again</button></div>`;
     root.querySelector('.v20-ct-retry')?.addEventListener('click',student);
   }
@@ -189,9 +188,6 @@
   }
   async function student(){
     const root=$('ctStudentContent');if(!root)return;
-    const home=$('msKitHomeSkills');if(home)home.textContent='Loading your learning path…';
-    const progress=$('studentReviewSkillProgress');
-    if(progress)progress.hidden=true;
     const request=++studentRequestSerial;
     root.innerHTML='<div class="v20-ct-state"><span class="v20-ct-spinner" aria-hidden="true"></span><h3>Preparing your learning progress…</h3><p>Reading your competencies and recorded assessment results.</p></div>';
     if(!client() || !me()){
@@ -235,111 +231,11 @@
         total:Number(item.total_activities||0), assessed:Number(item.assessed_activities||0),
         history:Array.isArray(item.history)?item.history:[]
       }));
-      const mini=$('msKitHomeSkills');
-      if(mini)mini.innerHTML=items.length?'<div class="ms-kit-mini-path">'+items.slice(0,5).map(c=>{
-        const mastered=(c.teacherLevel||suggestedLevel(c.percent)).toLowerCase()==='mastered';
-        const marker=mastered?'mastered':c.percent===null?'locked':'in-progress';
-        return `<button type="button" data-student-panel="skills" class="ms-kit-mini-node" aria-label="${esc(c.name)}"><img src="assets/student-review/skills/node-${marker}.png" alt=""><span>${esc(c.name)}</span></button>`;
-      }).join('')+'</div>':'<p>Your teacher’s linked competencies will appear here.</p>';
       if(!items.length){
-        root.innerHTML='<div class="v20-ct-state v20-ct-welcome"><span class="v20-ct-state-icon" aria-hidden="true">◎</span><h3>Your learning path is ready for your first competency</h3><p>Milestones appear here when your teacher links them to your activities.</p><button type="button" class="v20-ct-retry">Refresh progress</button></div>';
+        root.innerHTML='<div class="v20-ct-state v20-ct-welcome"><span class="v20-ct-state-icon" aria-hidden="true">◎</span><h3>No competencies linked yet</h3><p>Your teacher hasn’t linked any of your assigned activities to a competency yet. Once they do, you’ll see milestones here—even before a score is recorded.</p><button type="button" class="v20-ct-retry">Refresh progress</button></div>';
         root.querySelector('.v20-ct-retry')?.addEventListener('click',student);return;
       }
-      const mastered=items.filter(c=>(c.teacherLevel||suggestedLevel(c.percent)).toLowerCase()==='mastered').length;
-      if(progress){
-        const meter=$('studentReviewMastery');
-        meter.max=items.length;
-        meter.value=mastered;
-        $('studentReviewMasteryLabel').textContent=`${mastered} of ${items.length} mastered`;
-        progress.hidden=false;
-      }
-      // Student-only scrollable zigzag; all scoring comes from the existing secure query.
-      const journeyX = 110, journeyGap = 190, topY = 70, bottomY = 220;
-      const journeyWidth = Math.max(650, journeyX * 2 + journeyGap * (items.length - 1));
-      const journeyPoints = items.map((c,i)=>({x:journeyX+i*journeyGap,y:i%2===0?topY:bottomY}));
-      const journeyLine = journeyPoints.reduce((path,point,i)=>{
-        if(i===0)return `M ${point.x} ${point.y}`;
-        const previous=journeyPoints[i-1],mid=(previous.x+point.x)/2;
-        return path+` C ${mid-55} ${previous.y}, ${mid+55} ${point.y}, ${point.x} ${point.y}`;
-      },'');
-      root.innerHTML=`
-        <section class="ms-journey" aria-labelledby="msJourneyTitle">
-          <header class="ms-journey-banner"><h3 id="msJourneyTitle">Learning path</h3></header>
-          <div class="ms-journey-scroll" tabindex="0" aria-label="Your competencies">
-            <div class="ms-journey-track" style="width:${journeyWidth}px">
-              <svg class="ms-journey-wave" viewBox="0 0 ${journeyWidth} 330" preserveAspectRatio="none" aria-hidden="true"><path d="${journeyLine}" fill="none" stroke="#5898de" stroke-width="8" stroke-linecap="round"/></svg>
-              ${items.map((c,i)=>{
-                const level=(c.teacherLevel||suggestedLevel(c.percent));
-                const tone=level.toLowerCase()==='mastered'?'mastered':c.percent===null?'not-assessed':'developing';
-                const value=c.percent===null?'—':Math.round(c.percent)+'%';
-                const status=tone==='mastered'?'Mastered':tone==='not-assessed'?'Not assessed':'In progress';
-                const marker=tone==='mastered'?'mastered':tone==='not-assessed'?'locked':'in-progress';
-                const pos=journeyPoints[i];
-                return `<button type="button" class="ms-journey-node ${tone}" data-index="${i}" style="left:${pos.x}px;top:${i%2===0?40:190}px" title="${esc(c.name)}" aria-label="${esc(c.name)}, ${value}, ${esc(status)}. View scores."><span class="ms-journey-orb"><img src="assets/student-review/skills/node-${marker}.png" alt=""></span><span class="ms-journey-name">${esc(c.name)}</span><span class="ms-journey-state">${esc(status)}</span></button>`;
-              }).join('')}
-            </div>
-          </div>
-        </section>
-        <aside class="ms-classroom-skill-summary" aria-label="Selected competency"><h3 id="msClassroomSkillName"></h3><p id="msClassroomSkillStatus"></p><progress id="msClassroomSkillProgress" max="100" value="0" aria-label="Calculated proficiency"></progress><button class="ms-classroom-button" id="msClassroomSkillOpen" type="button">View assessment evidence →</button></aside>
-        <dialog id="ctStudentSkillDialog" class="ms-journey-dialog" aria-label="Competency details">
-          <div class="ms-journey-dialog-head"><strong>Competency details</strong><button type="button" class="ms-journey-dialog-close" aria-label="Close competency details">×</button></div>
-          <section class="ct-detail v20-ct-detail ms-journey-detail" id="ctDetail" aria-live="polite"></section>
-        </dialog>`;
-      function select(i){
-        const c=items[i];if(!c)return;
-        root.querySelectorAll('.ms-journey-node').forEach((node,j)=>{node.classList.toggle('is-selected',i===j);node.setAttribute('aria-pressed',String(i===j));});
-        const level=c.teacherLevel||suggestedLevel(c.percent);
-        $('msClassroomSkillName').textContent=c.name;
-        $('msClassroomSkillStatus').textContent=`${c.assessed} of ${c.total} linked activities assessed · ${level}`;
-        $('msClassroomSkillProgress').value=c.percent===null?0:c.percent;
-        const levelDescription=c.teacherLevel?'Teacher-reviewed proficiency':'Suggested from recorded scores';
-        const details=c.history.map(a=>{
-          const sc=a.score===null||a.score===undefined?null:Number(a.score),max=a.max===null||a.max===undefined?null:Number(a.max);
-          return `<div class="ct-history"><div><strong>${esc(a.title||'Activity')}</strong><small>${a.archived?'Archived · Score preserved':'Assigned activity'}</small></div><b>${sc===null?'Not graded':max>0?`${esc(sc)}/${esc(max)}`:`${esc(sc)} pts · maximum unavailable`}</b></div>`;
-        }).join('');
-        $('ctDetail').innerHTML=`<div class="v20-ct-detail-top"><div><span class="v20-ct-overline">COMPETENCY ${i+1} OF ${items.length}</span><h3>${esc(c.name)}</h3><span class="v20-ct-level">${esc(level)}</span></div><div class="v20-ct-score"><strong>${c.percent===null?'—':Math.round(c.percent)+'%'}</strong><small>Calculated progress</small></div></div>
-          <div class="v20-ct-progress-track" role="progressbar" aria-label="Calculated proficiency" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${c.percent===null?0:Math.round(c.percent)}"><span style="width:${c.percent===null?0:c.percent}%"></span></div>
-          <p class="v20-ct-explainer">${esc(levelDescription)}${c.teacherReason?' · '+esc(c.teacherReason):''}. ${c.assessed} of ${c.total} linked activit${c.total===1?'y':'ies'} assessed. Your teacher’s archived activity scores remain included when recorded.</p>
-          <div class="v20-ct-history-title"><h4>Assessment history</h4><span>${c.history.length} activit${c.history.length===1?'y':'ies'}</span></div>
-          <div class="v20-ct-history">${details||'<p class="v20-ct-no-history">No scored assessment evidence yet.</p>'}</div>`;
-      }
-      const skillDialog=root.querySelector('#ctStudentSkillDialog');
-      const skillScroller=root.querySelector('.ms-journey-scroll');
-      let dragging=false, originX=0, originScroll=0, moved=false;
-      // Mouse drag works on desktop; mobile keeps native momentum swipe.
-      skillScroller?.addEventListener('pointerdown',event=>{
-        if(event.pointerType==='touch'||event.button!==0)return;
-        dragging=true;moved=false;originX=event.clientX;originScroll=skillScroller.scrollLeft;
-      });
-      skillScroller?.addEventListener('pointermove',event=>{
-        if(!dragging)return;
-        const delta=event.clientX-originX;
-        if(Math.abs(delta)>6){moved=true;skillScroller.scrollLeft=originScroll-delta;skillScroller.classList.add('is-dragging');}
-      });
-      const stopDrag=()=>{dragging=false;skillScroller?.classList.remove('is-dragging');};
-      skillScroller?.addEventListener('pointerup',stopDrag);
-      skillScroller?.addEventListener('pointercancel',stopDrag);
-      skillScroller?.addEventListener('pointerleave',stopDrag);
-      skillScroller?.addEventListener('click',event=>{
-        if(moved){event.preventDefault();event.stopPropagation();moved=false;}
-      },true);
-      skillScroller?.addEventListener('wheel',event=>{
-        if(!skillScroller || skillScroller.scrollWidth<=skillScroller.clientWidth)return;
-        if(event.deltaY!==0 && Math.abs(event.deltaY)>Math.abs(event.deltaX)){
-          event.preventDefault();skillScroller.scrollLeft+=event.deltaY;
-        }
-      },{passive:false});
-      root.querySelectorAll('.ms-journey-node').forEach(n=>n.addEventListener('click',()=>{
-        select(Number(n.dataset.index));
-        if(skillDialog && !skillDialog.open){
-          if(typeof skillDialog.showModal==='function')skillDialog.showModal();
-          else skillDialog.setAttribute('open','');
-        }
-      }));
-      root.querySelector('#msClassroomSkillOpen')?.addEventListener('click',()=>{if(skillDialog && !skillDialog.open){if(typeof skillDialog.showModal==='function')skillDialog.showModal();else skillDialog.setAttribute('open','');}});
-      skillDialog?.querySelector('.ms-journey-dialog-close')?.addEventListener('click',()=>skillDialog.close());
-      skillDialog?.addEventListener('click',event=>{if(event.target===skillDialog)skillDialog.close();});
-      select(0);
+      if (root.isConnected) MathsideNotebook.skills(root, items, suggestedLevel);
     }catch(error){
       if(request!==studentRequestSerial)return;
       console.error('[Mathside CT student] Unexpected error:',error);

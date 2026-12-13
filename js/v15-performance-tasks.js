@@ -29,7 +29,6 @@
   const originalOpenStudentResponsePreview = openStudentResponsePreview;
   const originalShowTeacherView = showTeacherView;
   const originalRenderTeacher = renderTeacher;
-  const originalShowStudentPanel = showStudentPanel;
 
   const asPaths = (value, fallback = '') => normalizeStoredPaths(value, fallback);
   const performanceTasks = () => state.assignments.filter(a => isPerformanceTask(a));
@@ -1907,39 +1906,8 @@
   // ---------------------------------------------------------------
   // STUDENT PERFORMANCE TASKS
   // ---------------------------------------------------------------
-  function renderStudentPerformanceTasks() {
-    const list = $('#studentPerformanceList'); if (!list) return;
-    const tasks = performanceTasks().filter(a => a.status === 'published' || a.status === 'archived').sort((a,b)=>(a.due_at?new Date(a.due_at).getTime():Infinity)-(b.due_at?new Date(b.due_at).getTime():Infinity));
-    const counts = { ongoing: 0, submitted: 0, missed: 0 };
-    tasks.forEach(task => {
-      const status = studentAssignmentState(task);
-      if (Object.hasOwn(counts, status)) counts[status]++;
-    });
-    for (const button of $$('[data-ms-performance-filter]')) {
-      const status = button.dataset.msPerformanceFilter;
-      const checked = (button.getAttribute('aria-pressed') === 'true');
-      button.classList.toggle('active', checked);
-      button.querySelector('[data-ms-performance-count]').textContent = counts[status];
-    }
-    const activeFilter = $('[data-ms-performance-filter][aria-pressed="true"]')?.dataset.msPerformanceFilter;
-    const renderRow = a => {
-      const sub = submissionFor(a.id);
-      const archived = a.status === 'archived';
-      const closed = archived || studentRestoreLocked(a);
-      const clearing = a.status === 'published' ? studentClearedSubmission(a.id) : null;
-      const primary = closed ? ''
-        : sub ? `<button type="button" class="v8-view-button" data-preview-response="${esc(sub.id)}">View</button>`
-        : !clearing && studentHasRecordedSubmission(a.id) ? ''
-        : `<button type="button" class="v8-view-button" data-submit-performance="${esc(a.id)}">${clearing?'Resubmit':'Open'}</button>`;
-      const retry = !closed && sub?.resubmit_allowed ? `<button type="button" class="v8-resubmit" data-submit-performance="${esc(a.id)}">Submit new attempt</button>` : '';
-      return `<article class="v8-activity-row performance-student-row ${archived?'is-archived':''} ${clearing?'is-cleared':''}"><span class="v8-task-icon orange"><img class="ms-student-icon" src="assets/student-review/icons/performance-tasks.png" alt=""></span>${window.MathsideStudent.taskDetails(a, formatDeadlineDate)}${primary}${retry}${clearing?`<div class="v8-cleared-reason"><b>Reason for clearing:</b><p>${esc(clearing.reason_text || 'Your teacher cleared this submission.')}</p>${clearing.teacher_note?`<p><b>Teacher note:</b> ${esc(clearing.teacher_note)}</p>`:''}</div>`:''}</article>`;
-    };
-    const matching = activeFilter ? tasks.filter(task => studentAssignmentState(task) === activeFilter) : tasks;
-    const archived = activeFilter === 'submitted' ? tasks.filter(task => studentAssignmentState(task) === 'archived') : [];
-    list.innerHTML = matching.length ? matching.map(renderRow).join('') :
-      window.MathsideStudent.emptyTasks('performance tasks', activeFilter, tasks.length > 0);
-    if (archived.length) list.insertAdjacentHTML('beforeend', `<details class="ms-student-card"><summary>Archived performance tasks</summary>${archived.map(renderRow).join('')}</details>`);
-  }
+  // Use the shared task list for individual, team and class work.
+  const renderStudentPerformanceTasks = renderStudentAssignments;
   window.renderStudentPerformanceTasks = renderStudentPerformanceTasks;
 
   async function openStudentPerformanceTask(id) {
