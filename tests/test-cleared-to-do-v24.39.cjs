@@ -26,9 +26,9 @@ assert.match(teacher,/toast\('Submission cleared\.'/);
 assert.doesNotMatch(teacher,/The student will see a generic bell alert and the reason/);
 assert.doesNotMatch(teacher,/The student was notified in the bell and can see the reason/);
 assert.match(html,/Reason shown in the student’s To Do area/);
-assert.match(sw,/mathside-pwa-notebook-v48/);
-for(const asset of ['css/student-notebook.css?v=48','js/student-notebook.js?v=48']){
+assert.match(sw,/mathside-pwa-portal-v49/);
+for(const asset of ['css/student-notebook.css?v=49','js/student-notebook.js?v=49']){
   assert.ok(html.includes(asset));
   assert.ok(sw.includes(asset));
 }
-console.log('PASS: cleared work in the notebook, private reason, notification navigation, updated cache and database migration');
+console.log('PASS: cleared work in the portal, private reason, notification navigation, updated cache and database migration');

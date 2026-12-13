@@ -3,28 +3,20 @@
    Provides app-shell caching, a graceful offline fallback, and controlled updates. */
 
 // Prior deployment caches: mathside-pwa-v47.1-missing-only-restore and mathside-pwa-v46-create-class-theme.
-const CACHE_NAME = 'mathside-pwa-notebook-v48';
+const CACHE_NAME = 'mathside-pwa-portal-v49';
 const CACHE_PREFIX = 'mathside-pwa-';
 
 const APP_SHELL = [
-  './css/student-notebook.css?v=48',
-  './js/student-notebook.js?v=48',
+  './css/student-notebook.css?v=49',
+  './js/student-notebook.js?v=49',
   './js/app.js?v=48-notebook',
   './js/competency-tracker.js?v=48-notebook',
   './js/v15-performance-tasks.js?v=48-notebook',
   './js/v10-features.js?v=48-notebook',
-  './assets/notebook/account.png',
-  './assets/notebook/book.png',
-  './assets/notebook/calendar.png',
-  './assets/notebook/caveat.woff2',
-  './assets/notebook/clipboard.png',
+  './assets/portal/ui.png',
+  './assets/portal/inter.woff2',
   './assets/notebook/home.png',
-  './assets/notebook/icons.png',
-  './assets/notebook/note.png',
-  './assets/notebook/nunito.woff2',
   './assets/notebook/progress.png',
-  './assets/notebook/ring.png',
-  './assets/notebook/task.png',
   './css/teacher-mobile-fixes-v47.css?v=47.0',
   './css/teacher-create-theme-v46.css?v=46.0',
   './js/teacher-create-theme-v46.js?v=46.0',
