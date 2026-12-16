@@ -53,7 +53,7 @@
           <div class="pwa-card-icon">↻</div>
           <div class="pwa-card-eyebrow">MATHSIDE UPDATE</div>
           <h2 id="pwaUpdateTitle">A new version is ready</h2>
-          <p>Update now to load the latest Mathside changes. Your account and Supabase data will not be removed.</p>
+          <p>Update Mathside to get the latest changes. Your account and saved work will stay intact.</p>
           <div class="pwa-card-actions">
             <button id="pwaUpdateLaterBtn" type="button" class="pwa-btn pwa-btn-light">Later</button>
             <button id="pwaUpdateNowBtn" type="button" class="pwa-btn pwa-btn-orange">Update now</button>

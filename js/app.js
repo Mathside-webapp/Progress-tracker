@@ -546,7 +546,7 @@ $('#messageDialog')?.addEventListener('cancel', event => {
 
 function requireSupabase() {
   if (db) return true;
-  toast('Connect Mathside first: edit js/config.js with your Supabase Project URL and publishable key.', 'orange');
+  toast('Mathside isn’t connected. Please contact your administrator if this continues.', 'orange');
   return false;
 }
 
@@ -930,7 +930,7 @@ $('#authForm').addEventListener('submit', async event => {
   if (authMode === 'signup') {
     if (!login.includes('@')) return toast('Teacher accounts must use an email address.', 'orange');
     try {
-      await withLoading('Creating your Mathside…', 'Connecting your teacher workspace to Supabase.', async () => {
+      await withLoading('Creating your account…', 'Preparing your Mathside workspace.', async () => {
         const { data, error } = await db.auth.signUp({
           email: login,
           password,
@@ -942,14 +942,14 @@ $('#authForm').addEventListener('submit', async event => {
           await routeAuthenticatedUser();
           toast('Teacher account created.', 'success');
         } else {
-          toast('Account created. Email confirmation is still required by your Supabase project. To let teachers sign in immediately, disable Confirm email under Authentication > Providers > Email, then register new accounts.', 'orange');
+          toast('Account created. Check your email to confirm your address before signing in.', 'orange');
         }
       });
     } catch (error) {
       console.error('Mathside teacher signup failed:', error);
       const signupError = String(error?.message || '').toLowerCase();
       const message = signupError.includes('database error saving new user')
-        ? 'Your email might not be authorized for teacher registration. Contact the Mathside administrator to allowlist your email before signing up. If already allowlisted, check Supabase Auth logs.'
+        ? 'We couldn’t complete your registration. Ask your Mathside administrator to check whether your email is approved for teacher sign-up.'
         : friendlyErrorMessage(error, 'Could not create your teacher account. Please check your email, password, and connection.');
       toast(message, 'orange', 'Teacher registration needs attention');
     }
@@ -957,7 +957,7 @@ $('#authForm').addEventListener('submit', async event => {
   }
 
   try {
-    await withLoading('Signing you in…', 'Opening your Mathematics classroom.', async () => {
+    await withLoading('Signing you in…', 'Opening your Mathside classroom.', async () => {
       let authEmail = login;
       if (!login.includes('@')) {
         authEmail = mathsideStudentAuthEmail(login);
@@ -1828,7 +1828,7 @@ async function runStudentDelete(deleteAccount) {
     ? `Deleting ${students.length === 1 ? 'student account' : `${students.length} student accounts`}…`
     : `Removing ${students.length === 1 ? 'student' : `${students.length} students`}…`;
   const actionMessage = deleteAccount
-    ? 'Removing login accounts, Mathside records, and student-uploaded files from Supabase Storage.'
+    ? 'Removing login accounts, Mathside records, and student-uploaded files.'
     : 'Removing the selected students from this class while keeping their login accounts.';
 
   const failures = [];
@@ -3796,7 +3796,7 @@ $('#confirmDeleteAssignmentBtn')?.addEventListener('click', async () => {
       `Deleting ${ids.length === 1 ? kindSingular : `${ids.length} ${kindPlural}`}…`,
       allPerformance
         ? 'Removing the performance task, team setup, submissions, ratings, and related uploaded files.'
-        : 'Removing the activity, submissions, and related Supabase Storage files.',
+        : 'Removing the activity, submissions, and related files.',
       async () => {
         const { data: sessionData, error: sessionError } = await db.auth.getSession();
         if (sessionError) throw sessionError;
@@ -4499,13 +4499,13 @@ $('#gradeForm').addEventListener('submit', async event => {
 (async function restoreSession() {
   if (!db) {
     if (window.MATHSIDE_PREVIEW) return;
-    setTimeout(() => toast('Mathside is ready for Supabase. Edit js/config.js before signing in.', 'orange'), 500);
+    setTimeout(() => toast('Mathside couldn’t connect. Refresh the page or contact your administrator.', 'orange'), 500);
     return;
   }
   try {
     const { data } = await db.auth.getSession();
     if (!data?.session) return;
-    await withLoading('Restoring your Mathside…', 'Loading your Supabase classroom.', routeAuthenticatedUser);
+    await withLoading('Welcome back!', 'Opening your Mathside classroom…', routeAuthenticatedUser);
   } catch (error) {
     console.error(error);
     try { await db.auth.signOut({ scope: 'local' }); } catch {}

@@ -3,13 +3,13 @@
    Provides app-shell caching, a graceful offline fallback, and controlled updates. */
 
 // Prior deployment caches: mathside-pwa-v47.1-missing-only-restore and mathside-pwa-v46-create-class-theme.
-const CACHE_NAME = 'mathside-pwa-portal-v57-exi-fredoka';
+const CACHE_NAME = 'mathside-pwa-portal-v58-loading';
 const CACHE_PREFIX = 'mathside-pwa-';
 
 const APP_SHELL = [
   './css/student-notebook.css?v=57-exi-fredoka',
   './js/student-notebook.js?v=57-exi-fredoka',
-  './js/app.js?v=48-notebook',
+  './js/app.js?v=58-loading',
   './js/competency-tracker.js?v=48-notebook',
   './js/v15-performance-tasks.js?v=48-notebook',
   './js/v10-features.js?v=48-notebook',
@@ -267,7 +267,7 @@ const APP_SHELL = [
   './assets/empty-states/archive.png',
   './assets/empty-states/records.png',
   './js/design-v9.js?v=9',
-  './js/pwa.js?v=30.0-safe-refresh',
+  './js/pwa.js?v=58-loading',
   './js/push-notifications.js?v=24.38-student-alerts',
   './css/v12-archive-features.css?v=24.36-clear-reasons',
   './css/v14-layout-fixes.css?v=14.0',
