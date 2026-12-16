@@ -1231,19 +1231,15 @@ html:has(#msExiChat[open]),body:has(#msExiChat[open]){overflow:hidden!important}
   let pending=false;
   function sync(){
     pending=false;
-    // Follow the app's own shell state, not incidental CSS or unrelated dialogs.
+    // Exi is public account/help assistance only: never show in a signed-in workspace.
     const isStudent=!!student&&!student.hidden;
-    const isTeacher=!!teacher&&!teacher.hidden&&!isStudent;
-    const isAuth=!isStudent&&!isTeacher&&!!auth?.open;
-    const inAssessment=['answerModal','performanceSubmitModal','mathKeyboardModal'].some(id=>{
-      const d=document.getElementById(id);return !!d&&d.open&&!d.hidden;
-    });
+    const isTeacher=!!teacher&&!teacher.hidden;
+    const isAuth=!!auth?.open;
     const loading=document.getElementById('appLoading');
     const busy=!!loading&&loading.open&&!loading.hidden;
-    const allowed=!isTeacher&&!inAssessment&&!busy&&(isStudent||isAuth||visible(publicSite));
-    if(launcher.classList.contains('ms-exi-student')!==isStudent)launcher.classList.toggle('ms-exi-student',isStudent);
-    // Mount inside the persistent student shell, outside its dynamically rendered panels.
-    const parent=isStudent?student:isAuth?auth:document.body;
+    const allowed=!isStudent&&!isTeacher&&!busy&&visible(publicSite);
+    if(launcher.classList.contains('ms-exi-student'))launcher.classList.remove('ms-exi-student');
+    const parent=allowed&&isAuth?auth:document.body;
     if(launcher.parentNode!==parent)parent.append(launcher);
     if(launcher.hidden===allowed)launcher.hidden=!allowed;
     if(!allowed&&chat.open)chat.close();
