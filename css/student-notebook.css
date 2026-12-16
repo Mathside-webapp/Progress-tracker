@@ -43,12 +43,20 @@
 .nb .nb-row,.nb .nb-taskrow{display:grid;align-items:center;text-align:left;gap:12px;padding:12px 0;width:100%;min-height:61px;border-radius:0}
 .nb .nb-row+.nb-row,.nb article.nb-taskrow{border-top:1px solid #eeeae7}
 .nb .nb-card>.nb-row:last-child{padding-bottom:6px}
-.nb .nb-symbol{
+.assignment-modal .nb-work-heading{
+ display:flex;align-items:center;gap:8px;margin:0 38px 6px 0;
+ color:#994617;font:600 17px/1.2 PortalFredoka,system-ui,sans-serif;
+ letter-spacing:normal;text-transform:none
+}
+.assignment-modal .nb-work-heading.nb-performance{color:#0d634f}
+.assignment-modal .nb-work-heading::before{content:""}
+.nb .nb-symbol,.assignment-modal .nb-work-heading::before{
  display:inline-block;flex:none;width:35px;height:35px;align-self:center;
  background:url('../assets/portal/work-icons.webp') left center / 200% 100% no-repeat;
  filter:drop-shadow(0 2px 2px #54200726)
 }
-.nb .nb-symbol.nb-performance{background-position:right center}
+.nb .nb-symbol.nb-performance,
+.assignment-modal .nb-work-heading.nb-performance::before{background-position:right center}
 .nb .nb-type{color:var(--muted);font-size:13px}
 .nb .nb-row>i,.nb summary i,.nb .nb-note i:last-child{color:#958e88;font-size:12px}
 .nb .nb-row b,.nb .nb-taskrow>b{font-weight:570;line-height:1.45}

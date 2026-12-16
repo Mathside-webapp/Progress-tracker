@@ -3913,6 +3913,11 @@ function renderStudentAccount() {
   $('#studentAccountGender').textContent = profile.gender || 'Not specified';
 }
 
+function setStudentResponseHeading(assignment) {
+  $('#studentResponseHeading').classList.toggle('nb-performance', isPerformanceTask(assignment));
+  $('#studentResponseTitle').textContent = assignment.title;
+}
+
 async function openStudentResponsePreview(submissionId) {
   const submission = state.submissions.find(s => s.id === submissionId);
   if (!submission) return;
@@ -3922,7 +3927,7 @@ async function openStudentResponsePreview(submissionId) {
   const answers = state.submissionAnswers.filter(a => a.submission_id === submission.id);
   const total = totalPoints(assignment.id);
   const shownScore = submission.status === 'graded' && submission.teacher_score != null ? Number(submission.teacher_score) : Number(submission.auto_score || 0);
-  $('#studentResponseTitle').textContent = assignment.title;
+  setStudentResponseHeading(assignment);
   const responseWasLate = Boolean(assignment.due_at && submission.submitted_at && new Date(submission.submitted_at).getTime() > new Date(assignment.due_at).getTime());
   $('#studentResponseMeta').textContent = `${sectionLabel(sectionById(assignment.section_id))} · ${workTypeLabel(assignment)} · Submitted ${formatStudentDate(submission.submitted_at) || ''}${responseWasLate ? ' · LATE SUBMISSION' : ''} · Attempt ${Number(submission.attempt_count || 1)}`;
   $('#studentResponseScore').innerHTML = `<div><span>${submission.status === 'graded' ? 'Teacher score' : 'Auto-check score'}</span><b>${shownScore}<small>/ ${total}</small></b></div><span class="student-status ${submission.status === 'graded' ? 'status-graded' : 'status-submitted'}">${submission.status === 'graded' ? 'Graded' : 'Submitted'}</span>`;

@@ -2061,7 +2061,7 @@
     const submission = state.submissions.find(s=>s.id===submissionId), a = assignmentById(submission?.assignment_id);
     if (!submission || !isPerformanceTask(a)) return originalOpenStudentResponsePreview(submissionId);
     const total = totalPoints(a.id), graded = submission.status === 'graded' && submission.teacher_score != null, score = graded ? Number(submission.teacher_score) : null;
-    $('#studentResponseTitle').textContent = a.title;
+    setStudentResponseHeading(a);
     const responseWasLate = isLateSubmission(submission, a);
     $('#studentResponseMeta').textContent = `${sectionLabel(sectionById(a.section_id))} · Performance Task · Submitted ${formatStudentDate(submission.submitted_at)||''}${responseWasLate ? ' · LATE SUBMISSION' : ''} · Attempt ${Number(submission.attempt_count||1)}`;
     $('#studentResponseScore').innerHTML = `<div><span>${graded?'Teacher score':'Status'}</span><b>${graded?`${score}<small>/ ${total}</small>`:'Awaiting review'}</b></div><span class="student-status ${graded?'status-graded':'status-submitted'}">${graded?'Graded':'Submitted'}</span>`;

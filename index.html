@@ -58,7 +58,7 @@
 <link rel="stylesheet" href="css/teacher-create-theme-v46.css?v=46.0"/>
 <link rel="stylesheet" href="css/teacher-mobile-fixes-v47.css?v=47.0"/>
 
-<link rel="stylesheet" href="css/student-notebook.css?v=59-empty-scenes">
+<link rel="stylesheet" href="css/student-notebook.css?v=60-work-icons">
 </head>
 <body>
 <dialog class="app-loading" hidden="" id="appLoading" aria-labelledby="loadingTitle" aria-describedby="loadingMessage">
@@ -855,7 +855,7 @@
 <dialog class="modal assignment-modal" id="answerModal">
 <div class="modal-box">
 <button aria-label="Close" class="modal-close" data-close="answerModal">×</button>
-<p class="eyebrow">ACTIVITY</p>
+<p class="eyebrow nb-work-heading">Activity</p>
 <h2 id="answerAssignmentTitle">Activity</h2>
 <p class="muted" id="answerInstructions"></p>
 <div id="studentActivityPdf"></div><img alt="Activity image" class="student-assignment-image" hidden="" id="studentAssignmentImage"/>
@@ -876,7 +876,7 @@
 <dialog class="modal assignment-modal" id="performanceSubmitModal">
 <div class="modal-box performance-submit-box">
 <button aria-label="Close" class="modal-close" data-close="performanceSubmitModal">×</button>
-<p class="eyebrow">PERFORMANCE TASK</p><h2 id="performanceStudentTitle">Performance Task</h2><p class="muted" id="performanceStudentInstructions"></p><div class="assignment-meta" id="performanceStudentMeta"></div><div class="performance-preview-images" id="performanceStudentPictures"></div><div class="performance-student-rubric" id="performanceStudentRubric"></div>
+<p class="eyebrow nb-work-heading nb-performance">Performance Task</p><h2 id="performanceStudentTitle">Performance Task</h2><p class="muted" id="performanceStudentInstructions"></p><div class="assignment-meta" id="performanceStudentMeta"></div><div class="performance-preview-images" id="performanceStudentPictures"></div><div class="performance-student-rubric" id="performanceStudentRubric"></div>
 <section class="performance-team-panel" hidden="" id="performanceTeamPanel"></section>
 <section class="performance-team-builder" hidden="" id="performanceStudentTeamBuilder"></section>
 <form class="form-stack" id="performanceSubmitForm"><div class="performance-class-links" id="performanceClassLinks" hidden><label>Video documentation URL (optional)<input id="performanceClassVideoUrl" type="url" maxlength="2048" placeholder="https://... (video of the class playing or presenting)"/></label><label>Digital game / project URL (optional)<input id="performanceClassProjectUrl" type="url" maxlength="2048" placeholder="https://... (playable class project)"/></label><p class="muted">Upload pictures of the class project and optionally link a video or playable game. Only the class representative submits.</p></div><label class="file-drop compact performance-output-upload">Upload pictures of your output<input accept="image/*" id="performanceOutputImages" multiple="" type="file"/><span>Choose one or more clear pictures</span></label><p class="muted" id="performanceOutputHint">At least one picture is required for your first submission.</p><section class="performance-participation-ratings" hidden="" id="performanceParticipationRatings"></section><div class="modal-actions"><button class="btn btn-light" data-close="performanceSubmitModal" type="button">Close</button><button class="btn btn-orange" type="submit">Submit performance task</button></div></form>
@@ -1019,7 +1019,7 @@
 <dialog class="modal assignment-modal" id="studentResponseModal">
 <div class="modal-box">
 <button aria-label="Close" class="modal-close" data-close="studentResponseModal">×</button>
-<p class="eyebrow">MY SUBMITTED RESPONSE</p>
+<p class="eyebrow nb-work-heading" id="studentResponseHeading">My submission</p>
 <h2 id="studentResponseTitle">Activity response</h2>
 <p class="muted" id="studentResponseMeta"></p>
 <div class="student-response-score-banner" id="studentResponseScore"></div>
@@ -1053,7 +1053,7 @@
 <script defer="" id="mathliveScript" src="https://cdn.jsdelivr.net/npm/mathlive@0.110.0"></script>
 <script src="js/question-tools.js?v=1.2-per-question-choice-order"></script>
 <script src="js/student-notebook.js?v=59-empty-scenes"></script>
-<script src="js/app.js?v=59-student-activity"></script>
+<script src="js/app.js?v=60-work-icons"></script>
 <dialog id="ctCreateOverlay" class="ct-create-overlay" aria-labelledby="ctCreateTitle"><section class="ct-create-modal"><button id="ctCreateClose" type="button" class="ct-create-x" aria-label="Close">&times;</button><div class="ct-create-icon">+</div><h2 id="ctCreateTitle">Create New Competency</h2><p>Enter the name of the learning competency.</p><form id="ctCreateForm"><label for="ctCreateName">Competency name</label><input id="ctCreateName" maxlength="180" autocomplete="off" placeholder="e.g., Simplifying Radical Expressions" required><div id="ctCreateError" class="ct-create-error" role="alert" hidden></div><div class="ct-create-actions"><button id="ctCreateCancel" type="button" class="ct-create-cancel">Cancel</button><button id="ctCreateSubmit" type="submit" class="ct-create-submit">Add Competency</button></div></form></section></dialog>
 <dialog id="ctDeleteDialog" class="ct-delete-dialog" aria-labelledby="ctDeleteTitle" aria-describedby="ctDeleteDescription">
   <section class="ct-delete-card">
@@ -1071,7 +1071,7 @@
 <script src="js/pwa.js?v=58-loading"></script>
 <script src="js/push-notifications.js?v=24.38-student-alerts"></script>
 <script src="js/v12-archive-features.js?v=47.1-missing-only-restore"></script>
-<script src="js/v15-performance-tasks.js?v=48-notebook"></script>
+<script src="js/v15-performance-tasks.js?v=60-work-icons"></script>
 <script src="js/friendly-editors.js?v=1"></script>
 <script src="js/orange-exact-forms.js?v=3"></script>
 <script src="js/teacher-preview-match-v24.31.js?v=41.0"></script>
