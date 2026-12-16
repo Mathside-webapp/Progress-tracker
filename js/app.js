@@ -1393,91 +1393,90 @@ document.addEventListener('click', event => {
   if (event.target.closest('[data-empty-create-class]')) openSectionModal();
 });
 
-function rosterSortStudents(students) {
-  const list = [...students];
-  if (studentRosterSort === 'gender') {
-    const genderOrder = { Male: 0, Female: 1, 'Prefer not to say': 2, 'Not specified': 3 };
-    return list.sort((a, b) => {
-      const ga = ['Female','Male','Prefer not to say'].includes(a.gender) ? a.gender : 'Not specified';
-      const gb = ['Female','Male','Prefer not to say'].includes(b.gender) ? b.gender : 'Not specified';
-      const g = (genderOrder[ga] ?? 9) - (genderOrder[gb] ?? 9);
-      return g || String(a.display_name || '').localeCompare(String(b.display_name || ''), undefined, { sensitivity: 'base' });
-    });
-  }
-  return list.sort((a, b) => String(a.display_name || '').localeCompare(String(b.display_name || ''), undefined, { sensitivity: 'base' }));
+const rosterGroupState = {Male:true,Female:true,Other:true};
+let rosterGenderFilter = 'All';
+const rosterIcon = (path) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+function rosterLRN(student) {
+  const value = String(student.lrn ?? '').trim();
+  return /^\d{12}$/.test(value) ? value : '';
 }
-
+function rosterSortStudents(students) {
+  return [...students].sort((a,b)=>String(a.display_name||'').localeCompare(String(b.display_name||''),undefined,{sensitivity:'base'}));
+}
 function currentRosterStudents() {
   if (!activeRosterSectionId) return [];
   const query = studentRosterSearch.trim().toLowerCase();
-  const filtered = studentsForSection(activeRosterSectionId).filter(student => {
-    if (!query) return true;
-    return `${student.display_name || ''} ${student.username || ''} ${student.gender || ''}`.toLowerCase().includes(query);
-  });
-  return rosterSortStudents(filtered);
+  return rosterSortStudents(studentsForSection(activeRosterSectionId).filter(s=>{
+    const group = s.gender === 'Male' || s.gender === 'Female' ? s.gender : 'Other';
+    return (rosterGenderFilter==='All'||rosterGenderFilter===group) && (!query || `${s.display_name||''} ${s.username||''} ${rosterLRN(s)}`.toLowerCase().includes(query));
+  }));
 }
-
 function updateRosterBulkUI() {
-  const shown = currentRosterStudents();
-  const shownIds = shown.map(student => student.id);
-  const count = shownIds.filter(id => selectedStudentIds.has(id)).length;
-  $('#selectedStudentCount') && ($('#selectedStudentCount').textContent = `${count} selected`);
-  $('#bulkRemoveStudentsBtn') && ($('#bulkRemoveStudentsBtn').disabled = count === 0);
-  $('#bulkDeleteStudentsBtn') && ($('#bulkDeleteStudentsBtn').disabled = count === 0);
-  $('#bulkResetPasswordsBtn') && ($('#bulkResetPasswordsBtn').disabled = count === 0);
-  const selectAll = $('#selectAllStudents');
-  if (selectAll) {
-    selectAll.checked = count > 0 && count === shownIds.length;
-    selectAll.indeterminate = count > 0 && count < shownIds.length;
-  }
+  const shownIds = currentRosterStudents().map(s=>s.id);
+  const count = studentsForSection(activeRosterSectionId).filter(s=>selectedStudentIds.has(s.id)).length;
+  const matched = shownIds.filter(id=>selectedStudentIds.has(id)).length;
+  $('#selectedStudentCount').textContent = `${count} selected`;
+  $('#rosterFooterSelected').textContent = `${count} selected`;
+  for(const id of ['bulkRemoveStudentsBtn','bulkDeleteStudentsBtn','bulkResetPasswordsBtn']) $('#'+id).disabled = count===0;
+  const selectAll=$('#selectAllStudents');
+  selectAll.checked=shownIds.length>0 && matched===shownIds.length;
+  selectAll.indeterminate=matched>0&&matched<shownIds.length;
 }
-
 function renderClassStudentsModal() {
-  const section = sectionById(activeRosterSectionId);
-  const list = $('#classStudentsList');
-  if (!section || !list) return;
-  const allStudents = studentsForSection(section.id);
-  const students = currentRosterStudents();
-  const maleCount = allStudents.filter(student => student.gender === 'Male').length;
-  const femaleCount = allStudents.filter(student => student.gender === 'Female').length;
-  $('#classStudentsTitle').textContent = section.name;
-  $('#classStudentsMeta').textContent = `Grade ${section.grade_level} · ${allStudents.length} students · ${maleCount} male · ${femaleCount} female`;
-  if (!students.length) {
-    list.innerHTML = `<div class="assignment-empty">${studentRosterSearch ? 'No student matches your search.' : 'No students are enrolled in this section yet.'}</div>`;
-    updateRosterBulkUI();
-    return;
+  const section=sectionById(activeRosterSectionId), list=$('#classStudentsList');
+  if(!section||!list)return;
+  const all=studentsForSection(section.id), students=currentRosterStudents();
+  const scroll=list.scrollTop;
+  $('#classStudentsTitle').textContent=section.name;
+  $('#classStudentsMeta').textContent=`Grade ${section.grade_level} · Student management`;
+  $('#rosterTotal').textContent=all.length;
+  $('#rosterMale').textContent=all.filter(s=>s.gender==='Male').length;
+  $('#rosterFemale').textContent=all.filter(s=>s.gender==='Female').length;
+  $('#rosterFooterTotal').textContent=`${all.length} enrolled students`;
+  if(!students.length){
+    list.innerHTML='<div class="assignment-empty">No matching students.</div>';
+    updateRosterBulkUI();return;
   }
-  const assignments = teacherSectionAssignments(section.id);
-  list.innerHTML = students.map(student => {
-    const records = assignments.map(a => teacherAssignmentProgress(student.id, a));
-    const submissionCount = records.filter(entry => entry.submitted).length;
-    const graded = records.filter(entry => entry.graded).length;
-    const genderClass = student.gender === 'Male' ? 'gender-male' : student.gender === 'Female' ? 'gender-female' : 'gender-other';
-    return `<article class="roster-student-card ${genderClass} ${selectedStudentIds.has(student.id) ? 'is-selected' : ''}">
-      <label class="roster-check"><input class="row-check" type="checkbox" data-select-student="${student.id}" ${selectedStudentIds.has(student.id) ? 'checked' : ''}><span class="sr-only">Select ${esc(student.display_name)}</span></label>
-      <button class="roster-student-main" type="button" data-track-student="${student.id}">
-        <span class="roster-avatar">${esc((student.display_name || 'S').trim().charAt(0).toUpperCase())}</span>
-        <span class="roster-student-copy"><b>${esc(student.display_name)}</b><small>${esc(student.username || 'No username')} · ${esc(student.gender || 'Not specified')}</small></span>
-      </button>
-      <div class="roster-progress"><span>${submissionCount}/${assignments.length} submitted</span><span>${graded} graded</span></div>
-      <div class="roster-student-actions"><button class="btn btn-light btn-small" type="button" data-track-student="${student.id}">Track</button><button class="table-delete" type="button" data-delete-student="${student.id}">Delete</button></div>
-    </article>`;
+  const groups=[['Male','Male students','male'],['Female','Female students','female'],['Other','Other / not specified','other']];
+  const groupOf=s=>s.gender==='Male'||s.gender==='Female'?s.gender:'Other';
+  list.innerHTML=groups.map(([key,label,tone])=>{
+    const members=students.filter(s=>groupOf(s)===key);
+    if(!members.length)return '';
+    const total=all.filter(s=>groupOf(s)===key).length;
+    const rows=members.map((student,i)=>{
+      const name=esc(student.display_name||'Student'),id=esc(student.id),lrn=rosterLRN(student);
+      return `<article class="roster-student-card rg-row ${selectedStudentIds.has(student.id)?'is-selected':''}">
+      <label class="roster-check"><input class="row-check" type="checkbox" data-select-student="${id}" ${selectedStudentIds.has(student.id)?'checked':''}><span class="sr-only">Select ${name}</span></label>
+      <span class="rg-number">${i+1}.</span>
+      <button class="rg-person" type="button" data-track-student="${id}" title="Track student" aria-label="Track ${name}"><span class="rg-avatar">${esc((student.display_name||'S').trim().charAt(0).toUpperCase())}</span><span class="rg-name">${name}</span></button>
+      <span class="rg-gender">${esc(student.gender||'Not specified')}</span>
+      <span class="rg-lrn"><span>LRN:</span> ${lrn?esc(lrn):'<span class="rg-unregistered">Not registered</span>'}</span>
+      <div class="rg-actions"><button class="rg-icon rg-track" type="button" data-track-student="${id}" title="Track student" aria-label="Track ${name}">${rosterIcon('M4 19h16M6 16v-4h3v4M11 16V6h3v10M16 16V9h3v7')}</button><button class="rg-icon rg-delete" type="button" data-delete-student="${id}" title="Remove or delete student" aria-label="Remove or delete ${name}">${rosterIcon('M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7M14 10v7')}</button></div></article>`;
+    }).join('');
+    return `<details class="rg-group rg-${tone}" data-roster-group="${key}" ${rosterGroupState[key]?'open':''}><summary><span>${label} <span class="rg-group-count">(${members.length===total?total:members.length+'/'+total})</span></span>${rosterIcon('m6 9 6 6 6-6')}</summary><div class="rg-rows">${rows}</div></details>`;
   }).join('');
+  list.querySelectorAll('details[data-roster-group]').forEach(d=>d.addEventListener('toggle',()=>{if(d.isConnected)rosterGroupState[d.dataset.rosterGroup]=d.open;}));
+  list.scrollTop=scroll;
   updateRosterBulkUI();
 }
-
 function openClassStudentsModal(sectionId) {
-  const section = sectionById(sectionId);
-  if (!section) return;
-  activeRosterSectionId = sectionId;
-  studentRosterSearch = '';
-  studentRosterSort = 'gender';
-  selectedStudentIds.clear();
-  $('#classStudentSearch') && ($('#classStudentSearch').value = '');
-  $('#classStudentSort') && ($('#classStudentSort').value = 'gender');
-  renderClassStudentsModal();
-  openDialog('classStudentsModal');
+  const section=sectionById(sectionId);if(!section)return;
+  activeRosterSectionId=sectionId;studentRosterSearch='';studentRosterSort='gender';rosterGenderFilter='All';selectedStudentIds.clear();
+  Object.keys(rosterGroupState).forEach(key=>rosterGroupState[key]=true);
+  $('#classStudentSearch').value='';
+  document.querySelectorAll('[data-roster-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rosterFilter==='All')));
+  $('#rosterManagementTools').hidden=true;$('#rosterToolsToggle').setAttribute('aria-expanded','false');
+  renderClassStudentsModal();$('#classStudentsList').scrollTop=0;openDialog('classStudentsModal');
 }
+$('#rosterToolsToggle')?.addEventListener('click',()=>{
+  const panel=$('#rosterManagementTools');panel.hidden=!panel.hidden;$('#rosterToolsToggle').setAttribute('aria-expanded',String(!panel.hidden));
+});
+$('#rosterGenderFilters')?.addEventListener('click',event=>{
+  const button=event.target.closest('[data-roster-filter]');if(!button)return;
+  rosterGenderFilter=button.dataset.rosterFilter;
+  document.querySelectorAll('[data-roster-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+  renderClassStudentsModal();
+});
 
 $('#rosterAddStudentsBtn')?.addEventListener('click', () => {
   if (!activeRosterSectionId) return;
@@ -1490,10 +1489,7 @@ $('#classStudentSearch')?.addEventListener('input', event => {
   studentRosterSearch = event.currentTarget.value || '';
   renderClassStudentsModal();
 });
-$('#classStudentSort')?.addEventListener('change', event => {
-  studentRosterSort = event.currentTarget.value || 'name';
-  renderClassStudentsModal();
-});
+
 $('#classStudentsList')?.addEventListener('change', event => {
   const check = event.target.closest('[data-select-student]');
   if (!check) return;
