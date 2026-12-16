@@ -63,6 +63,101 @@
 <link rel="stylesheet" href="css/notifications.css?v=66">
 <link rel="stylesheet" href="css/student-popups.css?v=68">
 <link rel="stylesheet" href="css/profile-photo.css?v=70">
+<style id="mathsideRosterV71">
+#classStudentsModal{width:min(1100px,calc(100vw - 32px))!important;max-width:none!important;max-height:calc(100dvh - 32px)!important;margin:auto!important;padding:0!important;border:0!important;border-radius:22px!important;background:#fffdfb!important;overflow:hidden!important}
+#classStudentsModal::backdrop{background:rgba(55,40,28,.44);backdrop-filter:blur(3px)}
+html:has(#classStudentsModal[open]),body:has(#classStudentsModal[open]){overflow:hidden!important}
+#classStudentsModal .rg-shell{box-sizing:border-box;width:100%!important;max-width:none!important;height:min(810px,calc(100dvh - 32px))!important;max-height:none!important;display:flex!important;flex-direction:column!important;gap:14px!important;padding:24px!important;background:#fffdfb!important;border:0!important;border-radius:22px!important;overflow:hidden!important;color:#302720;font-family:inherit}
+#classStudentsModal .rg-header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-right:42px;flex:none}
+#classStudentsModal .rg-heading{min-width:0}
+#classStudentsModal .rg-heading .eyebrow{color:#b85b19;font-size:11px!important;letter-spacing:.13em;font-weight:800;margin:0 0 3px!important}
+#classStudentsModal .rg-heading h2{font-size:30px!important;line-height:1.1!important;margin:0 0 6px!important;overflow-wrap:anywhere}
+#classStudentsModal #classStudentsMeta{margin:0;color:#77695f;font-size:12px!important}
+#classStudentsModal .rg-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;width:min(54%,480px)}
+#classStudentsModal .rg-stat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px 7px;border:1px solid var(--edge);background:var(--tint);color:var(--ink);border-radius:13px;box-shadow:0 3px 8px #5438230b;text-align:center}
+#classStudentsModal .rg-stat strong{font-size:26px;line-height:1;font-weight:800}
+#classStudentsModal .rg-stat span{font-size:11px;line-height:1.2;font-weight:600}
+#classStudentsModal .rg-total{--tint:#fff1df;--edge:#f3d6b7;--ink:#b65914}
+#classStudentsModal .rg-blue,#classStudentsModal .rg-male{--tint:#eaf3ff;--edge:#d1e1f6;--ink:#245e9f}
+#classStudentsModal .rg-pink,#classStudentsModal .rg-female{--tint:#fcebf2;--edge:#f2d0df;--ink:#a3406c}
+#classStudentsModal .rg-other{--tint:#f1eeeb;--edge:#e1dcd7;--ink:#675c52}
+#classStudentsModal .rg-management{background:#fff3e6;border:1px solid #f0d8bb;border-radius:12px;padding:8px 12px;flex:none}
+#classStudentsModal .rg-manage-toggle{display:flex;align-items:center;gap:9px;width:100%;background:none;border:0;color:#85501e;text-align:left;font-size:14px;font-weight:700;min-height:34px;padding:0;cursor:pointer}
+#classStudentsModal .rg-manage-toggle svg:last-child{margin-left:auto;transition:transform .2s}
+#classStudentsModal .rg-manage-toggle[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+#classStudentsModal #rosterManagementTools[hidden]{display:none!important}
+#classStudentsModal #rosterManagementTools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid #f0d8bb;padding-top:9px;margin-top:6px}
+#classStudentsModal .rg-toolset{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#classStudentsModal .rg-bulk{display:flex;align-items:center;gap:8px;font-size:12px;color:#685645}
+#classStudentsModal .rg-bulk label{display:flex;align-items:center;gap:7px;font-size:12px}
+#classStudentsModal .rg-bulk span{background:#fffaf5;border-radius:7px;padding:5px 8px}
+#classStudentsModal .rg-icon{box-sizing:border-box;display:inline-flex!important;align-items:center;justify-content:center;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;padding:0!important;border:1px solid var(--edge)!important;background:var(--tint)!important;color:var(--ink)!important;border-radius:9px!important;cursor:pointer;box-shadow:0 2px 4px #44250a08}
+#classStudentsModal .rg-icon:hover:not(:disabled){filter:brightness(.96)}
+#classStudentsModal .rg-icon:disabled{opacity:.38!important;cursor:not-allowed}
+#classStudentsModal .rg-tool{width:45px!important;height:40px!important}
+#classStudentsModal svg{width:18px;height:18px;flex:none}
+#classStudentsModal .rg-green{--tint:#f0f8e9;--edge:#cfe3bd;--ink:#487a27}
+#classStudentsModal .rg-track{--tint:#eef5ff;--edge:#cbdcf2;--ink:#2867aa}
+#classStudentsModal .rg-purple{--tint:#f4effa;--edge:#ded1ee;--ink:#70439c}
+#classStudentsModal .rg-gold{--tint:#fff4df;--edge:#f1d7a8;--ink:#a96b0a}
+#classStudentsModal .rg-delete{--tint:#fff0f0;--edge:#efc6c6;--ink:#b43c3c}
+#classStudentsModal .rg-controls{display:flex;align-items:center;gap:12px;flex:none}
+#classStudentsModal .rg-search{display:flex;align-items:center;gap:8px;flex:1;min-width:0;background:white;border:1px solid #e5d9cf;border-radius:11px;padding:0 11px;color:#867567}
+#classStudentsModal .rg-search input{width:100%;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;padding:10px 0!important;height:42px!important;font-size:13px!important;outline:none!important}
+#classStudentsModal .rg-search:focus-within{outline:2px solid #eaa166}
+#classStudentsModal .rg-filters{display:flex;gap:4px;background:#f7eee6;border:1px solid #ebded1;padding:3px;border-radius:11px}
+#classStudentsModal .rg-filters button{min-width:65px;padding:8px 12px;border:0;background:transparent;color:#775c49;font-size:12px;font-weight:650;border-radius:8px;cursor:pointer}
+#classStudentsModal .rg-filters button[aria-pressed=true]{background:#ffdcb7;color:#9d4b13}
+#classStudentsModal #classStudentsList{display:flex!important;flex:1 1 0!important;flex-direction:column!important;gap:13px!important;min-height:0!important;overflow:auto!important;overscroll-behavior:contain;padding:0 5px 3px 0!important;margin:0!important}
+#classStudentsModal .rg-group{flex:none;border:1px solid var(--edge);border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 3px 8px #4d321409}
+#classStudentsModal .rg-group summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;cursor:pointer;background:var(--tint);color:var(--ink);padding:12px 14px;font-size:14px;font-weight:750}
+#classStudentsModal .rg-group summary::-webkit-details-marker{display:none}
+#classStudentsModal .rg-group[open] summary svg{transform:rotate(180deg)}
+#classStudentsModal .rg-group-count{font-weight:600}
+#classStudentsModal .rg-row.roster-student-card{display:grid!important;grid-template-columns:22px 28px minmax(150px,1fr) 78px minmax(145px,.65fr) 80px!important;gap:10px!important;align-items:center;padding:8px 12px!important;min-height:55px!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff!important;transform:none!important}
+#classStudentsModal .rg-row+.rg-row{border-top:1px solid #f0eae5!important}
+#classStudentsModal .rg-row.is-selected{background:#fff5e8!important}
+#classStudentsModal .rg-row:hover{background:#fffbf6!important}
+#classStudentsModal .rg-number{font-size:12px;color:#85786f;text-align:center}
+#classStudentsModal .rg-person{display:flex;align-items:center;gap:10px;min-width:0;border:0;background:none;text-align:left;color:#302720;cursor:pointer;padding:0}
+#classStudentsModal .rg-avatar{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;background:var(--tint);color:var(--ink);border-radius:9px;font-size:15px;font-weight:800}
+#classStudentsModal .rg-name{font-size:13px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+#classStudentsModal .rg-gender{font-size:11px;font-weight:650;text-align:center;background:var(--tint);color:var(--ink);border-radius:7px;padding:5px 3px;overflow-wrap:anywhere}
+#classStudentsModal .rg-lrn{font-size:12px;font-variant-numeric:tabular-nums;color:#42362c;overflow-wrap:anywhere}
+#classStudentsModal .rg-lrn>span:first-child{color:#827267;font-size:11px}
+#classStudentsModal .rg-unregistered{font-size:11px;color:#84786e}
+#classStudentsModal .rg-actions{display:flex;justify-content:flex-end;gap:6px}
+#classStudentsModal .rg-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;background:#fff1e2;border-radius:10px;padding:10px 13px;color:#79502c;font-size:12px;font-weight:650}
+#classStudentsModal button:focus-visible,#classStudentsModal summary:focus-visible{outline:2px solid #b76321!important;outline-offset:2px}
+@media(max-width:760px){
+#classStudentsModal{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-height:none!important;margin:0!important;border-radius:0!important}
+#classStudentsModal .rg-shell{height:100dvh!important;border-radius:0!important;padding:calc(12px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom))!important;gap:10px!important}
+#classStudentsModal .rg-header{display:block;padding:0}
+#classStudentsModal .rg-heading{padding-right:45px}
+#classStudentsModal .rg-heading h2{font-size:25px!important}
+#classStudentsModal .rg-stats{width:100%;margin-top:10px;gap:6px}
+#classStudentsModal .rg-stat{padding:7px 4px}
+#classStudentsModal .rg-stat strong{font-size:21px}
+#classStudentsModal .rg-stat span{font-size:10px}
+#classStudentsModal .rg-management{padding:5px 8px}
+#classStudentsModal .rg-controls{flex-wrap:wrap;gap:7px}
+#classStudentsModal .rg-search{flex-basis:100%}
+#classStudentsModal .rg-filters{width:100%}
+#classStudentsModal .rg-filters button{flex:1}
+#classStudentsModal .rg-row.roster-student-card{grid-template-columns:20px 20px minmax(0,1fr) 92px!important;gap:5px 6px!important;padding:9px 8px!important}
+#classStudentsModal .rg-person{grid-column:3;grid-row:1}
+#classStudentsModal .rg-actions{grid-column:4;grid-row:1/3;align-self:center}
+#classStudentsModal .rg-gender{display:none}
+#classStudentsModal .rg-lrn{grid-column:3;grid-row:2;padding-left:0;font-size:11px}
+#classStudentsModal .rg-avatar{width:28px;height:28px;flex-basis:28px;font-size:13px}
+#classStudentsModal .rg-name{font-size:12px}
+#classStudentsModal .rg-icon{width:42px!important;height:42px!important;min-width:42px!important;min-height:42px!important}
+#classStudentsModal .rg-toolset{gap:4px;width:100%;justify-content:space-between}
+#classStudentsModal .rg-tool{width:42px!important}
+#classStudentsModal #rosterManagementTools{gap:6px}
+#classStudentsModal .rg-group summary{padding:10px;font-size:13px}
+}
+</style>
 </head>
 <body>
 <dialog class="app-loading" hidden="" id="appLoading" aria-labelledby="loadingTitle" aria-describedby="loadingMessage">
@@ -551,33 +646,19 @@
 </div>
 </dialog>
 <!-- SECTION STUDENTS MODAL -->
-<dialog class="modal wide-modal" id="classStudentsModal">
-<div class="modal-box roster-modal-box">
+<dialog class="modal wide-modal" id="classStudentsModal" aria-labelledby="classStudentsTitle">
+<div class="modal-box roster-modal-box rg-shell">
 <button aria-label="Close" class="modal-close" data-close="classStudentsModal">×</button>
-<div class="roster-modal-heading">
-<div>
-<p class="eyebrow">CLASS ROSTER</p>
-<h2 id="classStudentsTitle">Students</h2>
-<p class="muted" id="classStudentsMeta">Search, review, and manage learners in this section.</p>
-</div>
-<div class="v10-roster-actions"><button class="btn btn-light" id="downloadRosterAccountsBtn" type="button"><svg aria-hidden="true" class="btn-icon" viewbox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"></path></svg>Download accounts</button><button class="btn btn-light" id="exportClassRecordBtn" type="button"><svg aria-hidden="true" class="btn-icon" viewbox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"></path></svg>Export class record</button><button class="btn btn-orange roster-add-students-btn" id="rosterAddStudentsBtn" type="button"><svg aria-hidden="true" class="btn-icon" viewbox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg>Add students</button></div>
-</div>
-<div class="roster-controls">
-<label class="roster-search-field">Search student<input autocomplete="off" id="classStudentSearch" placeholder="Type a student name or username" type="search"/></label>
-<label>Arrange by<select id="classStudentSort"><option value="gender">Gender (Male first), then name</option><option value="name">Name A–Z</option></select></label>
-</div>
-<div class="bulk-toolbar student-bulk-toolbar roster-bulk-toolbar" id="studentBulkToolbar">
-<label class="bulk-select-all"><input class="row-check" id="selectAllStudents" type="checkbox"/><span>Select all shown</span></label>
-<span class="bulk-selected-count" id="selectedStudentCount">0 selected</span>
-<div class="bulk-actions">
-<button class="btn btn-light roster-reset-passwords-btn" disabled="" id="bulkResetPasswordsBtn" type="button">Reset passwords</button>
-<button class="btn btn-light btn-danger-outline" disabled="" id="bulkRemoveStudentsBtn" type="button">Remove selected</button>
-<button class="btn btn-danger" disabled="" id="bulkDeleteStudentsBtn" type="button">Delete selected accounts</button>
-</div>
-</div>
+<header class="rg-header"><div class="rg-heading"><p class="eyebrow">CLASS ROSTER</p><h2 id="classStudentsTitle">Students</h2><p id="classStudentsMeta">Student management</p></div>
+<div class="rg-stats"><div class="rg-stat rg-total"><strong id="rosterTotal">0</strong><span>Total students</span></div><div class="rg-stat rg-blue"><strong id="rosterMale">0</strong><span>Male students</span></div><div class="rg-stat rg-pink"><strong id="rosterFemale">0</strong><span>Female students</span></div></div></header>
+<section class="rg-management"><button class="rg-manage-toggle" id="rosterToolsToggle" type="button" aria-expanded="false" aria-controls="rosterManagementTools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Roster management</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+<div id="rosterManagementTools" hidden>
+<div class="rg-toolset"><button class="rg-icon rg-tool rg-green" id="rosterAddStudentsBtn" type="button" title="Add students" aria-label="Add students" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M19 8v8M15 12h8"/></svg></button><button class="rg-icon rg-tool rg-track" id="downloadRosterAccountsBtn" type="button" title="Download accounts" aria-label="Download accounts" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></svg></button><button class="rg-icon rg-tool rg-purple" id="exportClassRecordBtn" type="button" title="Export class record" aria-label="Export class record" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h14v18H5zM5 9h14M10 9v12M5 15h14"/></svg></button><button class="rg-icon rg-tool rg-gold" id="bulkResetPasswordsBtn" type="button" title="Reset selected passwords" aria-label="Reset selected passwords" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3a6 6 0 0 0-5 9L3 18v3h4v-3h3v-3l3-3a6 6 0 1 0 1-9z"/></svg></button><button class="rg-icon rg-tool rg-delete" id="bulkRemoveStudentsBtn" type="button" title="Remove selected students" aria-label="Remove selected students" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M16 12h7"/></svg></button><button class="rg-icon rg-tool rg-delete" id="bulkDeleteStudentsBtn" type="button" title="Delete selected accounts" aria-label="Delete selected accounts" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7M14 10v7"/></svg></button></div>
+<div id="studentBulkToolbar" class="rg-bulk"><label><input class="row-check" id="selectAllStudents" type="checkbox"> Select all matching</label><span id="selectedStudentCount">0 selected</span></div></div></section>
+<div class="rg-controls"><label class="rg-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-5-5M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15"/></svg><input id="classStudentSearch" autocomplete="off" type="search" aria-label="Search student name or LRN" placeholder="Search name or LRN"></label><div class="rg-filters" id="rosterGenderFilters" aria-label="Filter by gender"><button type="button" data-roster-filter="All" aria-pressed="true">All</button><button type="button" data-roster-filter="Male" aria-pressed="false">Male</button><button type="button" data-roster-filter="Female" aria-pressed="false">Female</button></div></div>
 <div class="roster-list" id="classStudentsList"></div>
-</div>
-</dialog>
+<footer class="rg-footer"><span id="rosterFooterTotal">0 enrolled students</span><span id="rosterFooterSelected" aria-live="polite">0 selected</span></footer>
+</div></dialog>
 <!-- RESET STUDENT PASSWORDS MODAL -->
 <dialog class="modal wide-modal" id="resetPasswordsModal">
 <div class="modal-box reset-passwords-box">
@@ -1104,7 +1185,7 @@
 <script src="js/question-tools.js?v=1.2-per-question-choice-order"></script>
 
 <script src="js/student-notebook.js?v=68"></script>
-<script src="js/app.js?v=70"></script>
+<script src="js/app.js?v=71-roster"></script>
 <script src="js/profile-photo.js?v=70"></script>
 <dialog id="ctCreateOverlay" class="ct-create-overlay" aria-labelledby="ctCreateTitle"><section class="ct-create-modal"><button id="ctCreateClose" type="button" class="ct-create-x" aria-label="Close">&times;</button><div class="ct-create-icon">+</div><h2 id="ctCreateTitle">Create New Competency</h2><p>Enter the name of the learning competency.</p><form id="ctCreateForm"><label for="ctCreateName">Competency name</label><input id="ctCreateName" maxlength="180" autocomplete="off" placeholder="e.g., Simplifying Radical Expressions" required><div id="ctCreateError" class="ct-create-error" role="alert" hidden></div><div class="ct-create-actions"><button id="ctCreateCancel" type="button" class="ct-create-cancel">Cancel</button><button id="ctCreateSubmit" type="submit" class="ct-create-submit">Add Competency</button></div></form></section></dialog>
 <dialog id="ctDeleteDialog" class="ct-delete-dialog" aria-labelledby="ctDeleteTitle" aria-describedby="ctDeleteDescription">
