@@ -82,14 +82,16 @@ window.MathsideNotebook = (() => {
   }
   function overviewStats(counts){
     const total=counts.ongoing+counts.submitted+counts.missed;
-    const pct=total?Math.round(100*counts.submitted/total):0;
+    const complete=total>0 && counts.submitted===total;
     const end=total?100*counts.submitted/total:0;
+    // Reserve 100% and the star for students who submitted every task.
+    const pct=complete?100:Math.min(99,Math.round(end));
     const middle=total?100*(counts.submitted+counts.ongoing)/total:0;
-    return `<article class="nb-card nb-stats"><h2>Task overview</h2>
-      <div class="nb-ring" style="--done:${end}%;--open:${middle}%;--end:${total?100:0}%">
+    return `<article class="nb-card nb-stats"><h2>Task overview <small>${total} ${total===1?'task':'tasks'}</small></h2>
+      <div class="nb-ring${complete?' is-complete':''}" style="--done:${end}%;--open:${middle}%;--end:${total?100:0}%">
         <div><b>${total?pct+'%':'—'}</b><small>Submitted</small></div>
       </div><div class="nb-counts">${Object.entries(tabs).map(([id,label])=>
-        `<button class="${id}" data-nb-tab="${id}"><span>${label}</span><b>${counts[id]}</b>${icon('caret-right')}</button>`).join('')}</div></article>`;
+        `<button class="${id}" data-nb-tab="${id}"><span class="nb-mark" aria-hidden="true"></span><span>${label}</span><b>${counts[id]}</b>${icon('caret-right')}</button>`).join('')}</div></article>`;
   }
   function reminder(a){
     const d=new Date(a.due_at);
