@@ -977,7 +977,6 @@ async function routeAuthenticatedUser() {
     return;
   }
   if (state.profile.role === 'student') {
-    window.StudentUI?.decorateLoading();
     await loadStudentData();
     openStudentApp();
     return;
