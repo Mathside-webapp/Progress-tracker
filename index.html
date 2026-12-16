@@ -952,13 +952,13 @@
 <dialog class="modal" id="archiveAssignmentModal">
 <div class="modal-box archive-confirm-box">
 <button aria-label="Close" class="modal-close" data-close="archiveAssignmentModal">×</button>
-<div aria-hidden="true" class="archive-confirm-icon">⇩</div>
+<div aria-hidden="true" class="archive-confirm-icon danger">!</div>
 <p class="eyebrow">ARCHIVE ACTIVITY</p>
 <h2 id="archiveAssignmentTitle">Archive this activity?</h2>
 <p class="muted" id="archiveAssignmentText"></p>
-<div class="archive-warning danger"><b>Permanent deletion of submitted work</b><span>All submitted answers, checked responses, feedback, uploaded student files, and performance-task team records will be permanently deleted, including from Supabase Storage. Unarchiving will NOT restore them. Only checked final scores will remain in Export Class Record. An Excel backup downloads first.</span></div>
+<div class="archive-warning danger"><b>Permanent deletion of submitted work</b><span>Archiving permanently deletes submitted work, feedback, uploaded files and performance task team records. Unarchiving cannot restore them.</span></div>
 <label class="archive-confirm-ack"><input id="archiveDeletionAck" type="checkbox"/><span>I understand that submitted work and files cannot be recovered after archiving.</span></label>
-<div class="modal-actions"><button class="btn btn-light" data-close="archiveAssignmentModal" type="button">Cancel</button><button class="btn btn-danger" disabled="" id="confirmArchiveAssignmentBtn" type="button">Download backup &amp; permanently archive</button></div>
+<div class="modal-actions"><button class="btn btn-light" data-close="archiveAssignmentModal" type="button">Cancel</button><button class="btn btn-danger" disabled="" id="confirmArchiveAssignmentBtn" type="button">Archive and delete submissions</button></div>
 </div>
 </dialog>
 <!-- CLEAR SUBMISSION CONFIRMATION -->
@@ -999,8 +999,8 @@
 <p class="eyebrow">END OF TERM</p>
 <h2 id="archiveClassTitle">Archive this class?</h2>
 <p class="muted" id="archiveClassText"></p>
-<div class="archive-warning danger"><b>Important — activities will be removed</b><span>Mathside will first download an Excel archive. After that, every activity and its submission records for this class will be deleted from Mathside. Students will keep their accounts and remain listed in the archived class so you can import them into a new class without creating new accounts.</span></div>
-<div class="modal-actions"><button class="btn btn-light" data-close="archiveClassModal" type="button">Cancel</button><button class="btn btn-danger" id="confirmArchiveClassBtn" type="button">Download archive &amp; end class</button></div>
+<div class="archive-warning danger"><b>Class tasks and submissions will be deleted</b><span>Archiving permanently deletes this class’s activities, performance tasks and submissions. Students keep their accounts and stay on the archived roster. If you need a copy of the grades, export the Class Record before archiving. No file will download automatically.</span></div>
+<div class="modal-actions"><button class="btn btn-light" data-close="archiveClassModal" type="button">Cancel</button><button class="btn btn-danger" id="confirmArchiveClassBtn" type="button">Archive class and delete tasks</button></div>
 </div>
 </dialog>
 <!-- DELETE CLASS CONFIRMATION -->
@@ -1070,7 +1070,7 @@
 <script src="js/design-v9.js?v=9"></script>
 <script src="js/pwa.js?v=58-loading"></script>
 <script src="js/push-notifications.js?v=24.38-student-alerts"></script>
-<script src="js/v12-archive-features.js?v=47.1-missing-only-restore"></script>
+<script src="js/v12-archive-features.js?v=62-manual-export"></script>
 <script src="js/v15-performance-tasks.js?v=60-work-icons"></script>
 <script src="js/friendly-editors.js?v=1"></script>
 <script src="js/orange-exact-forms.js?v=3"></script>

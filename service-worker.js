@@ -3,7 +3,7 @@
    Provides app-shell caching, a graceful offline fallback, and controlled updates. */
 
 // Prior deployment caches: mathside-pwa-v47.1-missing-only-restore and mathside-pwa-v46-create-class-theme.
-const CACHE_NAME = 'mathside-pwa-portal-v61-task-overview';
+const CACHE_NAME = 'mathside-pwa-portal-v62-manual-export';
 const CACHE_PREFIX = 'mathside-pwa-';
 
 const APP_SHELL = [
@@ -33,7 +33,6 @@ const APP_SHELL = [
   './css/teacher-mobile-fixes-v47.css?v=47.0',
   './css/teacher-create-theme-v46.css?v=46.0',
   './js/teacher-create-theme-v46.js?v=46.0',
-  './js/v12-archive-features.js?v=47.1-missing-only-restore',
   './css/teacher-art-v44.css?v=44.0',
   './js/teacher-class-designs-v44.js?v=45.0',
   './assets/teacher-art-v44/activities.png',
@@ -280,7 +279,7 @@ const APP_SHELL = [
   './css/v14-layout-fixes.css?v=14.0',
   './css/v15-performance-calendar.css?v=15.11',
   './css/performance-class-mode.css?v=2',
-  './js/v12-archive-features.js?v=47.1-missing-only-restore',
+  './js/v12-archive-features.js?v=62-manual-export',
 ];
 
 self.addEventListener('install', (event) => {

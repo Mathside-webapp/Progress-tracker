@@ -13,16 +13,6 @@
   const activeSections = () => (state.sections || []).filter(section => !section.archived_at);
   const archivedSections = () => (state.sections || []).filter(section => Boolean(section.archived_at));
   const isArchivedAssignment = assignment => assignment?.status === 'archived';
-  const safeSheetName = (value, fallback = 'Activity') => {
-    const cleaned = String(value || fallback).replace(/[\\/?*\[\]:]/g, ' ').replace(/\s+/g, ' ').trim() || fallback;
-    return cleaned.slice(0, 31);
-  };
-  const archiveFileName = value => String(value || 'Mathside').replace(/[^a-z0-9_-]+/gi, '-').replace(/^-+|-+$/g, '') || 'Mathside';
-  const nowStamp = () => {
-    const d = new Date();
-    const p = n => String(n).padStart(2, '0');
-    return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
-  };
 
   // ---------------------------------------------------------------
   // PASSWORD VISIBILITY
@@ -239,154 +229,6 @@
     updateAssignmentBulkToolbar();
   };
 
-  // ---------------------------------------------------------------
-  // EXCEL ARCHIVE
-  // ---------------------------------------------------------------
-  function archiveBorders() {
-    return {
-      top: { style: 'thin', color: { argb: 'FFD8C7B8' } },
-      left: { style: 'thin', color: { argb: 'FFD8C7B8' } },
-      bottom: { style: 'thin', color: { argb: 'FFD8C7B8' } },
-      right: { style: 'thin', color: { argb: 'FFD8C7B8' } }
-    };
-  }
-
-  function styleHeaderRow(row, fill = 'FF2E2118') {
-    row.eachCell(cell => {
-      cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
-      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: fill } };
-      cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
-      cell.border = archiveBorders();
-    });
-  }
-
-  function downloadWorkbook(workbook, filename) {
-    return workbook.xlsx.writeBuffer().then(buffer => {
-      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = filename;
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
-    });
-  }
-
-  async function buildArchiveWorkbook(assignmentIds, archiveLabel = 'Activity Archive') {
-    if (!window.ExcelJS) throw new Error('Excel export could not load. Check your internet connection and try again.');
-    const assignments = assignmentIds.map(assignmentById).filter(Boolean);
-    const allPerformance = assignments.length > 0 && assignments.every(isPerformanceTask);
-    const recordSingular = allPerformance ? 'performance task' : 'activity';
-    const recordPlural = allPerformance ? 'performance tasks' : 'activities';
-    if (!assignments.length) throw new Error(`No ${recordPlural} were found to archive.`);
-    const submissionIds = state.submissions.filter(s => assignmentIds.includes(s.assignment_id)).map(s => s.id);
-    const answerRows = [];
-    // Archive backups must contain all answer rows, even when more than
-    // 1,000 answers have been submitted across a large class.
-    for (let i = 0; i < submissionIds.length; i += 40) {
-      const batchIds = submissionIds.slice(i, i + 40);
-      for (let offset = 0;; offset += 400) {
-        const { data, error } = await db.from('mathside_submission_answers')
-          .select('*').in('submission_id', batchIds)
-          .order('id', { ascending: true }).range(offset, offset + 399);
-        if (error) throw error;
-        const batch = data || [];
-        answerRows.push(...batch);
-        if (batch.length < 400) break;
-      }
-    }
-    const answersBySubmission = new Map();
-    answerRows.forEach(answer => {
-      if (!answersBySubmission.has(answer.submission_id)) answersBySubmission.set(answer.submission_id, []);
-      answersBySubmission.get(answer.submission_id).push(answer);
-    });
-
-    const workbook = new ExcelJS.Workbook();
-    workbook.creator = 'Mathside';
-    workbook.created = new Date();
-    const general = workbook.addWorksheet('General', { views: [{ state: 'frozen', ySplit: 4 }] });
-    general.mergeCells('A1:J1');
-    general.getCell('A1').value = `MATHSIDE — ${archiveLabel.toUpperCase()}`;
-    general.getCell('A1').font = { bold: true, size: 16, color: { argb: 'FFFFFFFF' } };
-    general.getCell('A1').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFF6B00' } };
-    general.getCell('A1').alignment = { vertical: 'middle', horizontal: 'left' };
-    general.mergeCells('A2:J2');
-    general.getCell('A2').value = `Archived ${new Date().toLocaleString()} · ${assignments.length} ${recordSingular} record${assignments.length === 1 ? '' : 's'}`;
-    general.getCell('A2').fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFE8D5' } };
-    general.getCell('A2').font = { bold: true, color: { argb: 'FF7C2D00' } };
-    const gh = general.getRow(4);
-    gh.values = ['Section', 'Grade', allPerformance ? 'Performance Task' : 'Activity', 'Items', 'Total Points', 'Students', 'Submitted', 'Graded', 'Total Earned Scores', 'Average Final Score'];
-    styleHeaderRow(gh);
-    let grow = 5;
-    const usedSheetNames = new Set(['General']);
-
-    for (const assignment of assignments) {
-      const section = sectionById(assignment.section_id);
-      const questions = questionsFor(assignment.id).sort((a,b) => Number(a.position||0)-Number(b.position||0));
-      const subs = state.submissions.filter(s => s.assignment_id === assignment.id);
-      const sectionStudents = studentsForSection(assignment.section_id);
-      const scored = subs.map(s => Number(s.teacher_score ?? s.auto_score ?? 0)).filter(Number.isFinite);
-      const avg = scored.length ? scored.reduce((a,b)=>a+b,0)/scored.length : null;
-      const row = general.getRow(grow++);
-      row.values = [section?.name || '', section?.grade_level || '', assignment.title || '', questions.length, totalPoints(assignment.id), sectionStudents.length, subs.length, subs.filter(s => s.status === 'graded').length, scored.reduce((sum, value) => sum + value, 0), avg == null ? '' : Number(avg.toFixed(2))];
-      row.eachCell(cell => { cell.border = archiveBorders(); cell.alignment = { vertical: 'middle', wrapText: true }; });
-
-      let baseName = safeSheetName(`${section?.name || 'Class'} - ${assignment.title || (allPerformance ? 'Performance Task' : 'Activity')}`);
-      let sheetName = baseName;
-      let n = 2;
-      while (usedSheetNames.has(sheetName)) sheetName = safeSheetName(`${baseName.slice(0,26)} ${n++}`);
-      usedSheetNames.add(sheetName);
-      const sheet = workbook.addWorksheet(sheetName, { views: [{ state: 'frozen', ySplit: 5, xSplit: 2 }] });
-      const fixedCols = ['Student Name','Gender','Submission Status','Auto Score','Teacher Score','Final Score','Attempt','Submitted At','Feedback'];
-      const questionCols = questions.flatMap((q, i) => [`Q${i+1} Answer`,`Q${i+1} Result`,`Q${i+1} Points`]);
-      const allCols = [...fixedCols, ...questionCols];
-      sheet.mergeCells(1,1,1,allCols.length);
-      const title = sheet.getCell(1,1);
-      title.value = assignment.title || (allPerformance ? 'Performance Task' : 'Activity');
-      title.font = { bold: true, size: 16, color: { argb: 'FFFFFFFF' } };
-      title.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFF6B00' } };
-      sheet.mergeCells(2,1,2,allCols.length);
-      sheet.getCell(2,1).value = `${sectionLabel(section)} · ${questions.length} item${questions.length===1?'':'s'} · ${totalPoints(assignment.id)} total points · Status: ${assignment.status}`;
-      sheet.getCell(2,1).font = { bold: true, color: { argb: 'FF7C2D00' } };
-      sheet.getCell(2,1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFE8D5' } };
-      sheet.mergeCells(3,1,3,allCols.length);
-      sheet.getCell(3,1).value = assignment.instructions || 'No instructions';
-      sheet.getCell(3,1).alignment = { wrapText: true };
-      const header = sheet.getRow(5);
-      header.values = allCols;
-      styleHeaderRow(header);
-      let r = 6;
-      const orderedStudents = [...sectionStudents].sort((a,b) => String(a.display_name||'').localeCompare(String(b.display_name||''), undefined, { sensitivity:'base' }));
-      for (const student of orderedStudents) {
-        const sub = subs.find(s => s.student_id === student.id);
-        const ans = sub ? (answersBySubmission.get(sub.id) || []) : [];
-        const finalScore = sub ? Number(sub.teacher_score ?? sub.auto_score ?? 0) : '';
-        const values = [
-          student.display_name || '', student.gender || 'Not specified', sub ? sub.status : 'Not submitted',
-          sub ? Number(sub.auto_score || 0) : '', sub?.teacher_score ?? '', finalScore,
-          sub ? Number(sub.attempt_count || 1) : '', sub?.submitted_at ? new Date(sub.submitted_at).toLocaleString() : '', sub?.feedback || ''
-        ];
-        questions.forEach(q => {
-          const a = ans.find(x => x.question_id === q.id);
-          const effectiveCorrect = a?.manual_is_correct !== null && a?.manual_is_correct !== undefined ? Boolean(a.manual_is_correct) : Boolean(a?.is_correct);
-          values.push(a?.answer_text || '', a ? (effectiveCorrect ? 'Correct' : 'Wrong') : '', a ? Number(effectiveCorrect ? q.max_points || 0 : 0) : '');
-        });
-        const dataRow = sheet.getRow(r++);
-        dataRow.values = values;
-        dataRow.eachCell(cell => { cell.border = archiveBorders(); cell.alignment = { vertical:'top', wrapText:true }; });
-      }
-      sheet.getColumn(1).width = 30;
-      sheet.getColumn(2).width = 14;
-      sheet.getColumn(3).width = 18;
-      sheet.getColumn(9).width = 38;
-      for (let c=10;c<=allCols.length;c++) sheet.getColumn(c).width = (c-10)%3===0 ? 24 : 13;
-    }
-    [1,2,3,4,5,6,7,8,9,10].forEach((_,i) => general.getColumn(i+1).width = [24,10,34,10,14,12,12,10,20,20][i]);
-    return workbook;
-  }
-
   // V24.12 — Queue-aware cleanup. Retain failed paths in Supabase so a
   // network interruption cannot silently leak the uploaded student files.
   async function finishArchivedStorageCleanup({ notify = false } = {}) {
@@ -447,7 +289,6 @@
     if (!valid.length) return toast(allPerformance ? 'The selected performance task is already archived.' : 'The selected activity is already archived.', 'orange');
     archiveState.assignmentIds = valid;
     const first = assignments[0];
-    const kindSingular = allPerformance ? 'performance task' : 'activity';
     const kindPlural = allPerformance ? 'performance tasks' : 'activities';
     const title = valid.length === 1 ? first?.title || (allPerformance ? 'Performance Task' : 'Activity') : `${valid.length} ${kindPlural}`;
     const modal = $('#archiveAssignmentModal');
@@ -455,14 +296,12 @@
     const warning = $('.archive-warning span', modal);
     if (eyebrow) eyebrow.textContent = allPerformance ? 'ARCHIVE PERFORMANCE TASK' : 'ARCHIVE ACTIVITY';
     if (warning) warning.textContent = allPerformance
-      ? 'IMPORTANT: All submitted performance-task outputs, checked work, feedback, group memberships, participation ratings, and uploaded student files will be permanently deleted from Supabase, including Storage. This cannot be undone by unarchiving. Numerical scores and recorded Pending/Not rated statuses will remain in Export Class Record when the retention SQL is installed. An Excel backup downloads first.'
-      : 'IMPORTANT: All submitted activity answers, checked work, feedback, and uploaded student solution files will be permanently deleted from Supabase, including Storage. Unarchiving will NOT restore them. Numerical scores and recorded Pending/Not rated statuses will remain in Export Class Record when the retention SQL is installed. An Excel backup downloads first.';
+      ? 'Archiving permanently deletes submitted outputs, checked work, feedback, group memberships, participation ratings and uploaded files. Unarchiving cannot restore them.'
+      : 'Archiving permanently deletes submitted answers, checked work, feedback and uploaded solution files. Unarchiving cannot restore them.';
     if (archiveAck) archiveAck.checked = false;
     if ($('#confirmArchiveAssignmentBtn')) $('#confirmArchiveAssignmentBtn').disabled = true;
     $('#archiveAssignmentTitle').textContent = `Archive ${title}?`;
-    $('#archiveAssignmentText').textContent = valid.length === 1
-      ? `Mathside will download an Excel backup of “${first?.title || `this ${kindSingular}`}”, preserve each student’s Class Record score/status, then permanently delete the student submissions.`
-      : `Mathside will download one Excel backup for ${valid.length} selected ${kindSingular} records before permanently deleting their submissions.`;
+    $('#archiveAssignmentText').textContent = 'The Class Record will keep each student’s scores and recorded statuses. No file will download automatically.';
     openDialog('archiveAssignmentModal');
   }
 
@@ -531,7 +370,10 @@
   });
 
   $('#confirmArchiveAssignmentBtn')?.addEventListener('click', async () => {
-    const ids = archiveState.assignmentIds.filter(id => assignmentById(id)?.status !== 'archived');
+    const ids = archiveState.assignmentIds.filter(id => {
+      const assignment = assignmentById(id);
+      return assignment && assignment.status !== 'archived';
+    });
     if (!ids.length) return closeDialog('archiveAssignmentModal');
     if (!state.archiveHistoryAvailable) {
       return toast('Archive paused to protect students’ submission counts. Run sql/Mathside-Archive-Progress-History.sql in Supabase, then reload Mathside before archiving.', 'orange', 'Install progress history first');
@@ -547,7 +389,7 @@
       console.warn('Class Record archive protection verification failed:', guardError);
     }
     if (retentionVersion !== 'class-record-retention-v1') {
-      return toast('Archiving paused to protect your Excel class record. First run sql/Mathside-Class-Record-Archive-Retention-Fix.sql in Supabase, then reload Mathside.', 'orange', 'Class Record protection required');
+      return toast('Archiving paused to protect your Class Record. First run sql/Mathside-Class-Record-Archive-Retention-Fix.sql in Supabase, then reload Mathside.', 'orange', 'Class Record protection required');
     }
     const assignments = ids.map(id => assignmentById(id)).filter(Boolean);
     const allPerformance = assignments.length > 0 && assignments.every(isPerformanceTask);
@@ -557,11 +399,8 @@
       closeDialog('archiveAssignmentModal');
       await withLoading(
         allPerformance ? 'Archiving performance task…' : 'Archiving activity…',
-        'Downloading an Excel backup, saving Class Record scores/statuses, and permanently clearing student submissions.',
+        'Saving Class Record scores and statuses and removing student submissions.',
         async () => {
-          const workbook = await buildArchiveWorkbook(ids, allPerformance ? 'Performance Task Archive' : 'Activity Archive');
-          const first = assignments[0];
-          await downloadWorkbook(workbook, `Mathside-Archive-${archiveFileName(first?.title || (allPerformance ? 'Performance-Task' : 'Activities'))}-${nowStamp()}.xlsx`);
           // Secure server-side transaction preserves graded scores and removes
           // submissions/answer rows/groups before the status becomes archived.
           const { data: archivedResult, error } = await db.rpc('mathside_archive_assignments_clean', { p_assignment_ids: ids });
@@ -632,7 +471,7 @@
     archiveState.classId = section.id;
     const assignments = state.assignments.filter(a => a.section_id === section.id);
     $('#archiveClassTitle').textContent = `Archive ${section.name}?`;
-    $('#archiveClassText').textContent = `${sectionLabel(section)} has ${studentsForSection(section.id).length} students and ${assignments.length} activity record${assignments.length === 1 ? '' : 's'}. An Excel backup will download before Mathside removes the activities.`;
+    $('#archiveClassText').textContent = `${sectionLabel(section)} has ${studentsForSection(section.id).length} students and ${assignments.length} task${assignments.length === 1 ? '' : 's'}.`;
     openDialog('archiveClassModal');
   });
 
@@ -642,19 +481,7 @@
     const ids = state.assignments.filter(a => a.section_id === section.id).map(a => a.id);
     try {
       closeDialog('archiveClassModal');
-      await withLoading('Archiving class…', 'Saving the class record, deleting class activities, and preserving student accounts.', async () => {
-        if (ids.length) {
-          const workbook = await buildArchiveWorkbook(ids, `${section.name} Class Archive`);
-          await downloadWorkbook(workbook, `Mathside-Class-Archive-${archiveFileName(section.name)}-Grade-${section.grade_level}-${nowStamp()}.xlsx`);
-        } else if (window.ExcelJS) {
-          const workbook = new ExcelJS.Workbook();
-          const sheet = workbook.addWorksheet('General');
-          sheet.addRow(['Mathside Class Archive', section.name]);
-          sheet.addRow(['Grade', section.grade_level]);
-          sheet.addRow(['Students', studentsForSection(section.id).length]);
-          sheet.addRow(['Activities', 0]);
-          await downloadWorkbook(workbook, `Mathside-Class-Archive-${archiveFileName(section.name)}-Grade-${section.grade_level}-${nowStamp()}.xlsx`);
-        }
+      await withLoading('Archiving class…', 'Removing class tasks and keeping the student accounts and roster.', async () => {
         if (ids.length) {
           const { data: sessionData, error: sessionError } = await db.auth.getSession();
           if (sessionError) throw sessionError;
