@@ -361,27 +361,20 @@
   }
 
   function setStudentPushHint(message) {
-    const dialog = document.getElementById('v10NotificationDialog');
-    if (!dialog) return;
-    let hint = document.getElementById('mathsideStudentPushHint');
-    if (!studentSession()) {
-      if (hint) hint.hidden = true;
-      return;
-    }
-    if (!hint) {
-      hint = document.createElement('p');
-      hint.id = 'mathsideStudentPushHint';
-      hint.className = 'mathside-push-student-hint';
-      hint.setAttribute('role', 'status');
-      dialog.querySelector('.v10-notification-title')?.insertAdjacentElement('afterend', hint);
-    }
-    hint.hidden = false;
-    hint.textContent = message;
+    const hint = document.getElementById('mathsideStudentPushHint');
+    if (!hint) return;
+    hint.hidden = !studentSession();
+    hint.querySelector('span').textContent = message;
+  }
+
+  function labelAlerts(button, label) {
+    button.title = label;
+    button.setAttribute('aria-label', label);
   }
 
   function explainUnavailable() {
     const message = iosDevice() && !isStandalone()
-      ? 'On iPhone or iPad, open Mathside in Safari, choose Share > Add to Home Screen, then open the installed Mathside app and tap Enable phone alerts in the bell.'
+      ? 'On iPhone or iPad, open Mathside in Safari, choose Share > Add to Home Screen, then open the installed Mathside app and tap the phone icon in Notifications.'
       : 'Phone alerts require HTTPS, an enabled service worker and a browser with Web Push support. The Mathside notification bell will still work inside the app.';
     setStudentPushHint(message);
     if (typeof toast === 'function') toast(message, 'orange', 'Phone alerts');
@@ -395,8 +388,7 @@
       button.hidden = !studentSession();
       button.disabled = false;
       button.classList.remove('push-enabled');
-      button.textContent = iosDevice() && !isStandalone() ? 'Set up iPhone alerts' : 'Phone alerts help';
-      button.title = 'How to turn on Mathside alerts on this device';
+      labelAlerts(button, iosDevice() && !isStandalone() ? 'Set up iPhone alerts' : 'Phone alerts help');
       setStudentPushHint(iosDevice() && !isStandalone()
         ? 'For phone alerts on iPhone, add Mathside to your Home Screen. In-app bell notifications already work.'
         : 'Phone alerts are not supported by this browser. In-app bell notifications still work.');
@@ -407,17 +399,17 @@
       button.hidden = false;
       button.disabled = busy;
       button.classList.toggle('push-enabled', info.enabled);
-      button.textContent = busy ? 'Checking…' : info.enabled ? 'Phone alerts on' : info.permission === 'denied' ? 'Alerts blocked · Help' : 'Enable phone alerts';
-      button.title = info.enabled ? 'Turn off phone alerts on this device' : 'Enable Mathside phone notifications for this device';
+      labelAlerts(button, busy ? 'Checking alerts' : info.enabled ? 'Turn off phone alerts on this device'
+        : info.permission === 'denied' ? 'Phone alerts blocked. Show help' : 'Enable phone alerts on this device');
       setStudentPushHint(info.enabled
         ? 'Phone alerts are on for this device. New Mathside messages also appear in the bell.'
         : info.permission === 'denied'
           ? 'Phone alerts are blocked in your browser or device settings. Enable notifications for Mathside there, then return here.'
-          : 'Receive activity, feedback and submission updates on this device. Tap Enable phone alerts to opt in.');
+          : 'Receive activity, feedback and submission updates on this device.');
     } catch (_) {
       button.hidden = false;
       button.disabled = false;
-      button.textContent = 'Enable phone alerts';
+      labelAlerts(button, 'Enable phone alerts');
       setStudentPushHint('In-app bell notifications work even if phone alerts are unavailable.');
     }
   }
@@ -549,12 +541,7 @@
     const style = document.createElement('style');
     style.id = 'mathsidePushStyles';
     style.textContent = `
-      .v10-notification-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-      #v10PushNotificationBtn{border-color:#ffb47b!important;color:#c94f00!important;background:#fff6ef!important}
-      #v10PushNotificationBtn.push-enabled{background:#ff6500!important;border-color:#ff6500!important;color:#fff!important}
-      .mathside-push-student-hint{margin:3px 0 14px;padding:10px 12px;background:#fff7ef;color:#735037;border:1px solid #f4dfcd;border-radius:12px;font-size:12px;line-height:1.5}
       .mathside-push-note{margin-top:14px;padding:11px 12px;border-radius:13px;background:#fff7ef;color:#6e4b34;font-size:12px;line-height:1.45;border:1px solid #ffe0c8}
-      @media(max-width:620px){.v10-notification-title{align-items:flex-start!important}.v10-notification-actions{width:100%;justify-content:flex-start}.v10-notification-actions .btn{font-size:11px!important;padding:8px 10px!important}}
     `;
     document.head.appendChild(style);
   }

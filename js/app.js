@@ -4035,6 +4035,7 @@ $('#answerForm').addEventListener('submit', async event => {
   if (activeStudentAssignment.require_solution_photo !== false && !proofFiles.length) return toast('Upload at least one clear photo of your written solution before submitting.', 'orange');
   if (proofFiles.some(file => !String(file.type || '').startsWith('image/') && !isHeicImage(file))) return toast('Solution uploads must be image files.', 'orange');
   if (proofFiles.length > 10) return toast('Choose up to 10 solution pictures for one submission.', 'orange');
+  const submitBtn = event.currentTarget.querySelector('button[type="submit"]');
   const unanswered = unansweredStudentQuestionIndexes();
   if (unanswered.length) {
     $('#answerQuestions').classList.add('mathside-show-unanswered');
@@ -4048,7 +4049,6 @@ $('#answerForm').addEventListener('submit', async event => {
 
   const previousProofPaths = submissionProofPaths(submissionFor(activeStudentAssignment.id));
   const uploadedPaths = [];
-  const submitBtn = event.currentTarget.querySelector('button[type="submit"]');
   if (!startActionButton(submitBtn, 'Submitting…')) return;
   try {
     let rpcResult;

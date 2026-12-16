@@ -296,13 +296,68 @@
   // ------------------------------------------------------------------
   // NOTIFICATIONS CENTER
   // ------------------------------------------------------------------
+  const noticePaths = {
+    close: 'M6 6l12 12M18 6L6 18',
+    clock: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',
+    alerts: 'M13 21H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v2M8 18h1M17 8v1m-5 7 1-2v-1a4 4 0 1 1 8 0v1l1 2H12M16 19q1 1 2 0',
+    read: 'm2 12 4 4 2-2m-1-4 5 6 10-11m-12 5 4-5',
+    clear: 'M21 2l-7 9M9 9l1-1q4 0 8 5l-1 2zM9 9q-2 5-7 6 4 6 13 7l2-7M7 19l2-2m1 4 1-2',
+    bell: 'M5 12a7 7 0 0 1 14 0v2l2 4H3l2-4v-2M10 21q2 2 4 0M12 2v2M2 5l1 1m19-1-1 1',
+    activity: 'M8 5H5v17h14V5h-3M9 3h6v4H9zM8 11l1 1 2-2m2 1h3M8 16l1 1 2-2m2 1h3',
+    performance: 'M2 7a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM12 10l1 2 2 .3-1.5 1.5.5 2.2-2-1-2 1 .5-2.2L9 12.3l2-.3z',
+    feedback: 'M21.5 11.5a9.5 8.5 0 0 1-12.7 8L3 21l1.6-4a9.5 8.5 0 1 1 16.9-5.5zM8 12h.1m3.9 0h.1m3.9 0h.1',
+    submission: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M7 12l3 3 7-7',
+    resubmission: 'M3 11a9 9 0 1 1 2 7M3 5v6h6M12 16V8m-3 3 3-3 3 3',
+    cleared: 'M11 3q1-2 2 0l9 16q1 2-1 2H3q-2 0-1-2zM12 9v5m0 3v.2',
+    deadline: 'M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0M2 6l4-4m12 0 4 4M12 10v4l3 2M7 20l-1 2m11-2 1 2',
+    grade: 'M6 2h9l4 4v16H5V2zM14 2v5h5M8 17l3-8 3 8m-5-2h4m2-4h3m-1.5-1.5v3',
+    system: 'M3 10v5h4l12 4V5L7 10H3zM7 10v5l2 6h3l-1.5-5M22 10v4'
+  };
+  function noticeIcon(name) {
+    return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${noticePaths[name]}"/></svg>`;
+  }
+
+  function noticeKind(note) {
+    const title = String(note.title || '');
+    if (/submission cleared/i.test(title)) return 'cleared';
+    if (/resubmit|resubmission|another attempt/i.test(title)) return 'resubmission';
+    if (note.type === 'feedback') return 'feedback';
+    if (note.type === 'submission') return 'submission';
+    if (/deadline|due\b|reminder|overdue|missing|incomplete/i.test(title)) return 'deadline';
+    if (/graded?|score/i.test(title)) return 'grade';
+    if (/performance task/i.test(title)) return 'performance';
+    if (note.type === 'assignment') {
+      const task = state.assignments?.find(a => a.id === (note.related_assignment_id || note.assignment_id));
+      return task?.work_type === 'performance_task' ? 'performance' : 'activity';
+    }
+    return 'system';
+  }
+
   function ensureNotificationDialog() {
     if (document.getElementById('v10NotificationDialog')) return;
-    document.body.insertAdjacentHTML('beforeend', `<dialog id="v10NotificationDialog" class="modal v10-notification-dialog"><div class="modal-box v10-notification-box"><button class="modal-close" type="button" id="v10NotificationClose" aria-label="Close">×</button><div class="v10-notification-title"><div><p class="eyebrow">MATHSIDE UPDATES</p><h2>Notifications</h2></div><div class="v10-notification-actions"><button type="button" class="btn btn-light btn-small" id="v10PushNotificationBtn">Enable app alerts</button><button type="button" class="btn btn-light btn-small" id="v10MarkAllRead">Mark all read</button><button type="button" class="btn btn-danger-outline btn-small" id="v10ClearNotifications">Clear all</button></div></div><div id="v10NotificationList" class="v10-notification-list"></div></div></dialog>`);
+    document.body.insertAdjacentHTML('beforeend', `
+      <dialog id="v10NotificationDialog" class="notices" closedby="none" aria-labelledby="noticeHeading">
+        <header class="notice-header">
+          <div class="notice-eyebrow">Mathside updates</div>
+          <button type="button" id="v10NotificationClose" aria-label="Close notifications" title="Close">${noticeIcon('close')}</button>
+          <h2 id="noticeHeading">Notifications</h2>
+          <div class="notice-actions">
+            <button type="button" id="v10PushNotificationBtn" aria-label="Enable phone alerts" title="Enable phone alerts">${noticeIcon('alerts')}</button>
+            <button type="button" id="v10MarkAllRead" aria-label="Mark all as read" title="Mark all as read">${noticeIcon('read')}</button>
+            <button type="button" id="v10ClearNotifications" aria-label="Clear all notifications" title="Clear all notifications">${noticeIcon('clear')}</button>
+          </div>
+        </header>
+        <div class="notice-scroll">
+          <div id="mathsideStudentPushHint" role="status" hidden>${noticeIcon('bell')}<span>Receive activity, feedback and submission updates on this device.</span></div>
+          <div id="v10NotificationList"></div>
+        </div>
+      </dialog>`);
+    document.getElementById('v10NotificationDialog').addEventListener('cancel', e => e.preventDefault());
     document.getElementById('v10NotificationClose')?.addEventListener('click', () => document.getElementById('v10NotificationDialog')?.close());
     document.getElementById('v10MarkAllRead')?.addEventListener('click', async () => {
       if (!connected()) return;
-      await db.rpc('mathside_mark_notifications_read', { p_ids: null });
+      const { error } = await db.rpc('mathside_mark_notifications_read', { p_ids: null });
+      if (error) return toast(friendlyErrorMessage(error, 'Could not mark notifications as read.'), 'orange');
       const readAt = new Date().toISOString();
       feature.notifications.forEach(note => { note.read_at = note.read_at || readAt; });
       feature.notificationFetchedAt = Date.now();
@@ -323,7 +378,7 @@
         console.error('Delete notifications failed:', error);
         toast(friendlyErrorMessage(error, 'Could not delete notifications.'), 'orange', 'Delete failed');
       } finally {
-        if (button) button.disabled = false;
+        if (button) button.disabled = !feature.notifications.length;
       }
     });
     document.getElementById('v10NotificationList')?.addEventListener('click', async event => {
@@ -363,10 +418,23 @@
     });
   }
 
-  function notificationIcon(type) {
-    if (type === 'feedback') return '✓';
-    if (type === 'submission') return '↥';
-    return '●';
+  function noticeRow(note) {
+    const kind = noticeKind(note);
+    const title = note.title || 'Mathside update';
+    const body = title === 'Submission cleared — action needed'
+      ? 'Your submission was cleared. Open Tasks to view the reason.' : note.body || '';
+    return `<article class="notice-row${note.read_at ? '' : ' unread'}">
+      <button type="button" class="notice-open" data-notification-id="${esc(note.id)}">
+        <span class="notice-symbol" data-kind="${kind}">${noticeIcon(kind)}</span>
+        <span class="notice-copy">
+          <strong>${esc(title)}</strong>
+          <span>${esc(body)}</span>
+          <time>${noticeIcon('clock')}${esc(formatDateTime(note.created_at))}</time>
+        </span>
+        ${note.read_at ? '' : '<span class="notice-dot" role="img" aria-label="Unread"></span>'}
+      </button>
+      <button type="button" class="notice-delete" data-notification-delete="${esc(note.id)}" aria-label="Delete ${esc(title)}" title="Delete notification">${noticeIcon('close')}</button>
+    </article>`;
   }
 
   function renderNotifications() {
@@ -376,7 +444,11 @@
     setBadge('studentNotificationBadge', state.profile?.role === 'student' ? unread.length : 0);
     setBadge('studentFeedbackNavBadge', state.profile?.role === 'student' ? unread.filter(n => n.type === 'feedback').length : 0);
     if (!box) return;
-    box.innerHTML = feature.notifications.length ? feature.notifications.map(n => `<div class="v10-notification-row ${n.read_at ? '' : 'unread'}"><button type="button" class="v10-notification-open" data-notification-id="${esc(n.id)}"><span class="v10-notification-kind">${notificationIcon(n.type)}</span><span class="v10-notification-copy"><b>${esc(n.title || 'Mathside update')}</b><small>${esc(n.title === 'Submission cleared — action needed' ? 'Your submission was cleared. Open Task > To do to view the reason.' : (n.body || ''))}</small><time>${esc(formatDateTime(n.created_at))}</time></span>${n.read_at ? '' : '<i></i>'}</button><button type="button" class="v10-notification-delete" data-notification-delete="${esc(n.id)}" aria-label="Delete ${esc(n.title || 'notification')}" title="Delete notification">×</button></div>`).join('') : featureEmpty('You’re all caught up.', 'New class updates will appear here.');
+    document.getElementById('v10MarkAllRead').disabled = !unread.length;
+    document.getElementById('v10ClearNotifications').disabled = !feature.notifications.length;
+    box.innerHTML = feature.notifications.length
+      ? feature.notifications.map(noticeRow).join('')
+      : featureEmpty('You’re all caught up.', 'New class updates will appear here.');
   }
 
   async function refreshNotifications({ force = false } = {}) {
@@ -459,7 +531,10 @@
     ensureNotificationDialog();
     await refreshNotifications();
     const dialog = document.getElementById('v10NotificationDialog');
-    if (dialog && !dialog.open) dialog.showModal();
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+      dialog.querySelector('.notice-scroll').scrollTop = 0;
+    }
   }
 
   function routeNotification(note) {

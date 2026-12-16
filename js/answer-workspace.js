@@ -316,10 +316,8 @@
     const cards = list();
     index = Math.max(0, Math.min(n, cards.length - 1));
     cards.forEach((card, i) => (card.hidden = i !== index));
-    act(activity, "prev").disabled = index === 0;
-    const last = index >= cards.length - 1;
-    act(activity, "next").disabled = last;
-    query(activity, ".aw-nav").hidden = cards.length < 2;
+    act(activity, "prev").hidden = index === 0;
+    act(activity, "next").hidden = index >= cards.length - 1;
     edit(activity);
     query(activity, ".aw-scroll").scrollTop = 0;
   }
@@ -359,6 +357,7 @@
           card.append(l);
         });
       } else fieldFor(card, q.id);
+      act(card, "mark").hidden = items.length < 2;
       questions.append(card);
     });
     act(activity, "calc").hidden = !items.length;
@@ -368,7 +367,12 @@
     d.classList.remove("aw-reviewing");
     query(d, ".aw-review").hidden = true;
     query(d, ".aw-confirm").hidden = true;
-    query(d, ".aw-review-btn").hidden = false;
+    if (d === activity) {
+      const submit = query(d, 'button[type="submit"]');
+      query(d, ".aw-nav").append(submit);
+      submit.hidden = !act(d, "next").hidden;
+      act(d, "review").hidden = list().length <= 1;
+    } else query(d, ".aw-review-btn").hidden = false;
   }
   function review(d) {
     hideTools();
@@ -401,7 +405,12 @@
     d.classList.add("aw-reviewing");
     summary.hidden = false;
     query(d, ".aw-confirm").hidden = false;
-    query(d, ".aw-review-btn").hidden = true;
+    if (d === activity) {
+      const submit = query(d, 'button[type="submit"]');
+      query(d, ".aw-confirm").append(submit);
+      submit.hidden = false;
+      act(d, "review").hidden = true;
+    } else query(d, ".aw-review-btn").hidden = true;
     query(d, ".aw-scroll").scrollTop = 0;
   }
   function resetUploads(d) {
@@ -498,7 +507,7 @@
     return new File([blob], "written-output.png", { type: "image/png" });
   }
   function syncLock() {
-    const opened = [activity, pt, by("messageDialog")].some((d) => d.open);
+    const opened = [activity, pt, by("messageDialog"), by("v10NotificationDialog")].some((d) => d?.open);
     if (opened && !lock) {
       lock = { x: scrollX, y: scrollY };
       document.body.style.setProperty("--aw-top", -lock.y + "px");
@@ -510,7 +519,9 @@
       lock = null;
     }
   }
-  new MutationObserver(syncLock).observe(by("messageDialog"), {
+  // The notification center is added dynamically after sign-in.
+  new MutationObserver(syncLock).observe(document.body, {
+    subtree: true,
     attributes: true,
     attributeFilter: ["open"],
   });
@@ -568,6 +579,10 @@
       "submit",
       (event) => {
         if (!event.target.matches("#answerForm,#performanceSubmitForm")) return;
+        if (d === activity && act(d, "next").hidden) {
+          hideTools();
+          return; // The normal submit handler validates attachments and unanswered items.
+        }
         if (!d.classList.contains("aw-reviewing")) {
           event.preventDefault();
           event.stopImmediatePropagation();
@@ -584,7 +599,6 @@
       }
     });
     new MutationObserver(() => {
-      syncLock();
       if (d.open) query(d, ".aw-scroll").scrollTop = 0;
       else {
         if (panel.parentNode === d) hideTools();

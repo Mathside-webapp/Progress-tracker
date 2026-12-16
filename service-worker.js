@@ -3,19 +3,20 @@
    Provides app-shell caching, a graceful offline fallback, and controlled updates. */
 
 // Prior deployment caches: mathside-pwa-v47.1-missing-only-restore and mathside-pwa-v46-create-class-theme.
-const CACHE_NAME = 'mathside-pwa-portal-v65-answer-workspace';
+const CACHE_NAME = 'mathside-pwa-portal-v66-notifications';
 const CACHE_PREFIX = 'mathside-pwa-';
 
 const APP_SHELL = [
-  './css/scientific-calculator.css?v=65',
+  './css/scientific-calculator.css?v=66',
+  './css/notifications.css?v=66',
   './js/scientific-calculator.js?v=65',
-  './js/answer-workspace.js?v=65',
+  './js/answer-workspace.js?v=66',
   './css/student-notebook.css?v=63-badge-center',
   './js/student-notebook.js?v=61-task-overview',
-  './js/app.js?v=65',
+  './js/app.js?v=66',
   './js/competency-tracker.js?v=48-notebook',
   './js/v15-performance-tasks.js?v=65',
-  './js/v10-features.js?v=65',
+  './js/v10-features.js?v=66',
   './assets/portal/ui.png',
   './assets/portal/work-icons.webp',
   './assets/portal/exi-home.webp',
@@ -277,7 +278,7 @@ const APP_SHELL = [
   './assets/empty-states/records.png',
   './js/design-v9.js?v=9',
   './js/pwa.js?v=58-loading',
-  './js/push-notifications.js?v=24.38-student-alerts',
+  './js/push-notifications.js?v=66',
   './css/v12-archive-features.css?v=24.36-clear-reasons',
   './css/v14-layout-fixes.css?v=14.0',
   './css/v15-performance-calendar.css?v=15.11',

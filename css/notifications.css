@@ -1,0 +1,427 @@
+/* Notification center shared by the student and teacher bells. */
+dialog.notices {
+  --pad: clamp(16px, 3vw, 28px);
+  --ink: #291916;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(680px, calc(100vw - 28px));
+  max-width: none;
+  max-height: 88vh;
+  max-height: min(88dvh, 860px);
+  border: 0;
+  border-radius: 28px;
+  padding: 0;
+  overflow: hidden;
+  color: var(--ink);
+  background: #fffefd;
+  box-shadow:
+    0 28px 90px #48261444,
+    0 6px 24px #32160326;
+  font:
+    500 15px/1.45 PortalInter,
+    system-ui,
+    sans-serif;
+  overscroll-behavior: contain;
+}
+dialog.notices[open] {
+  display: flex;
+  flex-direction: column;
+}
+.notices::backdrop {
+  background: #3722174d;
+  backdrop-filter: blur(5px);
+}
+.notices * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.notices [hidden] {
+  display: none !important;
+}
+.notices button {
+  cursor: pointer;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  border: none;
+  touch-action: manipulation;
+}
+.notices button:focus-visible {
+  outline: 3px solid #c04c00;
+  outline-offset: -3px;
+}
+.notices button:disabled {
+  cursor: default;
+  opacity: 0.52;
+  box-shadow: none;
+}
+.notices button:active:not(:disabled) {
+  filter: brightness(0.93);
+}
+.notices svg {
+  display: block;
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  flex: none;
+}
+.notices .notice-header {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  padding: 18px var(--pad) 20px;
+  gap: 3px 12px;
+}
+.notices .notice-eyebrow {
+  grid-column: 1 / 3;
+  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 800;
+  color: #bb4a09;
+  letter-spacing: 2px;
+}
+.notices #v10NotificationClose {
+  width: 40px;
+  height: 40px;
+  margin-right: -7px;
+  color: #853a15;
+  font-size: 23px;
+  border-radius: 13px;
+  background: #fff2e6;
+  justify-self: end;
+}
+.notices #v10NotificationClose svg {
+  stroke-width: 3;
+}
+.notices #noticeHeading {
+  margin: 0;
+  font:
+    800 clamp(25px, 4.7vw, 39px)/1.2 PortalJakarta,
+    PortalInter,
+    system-ui;
+  color: #231312;
+  letter-spacing: -1.3px;
+}
+.notices .notice-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.notices .notice-actions button {
+  width: 54px;
+  height: 52px;
+  font-size: 28px;
+  border: 1px solid #cabfba;
+  border-radius: 17px;
+  background: linear-gradient(#fff, #faf7f4);
+  box-shadow: 0 4px 10px #51281313;
+}
+.notices #v10PushNotificationBtn {
+  color: #bd5003;
+  border-color: #f19a47;
+  background: linear-gradient(#fff9f1, #ffe4c6);
+}
+.notices #v10PushNotificationBtn.push-enabled {
+  color: white;
+  border-color: #db600b;
+  background: linear-gradient(#ef811e, #cd5103);
+}
+.notices #v10ClearNotifications {
+  color: #b51b47;
+  border-color: #da6287;
+  background: linear-gradient(#fffbfb, #ffe4ed);
+}
+.notices .notice-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 2px var(--pad) var(--pad);
+  -webkit-overflow-scrolling: touch;
+}
+.notices #mathsideStudentPushHint {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  background: #fff3e8;
+  border: 1px solid #f5dfcc;
+  border-radius: 17px;
+  margin: 0 0 17px;
+  padding: 13px 18px;
+  font-size: 14px;
+  color: #3c251b;
+}
+.notices #mathsideStudentPushHint svg {
+  font-size: 27px;
+  color: #eb7510;
+  fill: #ff932c;
+}
+.notices #mathsideStudentPushHint span {
+  padding-left: 16px;
+  border-left: 1px solid #e5c6a9;
+  overflow-wrap: anywhere;
+}
+.notices #v10NotificationList {
+  display: grid;
+  gap: 12px;
+}
+.notices .notice-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 54px;
+  border-radius: 19px;
+  border: 1px solid #e1dcda;
+  background: #fcfaf9;
+}
+.notices .notice-row.unread {
+  background: linear-gradient(110deg, #fff8f1, #fff1e6);
+  border-color: #f0cba6;
+}
+.notices .notice-row.unread:first-child {
+  background: linear-gradient(115deg, #fff1e1, #ffede1);
+  border-color: #ee9644;
+  box-shadow: 0 4px 10px #dc701014;
+}
+.notices .notice-row .notice-open {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  justify-items: start;
+  text-align: left;
+  padding: 15px 16px;
+  gap: 0 15px;
+  border-radius: 18px 0 0 18px;
+}
+.notices .notice-symbol {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 15px;
+  background: #e4edf8;
+  color: #315f9b;
+  font-size: 32px;
+}
+.notices .notice-symbol[data-kind="activity"] {
+  background: #ffdcba;
+  color: #c95804;
+}
+.notices .notice-symbol[data-kind="performance"] {
+  background: #e2e2ff;
+  color: #5144aa;
+}
+.notices .notice-symbol[data-kind="feedback"] {
+  background: #e0f1d6;
+  color: #337936;
+}
+.notices .notice-symbol[data-kind="submission"] {
+  background: #f1dff7;
+  color: #883b9f;
+}
+.notices .notice-symbol[data-kind="deadline"] {
+  background: #ffe0df;
+  color: #ba3334;
+}
+.notices .notice-symbol[data-kind="cleared"] {
+  background: #ffe0ec;
+  color: #ab1e54;
+}
+.notices .notice-symbol[data-kind="resubmission"] {
+  background: #d5f3ef;
+  color: #11736a;
+}
+.notices .notice-symbol[data-kind="grade"] {
+  background: #fff1bb;
+  color: #926005;
+}
+.notices .notice-copy {
+  display: grid;
+  gap: 3px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  line-height: 1.38;
+}
+.notices .notice-copy strong {
+  font:
+    800 18px/1.3 PortalJakarta,
+    PortalInter,
+    system-ui;
+  color: #221715;
+  letter-spacing: -0.32px;
+}
+.notices .notice-copy time {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #645048;
+  font-size: 13px;
+  margin-top: 2px;
+}
+.notices .notice-copy time svg {
+  font-size: 14px;
+}
+.notices .notice-dot {
+  border-radius: 100%;
+  width: 11px;
+  height: 11px;
+  background: #ee7800;
+  align-self: start;
+  margin-top: 6px;
+}
+.notices .notice-delete {
+  position: relative;
+  width: 100%;
+  border-radius: 0 18px 18px 0;
+  font-size: 21px;
+  color: #87675b;
+}
+.notices .notice-delete:before {
+  content: "";
+  position: absolute;
+  inset: 16px auto 16px 0;
+  width: 1px;
+  background: #e1cdbf;
+}
+.notices .notice-delete svg {
+  stroke-width: 2.65;
+}
+@media (hover: hover) {
+  .notices .notice-actions button:hover:not(:disabled),
+  .notices #v10NotificationClose:hover {
+    filter: brightness(0.96);
+  }
+  .notices .notice-open:hover {
+    background: #f28a1310;
+  }
+  .notices .notice-delete:hover {
+    background: #ffeeee;
+    color: #af2347;
+  }
+}
+@media (max-width: 620px) {
+  dialog.notices {
+    --pad: 14px;
+    width: calc(100vw - 20px);
+    border-radius: 22px;
+    font-size: 14px;
+    max-height: calc(100dvh - 36px);
+  }
+  .notices .notice-header {
+    grid-template-columns: 1fr auto;
+    gap: 4px;
+    padding: 10px var(--pad) 14px;
+  }
+  .notices .notice-eyebrow {
+    grid-column: 1;
+    font-size: 11px;
+    letter-spacing: 1.6px;
+  }
+  .notices #v10NotificationClose {
+    margin: 0;
+  }
+  .notices .notice-actions {
+    justify-self: end;
+    gap: 6px;
+  }
+  .notices .notice-actions button {
+    width: 42px;
+    height: 42px;
+    font-size: 22px;
+    border-radius: 13px;
+  }
+  .notices #mathsideStudentPushHint {
+    padding: 10px 12px;
+    gap: 10px;
+    font-size: 13px;
+    margin-bottom: 12px;
+    border-radius: 14px;
+  }
+  .notices #mathsideStudentPushHint span {
+    padding-left: 10px;
+  }
+  .notices #mathsideStudentPushHint svg {
+    font-size: 22px;
+  }
+  .notices #v10NotificationList {
+    gap: 9px;
+  }
+  .notices .notice-row {
+    grid-template-columns: minmax(0, 1fr) 40px;
+    border-radius: 16px;
+  }
+  .notices .notice-row .notice-open {
+    gap: 0 9px;
+    padding: 12px 9px;
+    grid-template-columns: auto minmax(0, 1fr);
+    position: relative;
+  }
+  .notices .notice-symbol {
+    width: 38px;
+    height: 38px;
+    font-size: 24px;
+    border-radius: 11px;
+    align-self: start;
+  }
+  .notices .notice-copy strong {
+    font-size: 16px;
+  }
+  .notices .unread .notice-copy strong {
+    padding-right: 16px;
+  }
+  .notices .notice-copy time {
+    font-size: 12px;
+  }
+  .notices .notice-dot {
+    position: absolute;
+    top: 18px;
+    right: 10px;
+    width: 9px;
+    height: 9px;
+    margin: 0;
+  }
+}
+@media (max-width: 365px) {
+  dialog.notices {
+    --pad: 11px;
+  }
+  .notices #noticeHeading {
+    font-size: 21px;
+    letter-spacing: -0.8px;
+  }
+  .notices .notice-actions {
+    gap: 4px;
+  }
+  .notices .notice-actions button {
+    width: 38px;
+    height: 40px;
+  }
+}
+@media (max-height: 500px) and (min-width: 500px) {
+  dialog.notices {
+    max-height: calc(100dvh - 16px);
+  }
+  .notices .notice-header {
+    padding-block: 6px 10px;
+  }
+  .notices .notice-eyebrow {
+    display: none;
+  }
+  .notices #noticeHeading {
+    grid-area: 1/1;
+  }
+  .notices .notice-actions {
+    grid-area: 1/2;
+  }
+  .notices #v10NotificationClose {
+    grid-area: 1/3;
+  }
+  .notices .notice-header {
+    grid-template-columns: 1fr auto auto;
+  }
+}

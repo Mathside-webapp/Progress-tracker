@@ -404,6 +404,17 @@ dialog.aw[open] {
   gap: 12px;
   margin-top: 18px;
 }
+#answerModal .aw-nav:has([data-aw="prev"][hidden]) {
+  grid-template-columns: minmax(0, 1fr);
+}
+#answerModal .aw-overview {
+  margin-inline: auto;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 650;
+  background: #ffffff26;
+  border-radius: 8px;
+}
 .aw-nav button,
 .aw-confirm button,
 .aw-pickers button,
