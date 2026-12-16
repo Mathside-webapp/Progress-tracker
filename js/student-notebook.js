@@ -19,7 +19,7 @@ window.MathsideNotebook = (() => {
   const empty = s => `<p class="nb-empty">${s}</p>`;
   function emptyScene(scene,title,hint){
     return `<section class="nb-empty-scene" data-empty="${scene}">
-      <img src="assets/portal/empty-${scene}.webp" alt="" width="546" height="280" decoding="async">
+      <img src="assets/portal/empty-${scene}.webp" alt="" width="546" height="${({feedback:260,deadlines:260,activities:278,submissions:278})[scene]||280}" decoding="async">
       <strong>${esc(title)}</strong><p>${esc(hint)}</p>
     </section>`;
   }
@@ -319,7 +319,6 @@ window.MathsideNotebook = (() => {
     if(!b)return;
     const data=b.dataset;
     if(data.nbGo||data.nbTab)search.value='';
-    if(b.id==='spProfileOpen')return StudentUI.profile();
     if(b.id==='nbCopy'){
       const el=get('studentAccountUsername'), msg=get('nbCopyStatus');
       if(el.textContent==='—')return;
@@ -330,9 +329,7 @@ window.MathsideNotebook = (() => {
     if(data.nbGo){
       if(data.nbGo==='calendar'){cursor=monthStart(new Date());selected='';}
       if(data.nbGo!=='account')StudentUI.panelLoading('Opening '+pages[data.nbGo][0]+'…');
-      navigate(data.nbGo);
-      if(data.nbGo==='account')StudentUI.profile();
-      return;
+      return navigate(data.nbGo);
     }
     if(data.nbTab){kind='all';filter=data.nbTab;sort=filter==='submitted'?'recent':'due';return navigate('activities');}
     if(data.nbFilter){filter=data.nbFilter;showStudentPanel('activities');root.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});}

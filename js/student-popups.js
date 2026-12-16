@@ -13,49 +13,95 @@
     save: "M4 3h12l5 5v13H3V3zM8 3v6h8V3M7 21v-8h10v8",
     retry: "M21 11a9 9 0 1 0-2 7M21 4v7h-7",
     search: "M17 17l5 5M19 10a9 9 0 1 1-18 0 9 9 0 1 1 18 0",
-    user: "M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21v-2a8 6 0 0 1 16 0v2z",
-    mail: "M2 5h20v14H2zM2 6l10 8 10-8",
-    group: "M2 9l10-6 10 6-10 6zM6 12v5q6 5 12 0v-5M22 9v7",
-    edit: "M4 16 17 3l4 4-13 13-5 1zM14 6l4 4",
-    class: "M3 21V9l9-6 9 6v12zM9 21v-7h6v7M12 9v1",
-    upload: "M6 17a5 5 0 0 1-1-10 7 7 0 0 1 13 1 5 5 0 0 1 0 10M12 22V11m-4 4 4-4 4 4",
     play: "M6 3v18l14-9z",
   };
   function icon(key) {
     return `<svg class="sp-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[key]}"/></svg>`;
   }
-  const artwork = {
-    send: '<path d="M31 33 94 11 76 67 59 49 49 61l-1-19z" fill="#ff8615" stroke="#de6305"/><path d="M48 42 88 17 55 48l-6 11z" fill="white" stroke="none"/><path d="M15 42h15m-9 8h16" stroke="#ffc36c"/>',
-    exit: '<path d="M42 68V10h37v57H42" fill="white" stroke="#bd5612" stroke-width="4"/><path d="M40 7l23 5v58l-23-5z" fill="#ff9d36" stroke="#ef7510"/><circle cx="57" cy="42" r="2" fill="#fff" stroke="none"/><path d="M68 39h24m-8-9 9 9-9 9" fill="none" stroke="#d96009" stroke-width="5"/>',
-    offline:
-      '<path d="M24 24q36-34 72 0M34 36q26-24 52 0M46 48q14-13 28 0" fill="none" stroke="#eb7653" stroke-width="7"/><circle cx="60" cy="59" r="4" fill="#dc6443" stroke="none"/><circle cx="84" cy="51" r="14" stroke="#de6046" fill="#fff7ef" stroke-width="4"/><path d="M74 61l20-20" stroke="#de6046" stroke-width="4"/>',
-    success:
-      '<circle cx="60" cy="39" r="29" fill="#75b738" stroke="#74a935"/><path d="M45 39l10 10 20-21" stroke="white" stroke-width="7" fill="none"/><path fill="#f7a81c" stroke="none" d="M16 14l3 7 7 3-7 3-3 7-3-7-7-3 7-3zm83 28 3 7 7 3-7 3-3 7-3-7-7-3 7-3zM96 9l2 4 4 2-4 2-2 4-2-4-4-2 4-2z"/>',
-    error:
-      '<circle cx="60" cy="39" r="28" fill="#e85e43" stroke="#d64431"/><path d="M60 24v17m0 10v1" stroke="#fff" stroke-width="6"/>',
-  };
-  const clipboard =
-    '<rect x="34" y="14" width="46" height="54" rx="5" fill="white" stroke="#ed7e1a" stroke-width="4"/><path d="M45 13h7a5 5 0 0 1 10 0h7v7H45z" fill="#ffb449" stroke="#f28821"/><path d="M44 31l2 2 4-5m6 3h14M44 42l2 2 4-5m6 3h10M44 53l2 2 4-5m6 3h8" stroke="#f2932b" fill="none"/>';
-  artwork.missing =
-    clipboard +
-    '<circle cx="80" cy="54" r="15" fill="#ef6646" stroke="white"/><path d="M80 46v9m0 6v.2" stroke="white" stroke-width="4"/>';
-  artwork.loading =
-    clipboard +
-    '<circle class="sp-ring" cx="79" cy="50" r="18" fill="#fffcf8" stroke="#f88812" stroke-width="5" stroke-dasharray="86 28"/>';
-  function art(name) {
-    return `<svg aria-hidden="true" class="sp-art" viewBox="0 0 120 78" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
-<path d="M12 60a8 8 0 0 1 1-16 13 13 0 0 1 17-13 18 18 0 0 1 30-6 20 20 0 0 1 35 9 11 11 0 0 1 14 11 8 8 0 0 1 0 15z" fill="currentColor"/>${artwork[name] || ""}</svg>`;
+  // The large illustrations and the small status badges use separate view boxes.
+  // Keep paint IDs unique when a status dialog appears above another popup.
+  let artId = 0;
+  function art(name, compact = false) {
+    const id = 'ms-popup-' + (++artId) + '-';
+    const paint = key => 'url(#' + id + key + ')';
+    const gradient = (key, first, middle, last) =>
+      `<linearGradient id="${id+key}" x1="0" y1="0" x2=".35" y2="1">
+        <stop stop-color="${first}"/><stop offset=".58" stop-color="${middle}"/><stop offset="1" stop-color="${last}"/>
+      </linearGradient>`;
+    const defs = gradient('amber','#ffcc66','#ff9426','#ed5d06')
+      + gradient('gold','#ffe794','#ffba36','#ff8b0a')
+      + gradient('red','#ff9476','#f8593e','#d53224')
+      + gradient('green','#a9df58','#79bd36','#42931f')
+      + gradient('paper','#ffffff','#fffdf8','#ffeed4')
+      + gradient('sky','#fff5df','#ffe8cc','#ffdebb');
+    const burst = (x,y,size,color='#ffae18') =>
+      `<path transform="translate(${x} ${y}) scale(${size})" fill="${color}" d="M0-9 Q1-1 8 0 Q1 1 0 9 Q-1 1-8 0 Q-1-1 0-9Z"/>`;
+    const badge = (x,y,r,good) => `<g transform="translate(${x} ${y}) scale(${r/40})">
+      <circle cy="2" r="40" fill="${good?'#397815':'#ca3521'}"/>
+      <circle r="40" fill="${paint(good?'green':'red')}"/>
+      <path d="M-30-21A36 36 0 0 1 18-31" fill="none" stroke="white" opacity=".52" stroke-width="3"/>
+      <path d="${good?'M-19 0l13 13 25-27':'M0-19V4m0 14v.1'}" fill="none" stroke="white" stroke-width="10"/>
+    </g>`;
+    const clipboard = `<g transform="rotate(-5 92 58)">
+      <rect x="56" y="16" width="70" height="90" rx="10" fill="#c35209"/>
+      <rect x="56" y="13" width="70" height="90" rx="10" fill="${paint('amber')}"/>
+      <rect x="62" y="21" width="58" height="77" rx="5" fill="#f0be84"/>
+      <rect x="62" y="19" width="58" height="76" rx="5" fill="${paint('paper')}"/>
+      <path d="M72 25v-9q0-4 4-4h7a8 8 0 0 1 16 0h7q4 0 4 4v9Z" fill="${paint('gold')}" stroke="#de720e" stroke-width="2.5"/>
+      <circle cx="91" cy="12" r="3.1" fill="#fff8e7"/>
+      <path d="M77 19h27" stroke="white" stroke-width="2" opacity=".58"/>
+      <path d="M71 39l4 4 8-9m-12 23 4 4 8-9m-12 23 4 4 8-9" fill="none" stroke="#ec720e" stroke-width="4.5"/>
+      <path d="M91 39h20m-20 18h15m-15 18h9" stroke="#f8b455" stroke-width="5"/>
+    </g>`;
+    const illustrations = {
+      send: `<path d="M13 90q6-24 27-13c17 9-3 22-7 9s11-21 30-21" stroke="#f5a454" stroke-width="2.5" stroke-dasharray="4 6" fill="none"/>
+        <path d="M43 48 148 11q5-2 4 4l-31 85q-1 5-6 2L86 80 68 95l-2-32-24-10q-5-3 1-5Z" fill="#c95509"/>
+        <path d="M42 46 147 9q6-2 4 5l-34 83-32-24L68 91l-1-31-25-10q-4-2 0-4Z" fill="${paint('gold')}"/>
+        <path d="m67 60 74-43-58 54-15 20Z" fill="#fffaf1"/>
+        <path d="m83 71 58-54-24 80Z" fill="${paint('amber')}"/>
+        <path d="m68 91 15-20 5 10Z" fill="#df6106"/>
+        <path d="m54 45 78-28" stroke="#fff3c4" stroke-width="3"/>${burst(32,33,.82)}${burst(151,68,.72)}`,
+      exit: `<rect x="60" y="11" width="69" height="88" rx="5" fill="#be5106"/>
+        <rect x="66" y="17" width="57" height="76" rx="1" fill="${paint('paper')}"/>
+        <path d="M58 9 98 21v87L58 98Z" fill="${paint('amber')}" stroke="#ce5606" stroke-width="3.5"/>
+        <path d="m63 15 30 9v77" fill="none" stroke="#ffe4a7" stroke-width="2.6"/>
+        <circle cx="87" cy="63" r="5" fill="#c45906"/><circle cx="87" cy="61" r="4.6" fill="#ffec9a"/>
+        <path d="M110 57h44m-15-16 16 16-16 16" stroke="#fff9e9" stroke-width="15" fill="none"/>
+        <path d="M110 57h44m-15-16 16 16-16 16" stroke="#f07509" stroke-width="9" fill="none"/>
+        ${burst(43,40,1)}${burst(147,26,.6)}`,
+      missing: clipboard+`<circle cx="126" cy="81" r="29" fill="white"/>`+badge(126,80,25,false)+burst(39,50,.85)+burst(151,33,.69),
+      loading: clipboard+`<circle cx="126" cy="78" r="26" fill="white" stroke="#ffe0bb" stroke-width="9"/>
+        <circle class="sp-ring" cx="126" cy="78" r="26" fill="none" stroke="#f57b0e" stroke-width="9" stroke-dasharray="113 51"/>`+burst(40,48,1)+burst(151,38,.7),
+      offline: `<g fill="none" stroke="${paint('red')}" stroke-width="12">
+        <path d="M37 37Q96-13 155 37M53 56Q96 20 139 56M70 75Q96 53 122 75"/></g>
+        <circle cx="96" cy="91" r="8" fill="#e45035"/>
+        <circle cx="133" cy="81" r="27" fill="#fff9f4"/>
+        <g fill="none" stroke="#e45239" stroke-width="7"><circle cx="133" cy="81" r="20"/><path d="m119 95 28-28"/></g>`,
+      success: badge(96,56,44,true)+burst(35,33,1.2)+burst(145,18,.64)+burst(157,70,1.2)+burst(48,88,.65)+
+        '<path d="m46 60-8-4m103 39 5 5m11-54 8-4M58 16l-3-6" stroke="#f39a0b" stroke-width="4"/>',
+      error: badge(96,56,43,false),
+      upload: `<path d="M63 82a22 22 0 0 1-1-44 34 34 0 0 1 66 0 22 22 0 0 1 0 44Z" stroke="#dc6205" stroke-width="5" fill="${paint('gold')}"/>
+        <path d="M96 100V45m-19 18 19-19 19 19" fill="none" stroke="white" stroke-width="20"/>
+        <path d="M96 100V45m-19 18 19-19 19 19" fill="none" stroke="#e66904" stroke-width="11"/>
+        ${burst(31,33,1)}${burst(156,21,.77)}`
+    };
+    const clouds = name==='offline'?'#ffe1d7':paint('sky');
+    const backdrop = `<path d="M16 90a12 12 0 0 1 1-24 17 17 0 0 1 25-15 26 26 0 0 1 42-12 34 34 0 0 1 57 11 18 18 0 0 1 32 16 12 12 0 0 1 0 24Z" fill="${clouds}"/>
+      <ellipse cx="96" cy="106" rx="46" ry="5" fill="#c75c06" opacity=".09"/>`;
+    const scene = compact ? badge(48,47,44,name==='success') : (name==='success'?'':backdrop)+illustrations[name];
+    return `<svg class="sp-art" viewBox="${compact?'0 0 96 96':'0 0 192 116'}" preserveAspectRatio="xMidYMid meet"
+      aria-hidden="true" focusable="false" stroke-linecap="round" stroke-linejoin="round"><defs>${defs}</defs>${scene}</svg>`;
   }
   function button(action, label, symbol, style = "primary") {
     return `<button type="button" data-sp="${action}" class="sp-${style}">${symbol ? icon(symbol) : ""}${esc(label)}</button>`;
   }
-  function popup(kind, title, description, buttons, body = "", stack = false) {
+  function popup(kind, title, description, buttons, body = "", stack = false, compact = false) {
     const d = document.createElement("dialog");
     d.className = "sp-window sp-" + kind;
     d.setAttribute("closedby", "none");
     d.setAttribute("aria-label", title);
     d.innerHTML = `<button type="button" class="sp-close" data-sp="close" aria-label="Close">${icon("x")}</button>
- <div class="sp-main">${art(kind)}<h2>${esc(title)}</h2>${description ? `<p>${esc(description)}</p>` : ""}${body}
+ <div class="sp-main">${art(kind, compact)}<h2>${esc(title)}</h2>${description ? `<p>${esc(description)}</p>` : ""}${body}
  <div class="sp-actions ${stack ? "sp-stack" : ""}">${buttons}</div></div>`;
     document.body.append(d);
     let resolve,
@@ -93,6 +139,7 @@
       heading,
       safe,
       button("done", good ? "Done" : "Close", good ? "check" : null),
+      "", false, good || error,
     );
     if (good || error) view.d.classList.add("sp-alert");
     return view.result;
@@ -381,7 +428,6 @@
  <progress max="100" aria-label="Upload progress"></progress>`,
     );
     const { d, result } = popupView;
-    d.querySelector("h2").insertAdjacentHTML("beforebegin", icon("upload"));
     const image = d.querySelector("img"),
       meter = d.querySelector("progress"),
       status = d.querySelector("strong"),
@@ -566,65 +612,6 @@
   function rejected(error) {
     if (current && !networkError(error)) current.uncertain = false;
   }
-  const avatar = `<svg class="sp-avatar" viewBox="0 0 100 100" aria-hidden="true">
- <circle cx="50" cy="50" r="50" fill="#ffe5ce"/>
- <path d="M13 84q6-16 37-16t37 16Q50 116 13 84" fill="currentColor"/>
- <path d="M42 59v13q8 10 16 0V59" fill="#df9061"/>
- <path d="M27 37Q21 13 49 13t24 26v14H27z" fill="#392735"/>
- <path d="M29 40q-10-5-7 7 2 6 8 5 3 16 20 16t20-16q6 1 8-5 3-12-7-7L67 24H32z" fill="#f3b080"/>
- <path d="M27 46Q11 29 30 19q4-13 22-8 17-5 23 12 7 12-3 23L61 27Q45 40 30 33z" fill="#392735"/>
- <g fill="none" stroke="#442933" stroke-linecap="round" stroke-width="2.6"><path d="M36 39q3-3 7-1m14 0q4-2 7 1M39 45v2m22-2v2M44 55q6 5 12 0"/></g>
- <path d="M37 70q13 19 26 0" stroke="white" stroke-width="3" fill="none"/></svg>`;
-  async function profile() {
-    if (!student() || document.querySelector(".sp-profile")) return;
-    const user = state.profile,
-      section = studentClassForDashboard(),
-      grade = section?.grade_level || user.grade_level;
-    const label = [grade ? "Grade " + grade : "", section?.name].filter(Boolean).join(" – ") || "Student";
-    const key = "mathside-avatar-" + state.user.id;
-    const colors = ["#456eb7", "#2a8861", "#9956b9", "#d76219"];
-    let shade = 0;
-    try {
-      shade = Number(localStorage.getItem(key)) || 0;
-    } catch {}
-    const row = (symbol, key, val, id = "") =>
-      `<div>${icon(symbol)}<dt>${key}</dt><dd ${id ? 'id="' + id + '"' : ""}>${esc(val || "Not available")}</dd></div>`;
-    const view = popup(
-      "profile",
-      user.display_name || "Student",
-      "",
-      button("close", "Close", null, "secondary"),
-      `<div class="sp-class">${esc(label)}</div><dl>
- ${row("user", "Student ID", user.student_number || user.student_id || user.id)}
- ${row("group", "Class teacher", section?.teacher_name, "spTeacher")}
- ${row("class", "Section", section?.name)}
- ${row("mail", "Account", user.username)}</dl>`,
-    );
-    const head = view.d.querySelector("h2");
-    head.insertAdjacentHTML(
-      "beforebegin",
-      `<button class="sp-face" type="button" title="Change avatar color on this device" aria-label="Change avatar color on this device">${avatar}${icon("edit")}</button>`,
-    );
-    const face = view.d.querySelector(".sp-face");
-    face.style.color = colors[shade] || colors[0];
-    face.onclick = () => {
-      shade = (shade + 1) % colors.length;
-      face.style.color = colors[shade];
-      try {
-        localStorage.setItem(key, shade);
-      } catch {}
-    };
-    if (section?.teacher_id && !section.teacher_name && db) {
-      try {
-        const { data } = await db
-          .from("mathside_profiles")
-          .select("display_name")
-          .eq("id", section.teacher_id)
-          .maybeSingle();
-        if (data?.display_name) view.d.querySelector("#spTeacher").textContent = data.display_name;
-      } catch {}
-    }
-  }
   function decorateLoading() {
     const d = by("appLoading");
     if (/supabase/i.test(by("loadingMessage").textContent))
@@ -652,7 +639,6 @@
     failure,
     offline,
     message,
-    profile,
     decorateLoading,
     panelLoading,
     draftStatus,

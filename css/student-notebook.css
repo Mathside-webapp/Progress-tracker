@@ -486,7 +486,7 @@
   margin:0 0 var(--space);overflow:hidden;border-radius:clamp(9px,1.4vw,16px);
   background:#ffe4b5;box-shadow:var(--lift)
 }
-.nb .nb-banner img{display:block;width:100%;height:auto;aspect-ratio:6/1}
+.nb .nb-banner img{display:block;width:100%;height:auto;object-fit:contain;aspect-ratio:auto 6/1}
 .nb #studentAccountInitials{box-shadow:0 3px 9px #88400c32,inset 0 0 0 2px #fff}
 
 @media(min-width:821px) and (max-width:1060px){
@@ -660,8 +660,8 @@
   padding:16px 0 10px;color:var(--ink);gap:5px
 }
 .nb .nb-empty-scene img{
-  display:block;width:min(85%,230px);height:auto;aspect-ratio:546/280;
-  object-fit:contain;mix-blend-mode:multiply;margin-bottom:4px
+  display:block;width:min(85%,230px);height:auto;flex:none;
+  object-fit:contain;margin-bottom:4px
 }
 .nb .nb-empty-scene strong{font:600 20px/1.2 var(--heading-font);letter-spacing:normal}
 .nb .nb-empty-scene p{font:500 13px/1.45 var(--detail-font);color:var(--muted);max-width:42ch}
