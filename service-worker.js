@@ -3,10 +3,12 @@
    Provides app-shell caching, a graceful offline fallback, and controlled updates. */
 
 // Prior deployment caches: mathside-pwa-v47.1-missing-only-restore and mathside-pwa-v46-create-class-theme.
-const CACHE_NAME = 'mathside-pwa-portal-v69-session-loader';
+const CACHE_NAME = 'mathside-pwa-portal-v70-profile-photos';
 const CACHE_PREFIX = 'mathside-pwa-';
 
 const APP_SHELL = [
+  './css/profile-photo.css?v=70',
+  './js/profile-photo.js?v=70',
   './css/scientific-calculator.css?v=66',
   './css/notifications.css?v=66',
   './js/scientific-calculator.js?v=65',
@@ -15,7 +17,7 @@ const APP_SHELL = [
   './css/student-popups.css?v=68',
   './css/student-notebook.css?v=68',
   './js/student-notebook.js?v=68',
-  './js/app.js?v=69',
+  './js/app.js?v=70',
   './js/competency-tracker.js?v=48-notebook',
   './js/v15-performance-tasks.js?v=67',
   './js/v10-features.js?v=67',
@@ -64,7 +66,7 @@ const APP_SHELL = [
   './css/teacher-records-v41.css?v=41.0',
   './assets/teacher-records-v41/class-record-header.png',
   './css/teacher-submissions-v39.css?v=39.0',
-  './js/teacher-submissions-v39.js?v=39.0',
+  './js/teacher-submissions-v39.js?v=70',
   './',
   './index.html',
   './css/teacher-pixelmatch-v27.css?v=27.2',
@@ -97,7 +99,7 @@ const APP_SHELL = [
   './assets/teacher-classes-v32/class-purple-math.png',
   './assets/teacher-pixelmatch/mathside-sidebar-waves-v31.png',
   './assets/teacher-pixelmatch/mathside-hero-desk-fitted-v31.png',
-  './js/teacher-live-submissions-v30.js?v=39.0',
+  './js/teacher-live-submissions-v30.js?v=70',
   './js/teacher-pixelmatch-v27.js?v=44.0',
   './assets/teacher-pixelmatch/mathside-hero-desk-original.png',
   './assets/teacher-pixelmatch/class-orange.png',

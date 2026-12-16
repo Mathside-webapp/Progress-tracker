@@ -79,6 +79,7 @@
       const changed=next!==lastSignature;
       if(changed){state.submissions=rows;lastSignature=next;staleRender=true;}
       redrawIfNeeded(manual);
+      window.ProfilePhoto?.syncQueue();
       if(changed) {
         // Keep the dashboard counters in sync without navigating away.
         window.MathsideTeacherDashboardV26?.render?.();

@@ -521,6 +521,7 @@ function requireSupabase() {
 }
 
 function resetState() {
+  window.ProfilePhoto?.clear();
   stopStudentGradeWatcher();
   studentLoginAlertsShownFor = null;
   studentWorkspacePollBusy = false;
@@ -961,7 +962,7 @@ async function loadCurrentIdentity() {
   state.user = userData.user;
   const { data: profile, error: profileError } = await db
     .from('mathside_profiles')
-    .select('id,display_name,role,username,gender,grade_level,avatar_path,created_by_teacher')
+    .select('id,display_name,role,username,gender,grade_level,avatar_path,avatar_crop,created_by_teacher')
     .eq('id', state.user.id)
     .single();
   if (profileError) throw profileError;
@@ -1017,6 +1018,7 @@ function openTeacherApp() {
   $('#publicSite').hidden = true;
   $('#studentApp').hidden = true;
   $('#teacherApp').hidden = false;
+  window.ProfilePhoto?.refresh();
   $('#teacherName').textContent = state.profile?.display_name || 'Teacher';
   renderTeacher();
 }
@@ -1033,6 +1035,7 @@ function openStudentApp() {
     if (dialog?.open) dialog.close();
   }
   MathsideNotebook.reset();
+  window.ProfilePhoto?.refresh();
   showStudentPanel('overview');
   startStudentGradeWatcher();
   if (studentLoginAlertsShownFor !== state.user?.id) {
@@ -3882,6 +3885,7 @@ function renderStudentAccount() {
   const profile = state.profile || {};
   const studentClass = studentClassForDashboard();
   $('#studentAccountInitials').textContent = studentInitials(profile.display_name || 'Student');
+  window.ProfilePhoto?.refresh();
   $('#studentAccountName').textContent = profile.display_name || 'Student';
   $('#studentAccountUsername').textContent = profile.username || '—';
   $('#studentAccountClass').textContent = studentClass?.name || 'Not assigned';

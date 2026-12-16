@@ -44,8 +44,13 @@
     const shown = visible.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE);
     list.innerHTML = shown.map(s => {
       const isSelected = selected === s.id, total = totalPoints(s.assignment_id), work = mode(s), prefix = work === 'class' ? 'Class representative · ' : work === 'individual' ? '' : 'Team leader · ';
-      return `<article class="ms39-entry ${isSelected?'selected':''}"><button type="button" data-review-submission="${safe(s.id)}" class="ms39-open" aria-pressed="${isSelected}"><span class="ms39-selection" aria-hidden="true">${isSelected?'✓':''}</span><span class="ms39-entry-copy"><strong>${safe(person(s))}</strong>${prefs.assignmentId==='all'||prefix?`<small>${safe(prefix + (assignment(s)?.title || 'Assignment'))}</small>`:''}${prefs.sectionId==='all'?`<small>${safe(sectionLabel(sectionById(assignment(s)?.section_id)))}</small>`:''}<span class="ms39-tags">${status(s)}${late(s)?tag(s,'late','Late'):''}${s.resubmit_allowed?tag(s,'resubmit','Resubmit allowed'):''}</span></span><b class="ms39-queue-score">${safe(score(s))} / ${safe(total)}</b></button><button type="button" class="ms39-track" title="View student progress" aria-label="View student progress" data-track-student-from-submissions="${safe(s.student_id)}" data-track-section="${safe(assignment(s)?.section_id || '')}"><img src="${iconBase}charcoal/chart.png" alt=""></button></article>`;
+      return `<article class="ms39-entry ${isSelected?'selected':''}"><button type="button" data-review-submission="${safe(s.id)}" class="ms39-open" aria-pressed="${isSelected}"><span class="ms39-selection" aria-hidden="true">${isSelected?'✓':''}</span><span class="mp-face" aria-hidden="true"></span><span class="ms39-entry-copy"><strong>${safe(person(s))}</strong>${prefs.assignmentId==='all'||prefix?`<small>${safe(prefix + (assignment(s)?.title || 'Assignment'))}</small>`:''}${prefs.sectionId==='all'?`<small>${safe(sectionLabel(sectionById(assignment(s)?.section_id)))}</small>`:''}<span class="ms39-tags">${status(s)}${late(s)?tag(s,'late','Late'):''}${s.resubmit_allowed?tag(s,'resubmit','Resubmit allowed'):''}</span></span><b class="ms39-queue-score">${safe(score(s))} / ${safe(total)}</b></button><button type="button" class="ms39-track" title="View student progress" aria-label="View student progress" data-track-student-from-submissions="${safe(s.student_id)}" data-track-section="${safe(assignment(s)?.section_id || '')}"><img src="${iconBase}charcoal/chart.png" alt=""></button></article>`;
     }).join('') || '<div class="ms39-queue-empty">No matching submissions.<small>Try a different class, activity, or status.</small></div>';
+    list.querySelectorAll('.mp-face').forEach((face, i) => {
+      const student = studentById(shown[i].student_id);
+      face.textContent = studentInitials(person(shown[i]));
+      window.ProfilePhoto?.paint(face, student);
+    });
     by('ms39QueueCount').textContent = `${visible.length} submissions`;
     by('ms39Page').textContent = `${page} of ${pages}`;
     by('ms39Prev').disabled = page === 1; by('ms39Next').disabled = page === pages;
@@ -156,6 +161,7 @@
   function populateReview() {
     const s=state.submissions.find(s=>s.id===activeSubmissionId); if(!s)return;
     selected=s.id;dirty=false;imageIndex=0;zoom=1;
+    window.ProfilePhoto?.review(by('reviewSubmissionStudentName'),studentById(s.student_id));
     gallery=Array.from(by('reviewProofLinks').querySelectorAll('a[href]')).filter(a=>/^Open (solution|output picture)/i.test(a.textContent.trim())).map(a=>({href:a.href,pdf:/\.pdf(?:\?|$)/i.test(a.href)}));
     by('ms39ReviewStatus').innerHTML=status(s)+(late(s)?tag(s,'late','Late'):'');
     renderMedia();compactQuestions();updateScore();updateQuestionOptions();drawQueue();

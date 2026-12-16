@@ -62,6 +62,7 @@
 <link rel="stylesheet" href="css/scientific-calculator.css?v=66">
 <link rel="stylesheet" href="css/notifications.css?v=66">
 <link rel="stylesheet" href="css/student-popups.css?v=68">
+<link rel="stylesheet" href="css/profile-photo.css?v=70">
 </head>
 <body>
 <dialog class="app-loading" hidden="" id="appLoading" aria-labelledby="loadingTitle" aria-describedby="loadingMessage">
@@ -200,7 +201,7 @@
 <button aria-label="Open teacher menu" class="mobile-side-toggle icon-button" id="teacherMenuBtn"><svg aria-hidden="true" class="ui-icon" viewbox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
 <div class="tw-topbar-title"><p class="eyebrow">MATHSIDE <span class="ms-teacher-release" title="Original Mathside teacher release">V24.32</span></p><h1 id="teacherPageTitle">Dashboard</h1></div>
 <button type="button" id="twSearchTrigger" class="tw-search-trigger" aria-label="Search Mathside tools" aria-haspopup="dialog" aria-controls="twSearchDialog"><img class="pm-topbar-search-icon" src="assets/teacher-pixelmatch/icons/gray/search.png" alt="" aria-hidden="true"><span>Search classes, activities, students...</span><kbd>Ctrl K</kbd></button>
-<button aria-label="Open notifications" class="v10-notification-button" id="teacherNotificationBtn" title="Notifications" type="button"><img class="pm-topbar-bell" src="assets/teacher-pixelmatch/icons/charcoal/09-notifications.png" alt="" aria-hidden="true"><span hidden="" id="teacherNotificationBadge">0</span></button><button class="tw-topbar-profile pm-account-trigger" type="button" id="pmAccountToggle" aria-label="Open teacher account menu" aria-expanded="false"><span class="tw-profile-avatar" aria-hidden="true">T</span><span class="pm-account-text"><b id="twProfileName">Teacher</b><small>Teacher</small></span><img class="pm-account-chevron" alt="" aria-hidden="true" src="assets/teacher-pixelmatch/icons/gray/chevron.png"></button><div class="pm-account-menu" id="pmAccountMenu" hidden><p id="pmAccountName">Teacher account</p><button type="button" id="pmAccountNotifications">Notifications</button><button type="button" id="pmAccountSignout">Sign out</button></div>
+<button aria-label="Open notifications" class="v10-notification-button" id="teacherNotificationBtn" title="Notifications" type="button"><img class="pm-topbar-bell" src="assets/teacher-pixelmatch/icons/charcoal/09-notifications.png" alt="" aria-hidden="true"><span hidden="" id="teacherNotificationBadge">0</span></button><button class="tw-topbar-profile pm-account-trigger" type="button" id="pmAccountToggle" aria-label="Open teacher account menu" aria-expanded="false"><span id="teacherPhotoFace" aria-hidden="true">T</span><span class="pm-account-text"><b id="twProfileName">Teacher</b><small>Teacher</small></span><img class="pm-account-chevron" alt="" aria-hidden="true" src="assets/teacher-pixelmatch/icons/gray/chevron.png"></button><div class="pm-account-menu" id="pmAccountMenu" hidden><p id="pmAccountName">Teacher account</p><button type="button" id="teacherPhoto" aria-haspopup="dialog">Edit profile picture</button><button type="button" id="pmAccountNotifications">Notifications</button><button type="button" id="pmAccountSignout">Sign out</button></div>
 </header>
 <main class="workspace-content">
 <section class="app-view active tw-dashboard pm-dashboard" id="view-dashboard" aria-label="Teacher dashboard">
@@ -410,7 +411,7 @@
     <section id="nbAccount" hidden>
       <div class="nb-cols nb-profile">
         <article class="nb-card nb-identity">
-          <span id="studentAccountInitials"></span><h2 id="studentAccountName"></h2>
+          <button id="studentPhoto" class="mp-trigger" type="button" aria-haspopup="dialog" aria-label="Edit profile picture" title="Edit profile picture"><span id="studentAccountInitials"></span><span class="mp-camera" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg></span></button><h2 id="studentAccountName"></h2>
           <span class="nb-tag" id="nbAccountRole">Student</span>
 
           <button class="nb-outline" id="studentSignout" type="button">Sign out</button>
@@ -1103,7 +1104,8 @@
 <script src="js/question-tools.js?v=1.2-per-question-choice-order"></script>
 
 <script src="js/student-notebook.js?v=68"></script>
-<script src="js/app.js?v=69"></script>
+<script src="js/app.js?v=70"></script>
+<script src="js/profile-photo.js?v=70"></script>
 <dialog id="ctCreateOverlay" class="ct-create-overlay" aria-labelledby="ctCreateTitle"><section class="ct-create-modal"><button id="ctCreateClose" type="button" class="ct-create-x" aria-label="Close">&times;</button><div class="ct-create-icon">+</div><h2 id="ctCreateTitle">Create New Competency</h2><p>Enter the name of the learning competency.</p><form id="ctCreateForm"><label for="ctCreateName">Competency name</label><input id="ctCreateName" maxlength="180" autocomplete="off" placeholder="e.g., Simplifying Radical Expressions" required><div id="ctCreateError" class="ct-create-error" role="alert" hidden></div><div class="ct-create-actions"><button id="ctCreateCancel" type="button" class="ct-create-cancel">Cancel</button><button id="ctCreateSubmit" type="submit" class="ct-create-submit">Add Competency</button></div></form></section></dialog>
 <dialog id="ctDeleteDialog" class="ct-delete-dialog" aria-labelledby="ctDeleteTitle" aria-describedby="ctDeleteDescription">
   <section class="ct-delete-card">
@@ -1131,10 +1133,10 @@
 <script src="js/teacher-class-designs-v44.js?v=45.0"></script>
 <script src="js/teacher-create-theme-v46.js?v=46.0"></script>
 <script src="js/teacher-pixelmatch-v27.js?v=44.0"></script>
-<script src="js/teacher-live-submissions-v30.js?v=39.0"></script>
+<script src="js/teacher-live-submissions-v30.js?v=70"></script>
 <script src="js/teacher-classes-design-a-v32.js?v=44.0"></script>
 <script src="js/teacher-activities-design-b-v35.js?v=40.0"></script>
-<script src="js/teacher-submissions-v39.js?v=39.0"></script>
+<script src="js/teacher-submissions-v39.js?v=70"></script>
 <script src="js/scientific-calculator.js?v=65"></script>
 <script src="js/answer-workspace.js?v=67"></script>
 <script src="js/student-popups.js?v=68"></script>

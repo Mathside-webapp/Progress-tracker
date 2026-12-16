@@ -1,0 +1,370 @@
+/* Profile buttons and submission portraits */
+#studentApp #studentPhoto {
+  display: grid !important;
+  place-items: center;
+  position: relative;
+  flex: none;
+  min-width: 0;
+  min-height: 0;
+  background: none !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  padding: 0 !important;
+  border-radius: 50%;
+  overflow: visible;
+  cursor: pointer;
+  line-height: 1;
+}
+#teacherApp #teacherPhoto {
+  min-height: 40px;
+  color: #983e07;
+  font-weight: 650;
+}
+@media (max-width: 900px) {
+  #teacherApp #teacherPhotoFace {
+    width: 34px;
+    height: 34px;
+  }
+}
+#teacherPhotoFace,
+.mp-face,
+#mpInitials {
+  background: #ffecd9;
+  color: #853b0d;
+  border-radius: 50%;
+  font-weight: 750;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  font-size: 14px;
+}
+#teacherPhotoFace,
+#studentAccountInitials,
+#nbUserIcon,
+.mp-face {
+  position: relative;
+  overflow: hidden;
+  flex: none;
+}
+[data-photo] img.mp-image {
+  display: block !important;
+  position: absolute !important;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  margin: 0 !important;
+  object-fit: cover !important;
+  border-radius: 50%;
+  max-width: none !important;
+  pointer-events: none;
+}
+.mp-trigger .mp-camera {
+  position: absolute;
+  bottom: -1px;
+  right: 0;
+  display: grid;
+  place-items: center;
+  background: #df5704;
+  color: white;
+  border: 2px solid white;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px #6d26002b;
+}
+.mp-trigger .mp-camera svg,
+#mpEditor svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+#teacherApp #view-submissions .mp-face,
+#reviewSubmissionStudentName .mp-face {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+#teacherApp #view-submissions .ms39-entry-copy strong {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.28;
+}
+#teacherApp #view-submissions .ms39-open {
+  gap: 7px;
+}
+#teacherApp #view-submissions .ms39-selection {
+  width: 13px;
+  height: 13px;
+}
+#reviewSubmissionStudentName {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 420px) {
+  #teacherApp #view-submissions .ms39-open {
+    gap: 5px;
+    padding-left: 6px;
+  }
+  #teacherApp #view-submissions .mp-face {
+    width: 30px;
+    height: 30px;
+    font-size: 11px;
+  }
+}
+/* Native dialog keeps focus and touch interactions on the editor. */
+html:has(#mpEditor[open]),
+body:has(#mpEditor[open]) {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+#mpEditor {
+  width: min(416px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100vh - 28px);
+  max-height: calc(100dvh - 28px);
+  margin: auto;
+  padding: 0;
+  background: #fffdfb;
+  color: #2c201c;
+  border: none;
+  border-radius: 24px;
+  box-shadow: 0 20px 80px #30190940;
+  font:
+    500 14px/1.4 system-ui,
+    sans-serif;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#mpEditor[open] {
+  display: block;
+  animation: mp-in 0.18s ease-out;
+}
+#mpEditor::backdrop {
+  background: rgba(38, 22, 13, 0.56);
+  backdrop-filter: blur(4px);
+}
+#mpEditor * {
+  box-sizing: border-box;
+}
+#mpEditor [hidden] {
+  display: none !important;
+}
+#mpEditor header,
+#mpEditor footer,
+#mpEditor .mp-row,
+#mpEditor .mp-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: center;
+}
+#mpEditor header {
+  justify-content: space-between;
+  padding: 14px 16px 10px 22px;
+}
+#mpEditor h2 {
+  margin: 0;
+  letter-spacing: -0.6px;
+  font:
+    750 21px/1.2 system-ui,
+    sans-serif;
+  color: #291d18;
+}
+#mpEditor button {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 13px;
+  background: white;
+  color: #3d302b;
+  min-height: 42px;
+  border: 1px solid #e9dfd9;
+  font:
+    650 14px/1.2 system-ui,
+    sans-serif;
+  padding: 9px 12px;
+  box-shadow: 0 2px 4px #48280e08;
+}
+#mpEditor button:disabled {
+  opacity: 0.46;
+  cursor: default;
+}
+#mpEditor button:enabled:hover {
+  background: #fff3e8;
+}
+#mpEditor button:enabled:active {
+  transform: scale(0.97);
+}
+#mpEditor :focus-visible,
+.mp-trigger:focus-visible {
+  outline: 3px solid #db5700;
+  outline-offset: 2px;
+}
+#mpEditor .mp-body {
+  padding: 0 22px 16px;
+}
+#mpEditor .mp-stage {
+  width: min(100%, 318px, 44vh);
+  width: min(100%, 318px, 44dvh);
+  min-width: min(100%, 192px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  margin: 0 auto;
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #ffefe2;
+}
+#mpEditor .mp-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 100vmax rgba(32, 18, 8, 0.55),
+    inset 0 0 0 2px white;
+}
+#mpCrop {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+#mpCrop:active {
+  cursor: grabbing;
+}
+#mpEditor .mp-stage:focus-within {
+  outline: 3px solid #df5704;
+  outline-offset: 3px;
+}
+#mpEditor.mp-empty .mp-stage {
+  width: 152px;
+  min-width: 0;
+  border-radius: 50%;
+  box-shadow: 0 5px 17px #8d4b1815;
+  margin-block: 12px 18px;
+}
+#mpInitials {
+  font-size: 44px;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(155deg, #fff4e5, #ffd5b0);
+}
+#mpEditor p {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: #695a51;
+  text-align: center;
+}
+#mpEditor .mp-tools {
+  margin-top: 10px;
+  gap: 6px;
+}
+#mpEditor header button,
+#mpEditor .mp-tools button {
+  padding: 0;
+  width: 42px;
+  min-height: 42px;
+  border: 0;
+  box-shadow: none;
+  background: #f7f2ee;
+}
+#mpZoom {
+  min-width: 49px;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+#mpEditor i {
+  height: 20px;
+  width: 1px;
+  background: #e5d8cf;
+  margin: 0 5px;
+}
+#mpEditor .mp-row {
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+#mpEditor [data-mp="pick"] {
+  flex: auto;
+  color: #973900;
+  background: #fff0df;
+  border-color: #ffdbb6;
+}
+#mpEditor [data-mp="remove"] {
+  color: #ad2936;
+}
+#mpEditor footer {
+  border-top: 1px solid #f1e8e2;
+  padding: 15px 22px 19px;
+}
+#mpEditor footer button {
+  flex: 1;
+  min-width: 0;
+}
+#mpEditor [data-mp="save"] {
+  flex: 1.35;
+  background: linear-gradient(#ee720d, #cc4c00);
+  border: 0;
+  color: white;
+  box-shadow: 0 3px 8px #cf5a0029;
+}
+#mpEditor #mpStatus:empty {
+  display: none;
+}
+#mpEditor #mpStatus.mp-error {
+  color: #ad2936;
+}
+@keyframes mp-in {
+  from {
+    transform: translateY(9px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@media (max-width: 370px), (max-height: 650px) {
+  #mpEditor header {
+    padding: 8px 12px 8px 16px;
+  }
+  #mpEditor .mp-body {
+    padding: 0 12px 10px;
+  }
+  #mpEditor footer {
+    padding: 10px 12px;
+  }
+  #mpEditor .mp-tools,
+  #mpEditor .mp-row,
+  #mpEditor p {
+    margin-top: 8px;
+  }
+  #mpEditor button {
+    padding: 8px;
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #mpEditor[open] {
+    animation: none;
+  }
+}
