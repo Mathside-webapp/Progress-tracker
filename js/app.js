@@ -180,16 +180,7 @@ function studentAnswerLatex(value = '') {
 
 function updateStudentAnswerPreview(input) {
   if (!input?.matches?.('#answerQuestions input[name^="answer_"]')) return;
-  const wrap = input.closest('.student-math-answer-wrap');
-  const preview = wrap?.querySelector('[data-student-answer-preview]');
-  const screen = preview?.querySelector('[data-student-answer-screen]');
-  if (!preview || !screen) return;
-  const latex = studentAnswerLatex(input.value);
-  preview.hidden = false;
-  preview.classList.toggle('is-empty', !latex);
-  screen.innerHTML = latex
-    ? richMath(`\\(${latex}\\)`)
-    : '<span class="student-answer-screen-placeholder">Your answer will appear here</span>';
+  window.MathsideAnswers?.syncAnswer(input);
 }
 
 function richStudentAnswer(value = '') {
@@ -220,14 +211,15 @@ function unansweredStudentQuestionIndexes() {
 function refreshStudentAnswerProgress() {
   if (!activeStudentAssignment) return;
   const total = questionsFor(activeStudentAssignment.id).length;
-  const unanswered = unansweredStudentQuestionIndexes().length;
+  const missing = unansweredStudentQuestionIndexes();
+  const unanswered = missing.length;
   const answered = total - unanswered;
   const count = $('#studentAnsweredCount');
   const hint = $('#studentUnansweredHint');
   const bar = $('#studentAnswerProgressBar');
   const fill = $('#studentAnswerProgressFill');
   if (count) count.textContent = `${answered} of ${total} answered`;
-  if (hint) hint.textContent = unanswered ? `${unanswered} remaining` : 'All questions answered';
+  if (hint) hint.textContent = (total ? Math.round(100 * answered / total) : 0) + '%';
   if (bar) {
     bar.setAttribute('aria-valuemax', String(total));
     bar.setAttribute('aria-valuenow', String(answered));
@@ -235,7 +227,7 @@ function refreshStudentAnswerProgress() {
   if (fill) fill.style.width = `${total ? (100 * answered / total) : 0}%`;
   if (!unanswered) $('#answerQuestions')?.classList.remove('mathside-show-unanswered');
   const cards = $$('#answerQuestions .answer-question');
-  const missingSet = new Set(unansweredStudentQuestionIndexes());
+  const missingSet = new Set(missing);
   cards.forEach((card, index) => card.classList.toggle('mathside-question-unanswered', missingSet.has(index)));
 }
 
@@ -3995,22 +3987,11 @@ document.addEventListener('click', event => {
   const displayedQuestions = window.MathsideQuestionTools?.studentQuestionOrder(
     questionsFor(assignment.id), assignment.id, state.user?.id, Boolean(assignment.shuffle_questions)
   ) || questionsFor(assignment.id);
-  $('#answerQuestions').innerHTML = displayedQuestions.map((q,i) => {
-    if (q.question_type === 'mcq') {
-      // Choices stay attached to this question ID. Only their DISPLAY order
-      // changes; radio values and saved answers remain the original option text.
-      // This preserves question_id -> answer -> answer-key grading integrity.
-      const options = window.MathsideQuestionTools?.studentOptionOrder(
-        q, assignment.id, state.user?.id
-      ) || (Array.isArray(q.options) ? q.options.slice() : []);
-      return `<article class="answer-question" data-question-id="${esc(q.id)}"><h3 class="math-content">${i+1}. ${richMath(q.question_text)}</h3>${options.map((opt, optionIndex) => `<label class="mathside-student-choice"><input type="radio" name="answer_${q.id}" value="${esc(opt)}"><span class="mathside-student-choice-letter" aria-hidden="true">${String.fromCharCode(65 + optionIndex)}.</span><span class="math-content">${richMath(opt)}</span></label>`).join('')}</article>`;
-    }
-    return `<article class="answer-question" data-question-id="${esc(q.id)}"><h3 class="math-content">${i+1}. ${richMath(q.question_text)}</h3><div class="student-math-answer-wrap student-math-answer-only"><div class="student-answer-input-stack"><input type="hidden" name="answer_${q.id}" value=""><div class="student-answer-rendered-preview is-empty" data-student-answer-preview><span>Your answer</span><div class="student-answer-screen" data-student-answer-screen aria-live="polite"><span class="student-answer-screen-placeholder">Your answer will appear here</span></div></div></div><button type="button" class="math-keyboard-btn student-answer-keyboard-btn" data-math-keyboard data-math-label="Your answer for question ${i+1}">∑ Math Keyboard</button></div></article>`;
-  }).join('');
+  window.MathsideAnswers.activity(assignment, displayedQuestions);
   $('#studentSolutionImage').value = '';
   $('#answerQuestions').classList.remove('mathside-show-unanswered');
   const photoRequired = assignment.require_solution_photo !== false;
-  $('#studentSolutionImage').required = photoRequired;
+  $('#studentSolutionImage').setAttribute('aria-required', String(photoRequired));
   $('#studentSolutionRequirement').textContent = photoRequired ? 'Required' : 'Optional';
   $('#studentSolutionHelp').textContent = photoRequired
     ? 'Choose one or more clear photos of your written solution before submitting.'
@@ -4060,7 +4041,7 @@ $('#answerForm').addEventListener('submit', async event => {
     refreshStudentAnswerProgress();
     const proceed = await confirmStudentIncomplete(unanswered, qs.length);
     if (!proceed) {
-      $$('#answerQuestions .answer-question')[unanswered[0]]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      window.MathsideAnswers.question(unanswered[0]);
       return;
     }
   }

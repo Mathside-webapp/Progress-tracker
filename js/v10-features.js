@@ -211,7 +211,7 @@
     const map = new Map((Array.isArray(answers) ? answers : []).map(row => [row.question_id, row.answer ?? '']));
     questionsFor(assignment.id).forEach(q => {
       const value = map.get(q.id);
-      if (value == null) return;
+      if (value == null || window.MathsideAnswers?.edited(q.id)) return;
       if (q.question_type === 'mcq') {
         const options = [...document.querySelectorAll(`input[name="answer_${q.id}"]`)];
         const match = options.find(input => input.value === value);
@@ -260,6 +260,7 @@
       .eq('student_id', currentUserId())
       .eq('assignment_id', assignment.id)
       .maybeSingle();
+    if (activeStudentAssignment?.id !== assignment.id) return;
     if (!error && data?.answers) {
       applyDraftAnswers(assignment, data.answers);
       if (status) status.textContent = `Draft restored from ${formatDateTime(data.updated_at)}.`;

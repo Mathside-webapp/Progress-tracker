@@ -1,374 +1,963 @@
-#studentApp .ms-tool-dashboard {
+/* Answer dialogs share the same page lock on phones and desktops. */
+html.aw-locked {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+html.aw-locked body {
+  position: fixed !important;
+  inset: var(--aw-top) 0 auto 0 !important;
+  width: 100%;
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+dialog.aw {
+  --accent: #c34d07;
+  --primary: #e9650a;
+  --peach: #ffead8;
+  --soft: #fff5ec;
+  --line: #e9d9cb;
+  --grad: linear-gradient(116deg, #eb761c, #d3570a 75%, #dc5c10);
+  --room: calc(100vh - 32px);
+  --room: calc(100dvh - max(24px, env(safe-area-inset-top) + env(safe-area-inset-bottom) + 18px));
+  background: none;
+  color: #251e20;
+  border: 0;
+  inset: 0;
+  margin: auto;
+  max-width: none;
+  max-height: var(--room);
+  padding: 0;
+  width: min(620px, calc(100vw - 24px));
+  overflow: visible;
+  outline: none;
+  overscroll-behavior: contain;
+  font:
+    500 15px/1.45 PortalInter,
+    system-ui,
+    sans-serif;
+  letter-spacing: normal;
+}
+dialog.aw-pt {
+  --accent: #7137a1;
+  --primary: #8046b4;
+  --peach: #eee4fa;
+  --soft: #f7f2fe;
+  --line: #e0d4eb;
+  --grad: linear-gradient(125deg, #9357bf, #7139a5);
+}
+dialog.aw::backdrop {
+  background: rgba(25, 18, 24, 0.59);
+  backdrop-filter: blur(2px);
+}
+dialog.aw[open] {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 14px 0 18px;
-  padding: 14px 16px;
-  background: #fff0df;
-  border: 1px solid #f3cfa9;
-  border-radius: 14px;
-  box-shadow: 0 4px 12px #8f481411;
-  color: #783e16;
+  gap: 14px;
 }
-#studentApp .ms-tool-dashboard strong {
-  display: block;
-  font-weight: 750;
-  font-size: 15px;
-  color: #7d3b12;
+.aw * {
+  box-sizing: border-box;
+  min-width: 0;
 }
-#studentApp .ms-tool-dashboard small {
-  display: block;
-  font-size: 12px;
-  margin-top: 3px;
-  color: #825d42;
+.aw [hidden] {
+  display: none !important;
 }
-#studentApp a.ms-tool-main-link {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 10px 16px;
-  border-radius: 10px;
-  background: #bd5518;
-  color: #fff;
-  text-decoration: none;
-  font: 700 13px system-ui;
-  box-shadow: 0 3px 8px #aa571b26;
-}
-#studentApp a.ms-tool-main-link:focus-visible {
-  outline: 3px solid #87431b;
-  outline-offset: 3px;
-}
-#studentApp a.ms-tool-main-link svg {
+.aw svg {
   width: 20px;
   height: 20px;
   flex: none;
-  stroke: currentColor;
+  display: block;
   fill: none;
-  stroke-width: 1.8;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-@media (max-width: 600px) {
-  #studentApp .ms-tool-dashboard {
-    padding: 10px;
-    gap: 8px;
-    margin: 10px 0 14px;
-  }
-  #studentApp a.ms-tool-main-link {
-    padding: 9px 11px;
-  }
-  #studentApp .ms-tool-dashboard small {
-    font-size: 11px;
-  }
+.aw button {
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+  border: 0;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  touch-action: manipulation;
+  transition:
+    background 0.14s,
+    box-shadow 0.14s;
 }
-
-/* Keep both controls within reach while the keypad scrolls. */
-#mathKeyboardModal .math-keyboard-box {
-  padding-top: 0;
-  scroll-padding-top: 72px;
+.aw button:disabled {
+  opacity: 0.46;
+  cursor: default;
 }
-#mathKeyboardModal .ms-keyboard-header {
-  position: sticky;
-  top: 0;
-  z-index: 10;
+.aw button:focus-visible,
+.aw label:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.aw button:not(:disabled):active {
+  filter: brightness(0.93);
+}
+.aw-main {
+  background: var(--grad);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  max-height: var(--room);
+  border-radius: 23px;
+  overflow: hidden;
+  box-shadow:
+    0 16px 54px #1d0d1a4a,
+    0 3px 9px #30121b24;
+}
+.aw-header {
+  color: white;
+  flex: none;
+  padding: 17px 21px 24px;
+  max-height: calc(var(--room) * 0.32);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.aw-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.aw-mark {
+  border-radius: 50%;
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  background: #ffffff38;
+  flex: none;
+}
+.aw-mark svg {
+  width: 24px;
+  height: 24px;
+}
+.aw-titles {
+  flex: 1;
+  overflow: auto;
+  max-height: 14dvh;
+  overflow-wrap: anywhere;
+}
+.aw .aw-kind {
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.3;
+  display: block;
+  margin: 0 0 3px;
+  color: white;
+}
+.aw .aw-titles h2,
+.aw #answerAssignmentTitle {
+  font:
+    750 19px/1.28 PortalJakarta,
+    PortalInter,
+    system-ui,
+    sans-serif !important;
+  letter-spacing: -0.3px !important;
+  margin: 0;
+  color: white;
+  overflow-wrap: anywhere;
+}
+#awPtDue {
+  font-size: 13px;
+  margin-top: 6px;
+}
+.aw .aw-x,
+.aw .aw-btn,
+.aw .aw-switch {
+  height: 40px;
+  min-width: 40px;
+  border-radius: 12px;
+  flex: none;
+}
+.aw .aw-x svg {
+  height: 23px;
+  width: 23px;
+  stroke-width: 2.3;
+}
+.aw-header .aw-x {
+  margin: -5px -8px 0 0;
+}
+.aw .aw-quick {
+  margin-top: -4px;
+  background: #ffffff27;
+}
+.aw .aw-quick:hover,
+.aw-header .aw-x:hover {
+  background: #fff4;
+}
+#answerModal .mathside-answer-progress {
+  background: none;
+  position: static;
+  padding: 0;
+  margin: 14px 0 0;
+}
+#answerModal .mathside-answer-progress-caption,
+#answerModal .mathside-answer-progress-caption strong {
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+}
+#answerModal .mathside-answer-progress-track {
+  height: 9px;
+  background: #ffffff75;
+}
+#answerModal .mathside-answer-progress-track > span {
+  background: white;
+}
+.aw-scroll {
+  background: #fffcfa;
+  overflow: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+  scroll-padding-block: 14px;
+  -webkit-overflow-scrolling: touch;
+  margin-top: -10px;
+  border-radius: 18px 18px 0 0;
+  padding: 17px 22px 21px;
+  overflow-wrap: anywhere;
+}
+.aw-pt .aw-scroll {
+  background: #fdfbff;
+}
+.aw .aw-scroll p {
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  color: #392f33;
+  margin: 0;
+}
+.aw #answerInstructions:not(:empty) {
+  margin-bottom: 12px;
+  padding: 10px 13px;
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 10px;
+}
+.aw #studentAssignmentImage:not([hidden]) {
+  width: 100%;
+  max-height: 220px;
+  object-fit: contain;
+  margin: 0 0 10px;
+}
+#answerModal #answerQuestions .answer-question {
+  background: transparent;
+  margin: 0;
+  box-shadow: none;
+  border: 0;
+  padding: 0;
+}
+.aw .aw-meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
-  padding: 12px 0 8px;
-  background: inherit;
+  border-radius: 11px;
+  background: linear-gradient(90deg, #ffe4c8, #fff2e6);
+  font-size: 13px;
+  padding: 7px 12px;
+  color: #392317;
 }
-#mathKeyboardModal .ms-keyboard-header .eyebrow {
-  margin: 0;
+.aw-meta b {
+  font-size: 14px;
+  font-weight: 750;
+  color: #74310e;
 }
-#mathKeyboardModal .ms-keyboard-actions {
+.aw-prompt {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-left: auto;
+  gap: 4px;
+  align-items: flex-start;
+  margin: 9px 0 6px;
+  justify-content: space-between;
+}
+#answerModal #answerQuestions .answer-question h3 {
+  font-weight: 540;
+  letter-spacing: normal;
+  font-size: 16px;
+  line-height: 1.5;
+  margin: 5px 0;
+  color: #271f1d;
+  overflow-wrap: anywhere;
+}
+.aw button[data-aw="mark"] {
+  width: 36px;
+  height: 36px;
+  color: var(--accent);
+  margin-right: -6px;
   flex: none;
 }
-#mathKeyboardModal .ms-keyboard-actions button {
-  display: grid;
-  place-items: center;
-  position: static;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  margin: 0;
-  border-radius: 50%;
-  cursor: pointer;
-  font-size: 25px;
+.aw button[data-aw="mark"][aria-pressed="true"] svg {
+  fill: var(--primary);
 }
-#mathKeyboardModal #mathKeyboardToolboxBtn {
-  background: #c34f0b;
-  color: #fff;
-  border: 1px solid #b3480a;
-  box-shadow: 0 3px 8px #ae4a172b;
-  transition:
-    background 0.2s,
-    transform 0.2s;
+.aw .aw-expression {
+  background: var(--soft);
+  border-radius: 12px;
+  text-align: center;
+  font-size: 24px;
+  padding: 11px;
+  margin: 5px 0 14px;
+  overflow: auto;
 }
-#mathKeyboardModal #mathKeyboardToolboxBtn[aria-expanded="true"] {
-  background: #803308;
-  transform: scale(1.04);
+.aw .inline-math {
+  font-size: 1.07em;
+  max-width: 100%;
+  overflow-x: auto;
+  vertical-align: middle;
 }
-#mathKeyboardModal #mathKeyboardToolboxBtn:active {
-  transform: scale(0.93);
+.aw .aw-expression .inline-math {
+  font-size: 1.08em;
+  display: block;
 }
-#mathKeyboardModal #mathKeyboardToolboxBtn:focus-visible {
-  outline: 2px solid #b34f13;
-  outline-offset: 3px;
-}
-#mathKeyboardToolboxBtn svg {
-  width: 24px;
-  height: 24px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-}
-#answerQuestions .ms-answer-tools {
+.aw .aw-label {
   display: flex;
-  gap: 8px;
-  align-items: stretch;
-  margin-top: 7px;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 720;
+  color: #231c1b;
 }
-#answerQuestions .ms-answer-tools button {
-  margin: 0 !important;
-  min-height: 44px !important;
-  flex: 1;
-  min-width: 0;
-  padding: 8px 4px;
-  font-size: 12px;
+.aw .aw-label svg {
+  color: var(--accent);
+}
+.aw .aw-editor,
+.aw #awText {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 56px;
+  overflow: auto;
+  background: white;
+  border: 1.7px solid #e2782a;
+  border-radius: 12px;
+  color: #251e20;
+  font:
+    500 21px/1.3 PortalInter,
+    sans-serif;
+  box-shadow: inset 0 1px 3px #71340f0c;
+  margin: 0;
+  padding: 7px 10px;
+  scroll-margin: 10px;
+  --caret-color: #c04a00;
+}
+.aw .aw-editor::part(virtual-keyboard-toggle),
+.aw .aw-editor::part(menu-toggle) {
+  display: none;
+}
+.aw .aw-editor:focus-within,
+.aw #awText:focus {
+  outline: 0;
+  box-shadow: 0 0 0 3px var(--peach);
+  border-color: var(--accent);
+}
+.aw #awText {
+  font-size: 16px;
+  line-height: 1.45;
+  border-color: #c8b7d9;
+  padding: 12px;
+  resize: vertical;
+}
+#answerModal #answerQuestions .answer-question label.mathside-student-choice {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  min-height: 50px;
+  padding: 8px 13px;
+  margin: 8px 0;
+  background: #f8f7fa;
+  border: 1.35px solid #dbd7dc;
+  border-radius: 13px;
+  font-size: 16px;
+  font-weight: 500;
+}
+#answerModal #answerQuestions .answer-question label.mathside-student-choice:has(:checked) {
+  background: #ffe6cc;
+  border-color: #eb7414;
+  box-shadow: inset 0 0 0 0.6px #eb7414;
+}
+#answerQuestions .answer-question .mathside-student-choice-letter {
+  font-weight: 720;
+  min-width: 18px;
+  flex: 0 0 18px;
+  color: inherit;
+}
+#answerQuestions .mathside-student-choice .inline-math {
+  font-size: 1.17em;
+}
+#answerQuestions .mathside-student-choice input[type="radio"] {
+  accent-color: #eb6909;
+}
+.aw-nav,
+.aw-confirm,
+.aw-pickers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+.aw-nav button,
+.aw-confirm button,
+.aw-pickers button,
+.aw .aw-review-btn,
+.aw [data-copy] {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 10px;
+  border: 1px solid #dfd8d3;
+  border-radius: 13px;
+  font-size: 14px;
+  font-weight: 690;
+  background: #fff;
+  line-height: 1.3;
+  box-shadow: 0 2px 4px #30121b0a;
   white-space: normal;
+  overflow-wrap: anywhere;
 }
-#answerQuestions .ms-answer-tools [data-scientific] {
-  background: #bd4d0c;
+.aw .aw-primary,
+.aw-pt .aw-review-btn {
+  background: var(--grad);
   color: white;
-  border-color: #ad450a;
+  border-color: transparent;
+  box-shadow: 0 3px 6px #70340018;
 }
-@media (max-width: 440px) {
-  #mathKeyboardModal .ms-keyboard-header .eyebrow {
-    font-size: 10px;
-    letter-spacing: 0.06em;
+.aw .aw-review-btn,
+.aw [data-copy] {
+  margin: 12px 0 0;
+  border: 0;
+  background: var(--peach);
+  color: var(--accent);
+  min-height: 41px;
+}
+.aw-pt .aw-review-btn {
+  background: var(--grad);
+  color: #fff;
+  margin-top: 16px;
+}
+.aw small,
+.aw #studentDraftStatus {
+  font-size: 12px;
+  line-height: 1.4;
+  color: #716670;
+  font-weight: 500;
+}
+.aw #studentDraftStatus:not(:empty) {
+  margin: 9px 0 0;
+}
+.aw .aw-files {
+  border-top: 1px solid var(--line);
+  position: relative;
+  margin: 16px 0 0;
+  padding-top: 14px;
+}
+.aw .aw-files small {
+  display: block;
+  margin-top: 5px;
+}
+.aw .aw-files .aw-label small {
+  font-size: 12px;
+  color: var(--accent);
+  margin: 0;
+  font-weight: 650;
+}
+.aw .aw-pickers {
+  margin: 7px 0 0;
+  gap: 8px;
+}
+.aw .aw-pickers button {
+  background: var(--soft);
+  border: 1px dashed #cda88d;
+  color: #673513;
+  font-size: 13px;
+  padding: 9px 5px;
+  gap: 6px;
+}
+.aw-pt .aw-pickers button {
+  border: 1px solid #e7daf4;
+  color: var(--accent);
+  background: var(--peach);
+}
+.aw .aw-input-file {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  opacity: 0;
+  padding: 0;
+  border: 0;
+}
+.aw-list > div {
+  display: flex;
+  gap: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: white;
+  align-items: center;
+  padding: 9px;
+  margin-top: 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.aw-list img {
+  width: 53px;
+  height: 53px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex: none;
+}
+.aw-list button {
+  color: #b82c09;
+  margin-left: auto;
+  min-width: 39px;
+  height: 40px;
+  border-radius: 10px;
+  background: #fff1ec;
+}
+.aw-reviewing :is(.aw-material, #answerQuestions, .aw-nav, .aw-written, .aw-quick) {
+  display: none !important;
+}
+.aw .aw-review h3 {
+  font:
+    700 18px PortalInter,
+    system-ui;
+  margin: 0 0 12px;
+}
+.aw-review button {
+  display: flex;
+  width: 100%;
+  text-align: left;
+  border-radius: 11px;
+  padding: 10px 12px;
+  margin: 6px 0;
+  background: white;
+  gap: 10px;
+  border: 1px solid var(--line);
+  font-size: 15px;
+}
+.aw-review button span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.aw-review button b,
+.aw-review svg {
+  color: var(--accent);
+}
+.aw-review button:hover {
+  background: var(--soft);
+}
+.aw .aw-instructions {
+  border-radius: 14px;
+  background: #f0e9fb;
+  padding: 13px 15px;
+}
+.aw .aw-instructions .aw-label {
+  margin-bottom: 5px;
+}
+.aw .aw-written {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.aw .aw-tools {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  margin: 6px 0;
+}
+.aw .aw-tools small {
+  margin-left: auto;
+}
+.aw .aw-tools .aw-btn {
+  background: #ede5f7;
+  color: #4a3165;
+  width: 50px;
+}
+.aw .aw-tools [data-aw="calc"] {
+  color: #bc4a03;
+  background: #ffead8;
+}
+.aw #performanceStudentMeta {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.aw #performanceStudentMeta .meta-chip {
+  color: #663f84;
+  background: #f1eafa;
+  border: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.aw #performanceStudentMeta .meta-chip:nth-child(2),
+.aw #performanceStudentMeta .meta-chip:nth-child(4) {
+  display: none;
+}
+.aw #performanceStudentRubric > p.muted:only-child {
+  display: none;
+}
+.aw #performanceSubmitForm {
+  display: block;
+  margin: 12px 0 0;
+}
+.aw #performanceStudentPictures img {
+  max-width: 100%;
+}
+.aw .aw-sheet {
+  flex: none;
+  width: 390px;
+  max-height: var(--room);
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow:
+    0 -3px 22px #48200e28,
+    0 6px 38px #1d17252e;
+  border-radius: 22px;
+  background: #fffdfd;
+  padding: 0 14px 14px;
+  animation: aw-reveal 0.2s ease-out;
+}
+.aw .aw-sheet-head {
+  display: flex;
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  background: #fffdfd;
+  min-height: 51px;
+  padding-top: 3px;
+}
+.aw .aw-grip {
+  display: none;
+}
+.aw .aw-cursor {
+  display: flex;
+  margin-right: auto;
+  gap: 5px;
+}
+.aw .aw-cursor button {
+  width: 39px;
+  height: 34px;
+  background: #f1eef2;
+  border-radius: 10px;
+}
+.aw .aw-cursor button:hover {
+  background: var(--peach);
+}
+.aw .aw-switch {
+  background: linear-gradient(#fc8b20, #e26809);
+  color: white;
+  box-shadow: 0 3px 6px #c9581833;
+  border-radius: 10px;
+  min-width: 48px;
+  height: 34px;
+}
+.aw .aw-tabs,
+.aw .aw-buttons {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.aw .aw-tabs {
+  background: #f1eef2;
+  border-radius: 12px;
+  grid-template-columns: 1.28fr 1.14fr 1.2fr 0.68fr;
+  gap: 0;
+  padding: 3px;
+  margin-bottom: 9px;
+}
+.aw .aw-tabs button {
+  height: 34px;
+  font-size: 13px;
+  font-weight: 650;
+  border-radius: 10px;
+}
+.aw .aw-tabs [aria-pressed="true"] {
+  background: var(--grad);
+  color: white;
+  box-shadow: 0 2px 6px #c3510420;
+}
+.aw .aw-buttons button {
+  min-height: 42px;
+  font-weight: 600;
+  font-size: 17px;
+  background: linear-gradient(#fff, #faf9fb);
+  border: 1px solid #ded9df;
+  border-radius: 10px;
+  box-shadow: 0 2px 2px #493b4d14;
+}
+.aw .aw-buttons button:hover {
+  border-color: var(--primary);
+}
+.aw .aw-buttons .aw-primary {
+  color: white;
+  background: linear-gradient(#fa8618, #e76806);
+  border-color: transparent;
+}
+.aw .aw-buttons .aw-ac {
+  background: #ffead7;
+  color: #b64b0a;
+}
+.aw .aw-buttons[data-tab="Numbers"] {
+  grid-template-columns: repeat(60, minmax(0, 1fr));
+  column-gap: 0;
+  margin-inline: -3px;
+}
+.aw .aw-buttons[data-tab="Numbers"] button {
+  grid-column: span 15;
+  margin: 0 3px;
+  font-size: 21px;
+}
+.aw .aw-buttons[data-tab="Numbers"] button.aw-function {
+  grid-column: span 12;
+}
+.aw .aw-buttons[data-tab="Numbers"] button:nth-child(n + 18) {
+  grid-column: span 8;
+}
+.aw .aw-buttons[data-tab="Numbers"] button:nth-child(18),
+.aw .aw-buttons[data-tab="Numbers"] button:nth-child(24) {
+  grid-column: span 10;
+}
+.aw .aw-buttons[data-tab="ABC"] {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.aw .aw-buttons[data-tab="ABC"] button:nth-child(27) {
+  grid-column: span 2;
+  font-size: 13px;
+}
+.aw .aw-buttons .aw-function,
+.aw .aw-calc-keys button:nth-child(-n + 9) {
+  background: #f3f0f5;
+  border-color: transparent;
+  font-size: 16px;
+  box-shadow: none;
+}
+.aw .aw-display {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 2px 6px;
+  background: #f0edf2;
+  border-radius: 12px;
+  margin-bottom: 8px;
+  align-items: center;
+  padding: 7px 10px;
+}
+.aw .aw-display [data-angle] {
+  background: #dfdbe2;
+  border-radius: 7px;
+  font-size: 12px;
+  min-height: 31px;
+  padding: 0 7px;
+  font-weight: 750;
+}
+.aw .aw-display input {
+  font:
+    500 17px PortalInter,
+    system-ui;
+  color: #2b2227;
+  text-align: right;
+  width: 100%;
+  padding: 3px 1px;
+  box-shadow: none;
+  border: 0;
+  background: none;
+  min-height: 32px;
+  border-radius: 4px;
+}
+.aw .aw-display output {
+  grid-column: span 2;
+  font-weight: 750;
+  font-size: 23px;
+  line-height: 1.25;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.aw .aw-calc-keys button {
+  min-height: 39px;
+}
+.aw [data-copy] {
+  margin-top: 9px;
+  font-size: 13px;
+}
+@keyframes aw-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
   }
-  #studentApp .ms-tool-dashboard strong {
-    font-size: 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aw .aw-sheet {
+    animation: none;
+  }
+}
+@media (min-width: 901px) {
+  dialog.aw.aw-active {
+    width: min(1050px, calc(100vw - 40px));
+  }
+}
+@media (max-width: 900px) {
+  dialog.aw {
+    width: min(530px, calc(100vw - 22px));
+    --room: calc(100dvh - 28px);
+  }
+  dialog.aw[open] {
+    flex-direction: column;
+    gap: 0;
+  }
+  .aw .aw-main {
+    width: 100%;
+    flex: 0 1 auto;
+    min-height: 0;
+  }
+  .aw .aw-header {
+    padding: 14px 15px 23px;
+  }
+  .aw .aw-titles {
+    max-height: max(68px, 12dvh);
+  }
+  .aw .aw-heading {
+    gap: 8px;
+  }
+  .aw .aw-titles h2,
+  .aw #answerAssignmentTitle {
+    font-size: 16px !important;
+  }
+  .aw .aw-kind {
+    font-size: 12px;
+  }
+  .aw .aw-mark {
+    width: 38px;
+    height: 38px;
+  }
+  .aw .aw-scroll {
+    padding: 13px 15px 17px;
+  }
+  .aw .aw-sheet {
+    width: calc(100% + 12px);
+    max-height: 54dvh;
+    z-index: 3;
+    position: relative;
+    margin-top: -5px;
+    padding: 0 12px max(12px, env(safe-area-inset-bottom));
+  }
+  .aw .aw-sheet-head {
+    min-height: 53px;
+    padding-top: 8px;
+  }
+  .aw .aw-grip {
+    display: block;
+    position: absolute;
+    top: 7px;
+    left: 50%;
+    width: 39px;
+    height: 5px;
+    margin-left: -19px;
+    background: #a5a0b0;
+    border-radius: 10px;
+  }
+  .aw .aw-sheet .aw-buttons button {
+    min-height: clamp(35px, 5dvh, 44px);
+  }
+  .aw .aw-sheet .aw-calc-keys button {
+    min-height: clamp(33px, 4.16dvh, 40px);
+  }
+  .aw.aw-active .aw-header {
+    max-height: max(21dvh, 158px);
+  }
+  .aw.aw-active .aw-titles {
+    max-height: clamp(64px, 9dvh, 90px);
+  }
+  .aw.aw-active .aw-quick {
+    display: none;
+  }
+  .aw .aw-tabs button {
+    font-size: 12px;
+    min-height: 33px;
+  }
+  .aw .aw-nav,
+  .aw .aw-confirm {
+    margin-top: 15px;
+  }
+  .aw .aw-pickers button {
+    font-size: 12px;
+  }
+  .aw .aw-sheet .aw-calc-keys {
+    row-gap: 5px;
+  }
+}
+@media (max-height: 700px) and (max-width: 900px) {
+  .aw.aw-active .aw-header {
+    padding: 8px 12px 14px;
+    max-height: 17dvh;
+  }
+  .aw.aw-active .aw-mark,
+  .aw.aw-active .aw-kind,
+  .aw.aw-active #awPtDue {
+    display: none;
+  }
+  .aw.aw-active .aw-titles {
+    max-height: 42px;
+  }
+  .aw.aw-active .aw-header {
+    max-height: 112px;
+  }
+  .aw.aw-active .aw-heading {
+    align-items: center;
+  }
+  #answerModal.aw-active .mathside-answer-progress {
+    margin-top: 5px;
+  }
+  .aw.aw-active .aw-sheet {
+    max-height: 55dvh;
+  }
+  .aw .aw-sheet .aw-buttons {
+    row-gap: 4px;
+  }
+  .aw .aw-sheet .aw-buttons button {
+    min-height: 34px;
+  }
+  .aw .aw-sheet .aw-sheet-head {
+    min-height: 44px;
   }
 }
 @media (max-width: 360px) {
-  #mathKeyboardModal .ms-keyboard-header .eyebrow {
+  .aw .aw-mark {
     display: none;
   }
-  #answerQuestions .ms-answer-tools button {
+  .aw .aw-scroll {
+    padding-inline: 11px;
+  }
+  .aw .aw-tabs button {
     font-size: 11px;
   }
+  .aw .aw-nav button,
+  .aw .aw-confirm button {
+    font-size: 13px;
+  }
 }
-
-#mathKeyboardModal:has(> .ms-tb:not([hidden])) {
-  overflow: visible;
-}
-#mathKeyboardModal > .ms-tb .ms-tb-head {
-  cursor: default;
-  touch-action: auto;
-}
-.ms-tool-launch {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  border: 1px solid #f2cfb1;
-  background: #fff5e9;
-  color: #9a4515;
-  border-radius: 12px;
-  padding: 9px 13px;
-  font: 600 13px system-ui;
-  cursor: pointer;
-  min-height: 40px;
-}
-.ms-tool-entry {
-  margin: 10px 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.ms-tb {
-  box-sizing: border-box;
-  position: fixed;
-  right: 18px;
-  bottom: 18px;
-  width: min(420px, calc(100vw - 36px));
-  max-height: min(78dvh, 720px);
-  overflow: auto;
-  background: #fffaf5;
-  color: #38291e;
-  border: 1px solid #efcfad;
-  border-radius: 18px;
-  box-shadow: 0 16px 55px #713c2540;
-  z-index: 2147483000;
-  padding: 14px;
-  font: 14px system-ui;
-  overscroll-behavior: contain;
-  isolation: isolate;
-}
-.ms-tb[hidden],
-.ms-tb [hidden] {
-  display: none !important;
-}
-.ms-tb * {
-  box-sizing: border-box;
-}
-.ms-tb button,
-.ms-tb input,
-.ms-tb select,
-.ms-tb textarea {
-  font: inherit;
-  color: #38291e;
-  min-width: 0;
-}
-.ms-tb button {
-  border: 1px solid #ead9c7;
-  background: #fff;
-  border-radius: 9px;
-  padding: 9px;
-  cursor: pointer;
-  min-height: 42px;
-}
-.ms-tb button[aria-pressed="true"],
-.ms-tb .ms-accent {
-  background: #c75b16;
-  color: white;
-  border-color: #c75b16;
-}
-.ms-tb input,
-.ms-tb textarea,
-.ms-tb select {
-  display: block;
-  width: 100%;
-  padding: 9px;
-  border: 1px solid #e6cdb6;
-  border-radius: 8px;
-  background: #fff;
-  box-shadow: none;
-}
-.ms-tb label {
-  display: block;
-  font-size: 12px;
-  font-weight: 600;
-  margin: 5px 0;
-}
-.ms-tb-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
-  cursor: default;
-}
-.ms-tb-head strong {
-  flex: 1;
-  font-size: 17px;
-  color: #9e4515;
-}
-.ms-tb-row {
-  display: flex;
-  gap: 6px;
-  margin: 7px 0;
-}
-.ms-tb-row > * {
-  flex: 1;
-}
-.ms-tb-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 5px;
-}
-.ms-tb-output {
-  display: block;
-  min-height: 42px;
-  padding: 8px;
-  background: #fff0db;
-  border-radius: 9px;
-  font-size: 21px;
-  font-weight: 700;
-  overflow-wrap: anywhere;
-  text-align: right;
-  margin: 6px 0;
-}
-.ms-tb-note {
-  color: #785c49;
-  font-size: 12px;
-  line-height: 1.4;
-  margin: 6px 0;
-}
-.ms-tb-dialog {
-  border: 0;
-  background: transparent;
-  padding: 0;
-  max-width: 100vw;
-  max-height: 100vh;
-  overflow: visible;
-}
-.ms-tb-dialog::backdrop {
-  background: #2e1c1033;
-}
-.ms-tb input[data-expr] {
-  font-size: 16px;
-  margin-top: 5px;
-}
-.ms-tb input[data-expr]:focus {
-  outline: 2px solid #b3480a !important;
-  outline-offset: 0 !important;
-}
-.ms-tb .ms-tb-head {
-  position: sticky;
-  top: -1px;
-  background: #fffaf5;
-  z-index: 1;
-}
-.ms-tb [data-close-tool] {
-  width: 42px;
-  font-size: 22px;
-  line-height: 1;
-}
-.ms-tb button:focus-visible,
-.ms-tool-launch:focus-visible {
-  outline: 2px solid #ad450a;
-  outline-offset: 1px;
-}
-.ms-tb button:active {
-  transform: scale(0.96);
-}
-.ms-tb button:hover {
-  border-color: #c75b16;
-}
-.ms-tb .ms-tb-grid button {
-  padding: 6px 2px;
-}
-.ms-tb [data-history] {
-  overflow-wrap: anywhere;
-}
-#mathKeyboardModal.ms-calculator-open {
-  overflow: visible;
-}
-.ms-tb-dialog[open] .ms-tb {
-  position: relative;
-  inset: auto;
-  max-height: 90vh;
-  max-height: 90dvh;
-  width: min(420px, calc(100vw - 20px));
-}
-@media (max-width: 650px) {
-  .ms-tb {
-    left: 8px;
-    right: 8px;
-    bottom: max(8px, env(safe-area-inset-bottom));
-    width: auto;
-    max-height: 70vh;
-    max-height: 70dvh;
-    padding: 12px;
+@media (max-height: 490px) and (min-width: 600px) {
+  dialog.aw.aw-active[open] {
+    flex-direction: row;
+    width: calc(100vw - 20px);
+    gap: 6px;
+  }
+  .aw.aw-active .aw-sheet {
+    width: 45%;
+    max-height: var(--room);
+    margin: 0;
+  }
+  .aw.aw-active .aw-header {
+    max-height: 115px;
   }
 }

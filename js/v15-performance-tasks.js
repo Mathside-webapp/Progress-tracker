@@ -1979,6 +1979,7 @@
       submitBtn.textContent = a.status === 'archived' ? 'Archived' : existing && !existing.resubmit_allowed ? 'Waiting for teacher approval' : 'Submit performance task';
     }
     $('#performanceOutputHint').textContent = a.status === 'archived' ? 'This performance task is archived. You can view it, but you cannot upload a new output.' : existing && !existing.resubmit_allowed ? `You already submitted ${oldPaths.length} picture${oldPaths.length===1?'':'s'}. Ask your teacher to allow another attempt.` : existing ? `You already submitted ${oldPaths.length} picture${oldPaths.length===1?'':'s'}. Upload a new set for your approved attempt.` : 'Upload one or more clear pictures of your output.';
+    window.MathsideAnswers.performance(a);
     openDialog('performanceSubmitModal');
   }
 
@@ -2006,8 +2007,9 @@
     const classVideoUrl = a.collaboration_mode === 'class' ? String($('#performanceClassVideoUrl')?.value || '').trim() : '';
     const classProjectUrl = a.collaboration_mode === 'class' ? String($('#performanceClassProjectUrl')?.value || '').trim() : '';
     if ([classVideoUrl,classProjectUrl].some(link => link && (!/^https:\/\/[^\s/]+/i.test(link) || link.length > 2048))) return toast('Video and project links must be valid HTTPS URLs.', 'orange');
-    if (!files.length) return toast('Upload at least one picture of your output.', 'orange');
-    if (files.length > 10) return toast('Choose up to 10 output pictures.', 'orange');
+    const explanation = $('#awText').value.trim();
+    if (!files.length && !explanation) return toast('Write your output or attach a picture.', 'orange');
+    if (files.length + Number(Boolean(explanation)) > 10) return toast('Your written output counts as one of the 10 pictures.', 'orange');
     if (files.some(f => !String(f.type||'').startsWith('image/') && !isHeicImage(f))) return toast('Performance task outputs must be image files.', 'orange');
 
     const submitBtn = event.currentTarget.querySelector('button[type="submit"]');
@@ -2024,6 +2026,7 @@
       }
 
       await withLoading('Submitting performance task…','Uploading your output pictures and saving your submission.', async () => {
+        if (explanation) files.unshift(await window.MathsideAnswers.outputImage(explanation));
         for (let i=0; i<files.length; i+=1) {
           const f = await compressImageForUpload(files[i], { maxDimension: 1600, targetBytes: 450 * 1024, hardLimitBytes: 500 * 1024, quality: 0.80, minQuality: 0.50, minLongEdge: 900 });
           const path = `${state.user.id}/${a.id}/${Date.now()}-${i+1}-${safeFileName(f.name)}`;
