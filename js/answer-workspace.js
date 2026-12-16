@@ -395,7 +395,7 @@
     } else {
       if (!by("performanceSubmitForm").reportValidity()) return;
       if (!text.value.trim() && !by("performanceOutputImages").files.length) {
-        toast("Write your output or add a picture first.");
+        StudentUI.missing([],false,true);
         return;
       }
       const p = document.createElement("p");
@@ -440,11 +440,13 @@
       remove.type = "button";
       remove.setAttribute("aria-label", "Remove " + file.name);
       remove.innerHTML = icon("trash");
-      remove.onclick = () =>
+      remove.onclick = () => {
         setFiles(
           d,
           Array.from(inp.files).filter((_, j) => j !== i),
         );
+        StudentUI.attachments(d,false);
+      };
       row.append(pic, details, remove);
       box.append(row);
     });
@@ -508,11 +510,12 @@
   }
   function syncLock() {
     const opened = [activity, pt, by("messageDialog"), by("v10NotificationDialog")].some((d) => d?.open);
-    if (opened && !lock) {
+    const studentPopup = document.querySelector(".sp-window[open],#appLoading.sp-loading[open]");
+    if ((opened || studentPopup) && !lock) {
       lock = { x: scrollX, y: scrollY };
       document.body.style.setProperty("--aw-top", -lock.y + "px");
       document.documentElement.classList.add("aw-locked");
-    } else if (!opened && lock) {
+    } else if (!opened && lock && !studentPopup) {
       document.documentElement.classList.remove("aw-locked");
       document.body.style.removeProperty("--aw-top");
       window.scrollTo({ left: lock.x, top: lock.y, behavior: "instant" });
@@ -535,10 +538,12 @@
       if (saved.length && window.DataTransfer) setFiles(d, saved.concat(Array.from(file.files)));
       else showFiles(d);
       saved = [];
+      StudentUI.attachments(d);
     });
     camera.addEventListener("change", () => {
       if (camera.files.length) setFiles(d, [...file.files, ...camera.files]);
       camera.value = "";
+      StudentUI.attachments(d);
     });
     d.addEventListener("click", (event) => {
       const b = event.target.closest("[data-aw]");
@@ -609,6 +614,7 @@
     }).observe(d, { attributes: true, attributeFilter: ["open"] });
   }
   window.MathsideAnswers = {
+    setFiles, hideTools,
     activity: initActivity,
     performance: initPerformance,
     syncAnswer,

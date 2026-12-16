@@ -87,6 +87,7 @@ let submissionGroupMode = 'section';
 let submissionSort = 'newest';
 let activeTrackingStudentId = null;
 let loadingDepth = 0;
+let studentSigningIn = false;
 const signedUrlCache = new Map();
 const submissionAnswerCache = new Map();
 
@@ -94,6 +95,10 @@ const messageQueue = [];
 let messagePopupOpen = false;
 
 function toast(message, type = 'orange', title = '') {
+  if (state.profile?.role === 'student' && window.StudentUI) {
+    StudentUI.message(String(message || ''), type, title);
+    return;
+  }
   messageQueue.push({ message: String(message || ''), type, title });
   showNextMessage();
 }
@@ -230,35 +235,6 @@ function refreshStudentAnswerProgress() {
   const missingSet = new Set(missing);
   cards.forEach((card, index) => card.classList.toggle('mathside-question-unanswered', missingSet.has(index)));
 }
-
-function confirmStudentIncomplete(unanswered, total) {
-  if (!unanswered.length) return Promise.resolve(true);
-  const modal = $('#studentIncompleteDialog');
-  if (!modal?.showModal) return Promise.resolve(window.confirm(`${unanswered.length} of ${total} questions are unanswered. Submit anyway?`));
-  $('#studentIncompleteMessage').textContent = `${unanswered.length} of ${total} questions are unanswered. You can review them now, or submit with those answers blank.`;
-  return new Promise(resolve => {
-    const review = $('#studentIncompleteReview');
-    const proceed = $('#studentIncompleteProceed');
-    let settled = false;
-    const finish = accepted => {
-      if (settled) return;
-      settled = true;
-      review.removeEventListener('click', onReview);
-      proceed.removeEventListener('click', onProceed);
-      modal.removeEventListener('cancel', onCancel);
-      if (modal.open) modal.close();
-      resolve(accepted);
-    };
-    const onReview = () => finish(false);
-    const onProceed = () => finish(true);
-    const onCancel = event => { event.preventDefault(); finish(false); };
-    review.addEventListener('click', onReview);
-    proceed.addEventListener('click', onProceed);
-    modal.addEventListener('cancel', onCancel);
-    modal.showModal();
-  });
-}
-
 
 function iconSvg(name, className = 'dynamic-icon') {
   const paths = {
@@ -426,6 +402,8 @@ function startLoading(title, message) {
   if (!overlay) return;
   $('#loadingTitle').textContent = title;
   $('#loadingMessage').textContent = message;
+  if (window.StudentUI && (state.profile?.role==='student' || studentSigningIn)) StudentUI.decorateLoading();
+  else overlay.classList.remove('sp-loading');
   overlay.hidden = false;
   overlay.classList.remove('leaving');
   if (typeof overlay.showModal === 'function') {
@@ -949,6 +927,7 @@ $('#authForm').addEventListener('submit', async event => {
   }
 
   try {
+    studentSigningIn = !login.includes('@');
     await withLoading('Signing you in…', 'Opening your Mathside classroom.', async () => {
       let authEmail = login;
       if (!login.includes('@')) {
@@ -962,11 +941,16 @@ $('#authForm').addEventListener('submit', async event => {
     });
   } catch (error) {
     console.error(error);
-    toast(friendlyErrorMessage(error, 'Could not sign in.'), 'orange');
-  }
+    if(studentSigningIn && window.StudentUI) StudentUI.message(friendlyErrorMessage(error, 'Could not sign in.'),'danger','Unable to sign in');
+    else toast(friendlyErrorMessage(error, 'Could not sign in.'), 'orange');
+  } finally {studentSigningIn = false;}
 });
 
-$$('[data-close]').forEach(btn => btn.addEventListener('click', () => closeDialog(btn.dataset.close)));
+$$('[data-close]').forEach(btn => btn.addEventListener('click', () => {
+  const id = btn.dataset.close;
+  if ((id === 'answerModal' || id === 'performanceSubmitModal') && window.StudentUI) return StudentUI.exit(document.getElementById(id));
+  closeDialog(id);
+}));
 // Dialogs no longer close when the user clicks the shaded backdrop.
 // Action dialogs close only through their explicit X/Cancel/Done controls,
 // while notification popups close only through their Close button.
@@ -993,6 +977,7 @@ async function routeAuthenticatedUser() {
     return;
   }
   if (state.profile.role === 'student') {
+    window.StudentUI?.decorateLoading();
     await loadStudentData();
     openStudentApp();
     return;
@@ -3999,7 +3984,7 @@ document.addEventListener('click', event => {
   $('#studentSolutionProofField').classList.toggle('mathside-proof-optional', !photoRequired);
   refreshStudentAnswerProgress();
   openDialog('answerModal');
-  window.MathsideV10?.prepareAnswerDraft?.(assignment);
+  withLoading('Preparing your activity…','Loading your questions and draft.',()=>StudentUI.begin(assignment,false));
   // Draft restore is asynchronous; refresh twice so both a blank form and a
   // restored draft immediately show the formatted answer preview.
   refreshStudentAnswerPreviews();
@@ -4032,56 +4017,50 @@ $('#answerForm').addEventListener('submit', async event => {
     return { question_id: q.id, answer };
   });
   const proofFiles = [...($('#studentSolutionImage')?.files || [])];
-  if (activeStudentAssignment.require_solution_photo !== false && !proofFiles.length) return toast('Upload at least one clear photo of your written solution before submitting.', 'orange');
-  if (proofFiles.some(file => !String(file.type || '').startsWith('image/') && !isHeicImage(file))) return toast('Solution uploads must be image files.', 'orange');
-  if (proofFiles.length > 10) return toast('Choose up to 10 solution pictures for one submission.', 'orange');
   const submitBtn = event.currentTarget.querySelector('button[type="submit"]');
+  if (actionButtonBusy(submitBtn)) return;
+  const task = activeStudentAssignment;
+  const missingPhoto = task.require_solution_photo !== false && !proofFiles.length;
   const unanswered = unansweredStudentQuestionIndexes();
-  if (unanswered.length) {
-    $('#answerQuestions').classList.add('mathside-show-unanswered');
-    refreshStudentAnswerProgress();
-    const proceed = await confirmStudentIncomplete(unanswered, qs.length);
-    if (!proceed) {
-      window.MathsideAnswers.question(unanswered[0]);
+  if (unanswered.length || missingPhoto) {
+    const choice = await StudentUI.missing(unanswered, missingPhoto);
+    if (missingPhoto || choice !== 'anyway') {
+      if (choice === 'review') {
+        if (unanswered.length) MathsideAnswers.question(unanswered[0]);
+        else $('#studentSolutionProofField').scrollIntoView({block:'nearest'});
+      }
       return;
     }
   }
-
-  const previousProofPaths = submissionProofPaths(submissionFor(activeStudentAssignment.id));
-  const uploadedPaths = [];
-  if (!startActionButton(submitBtn, 'Submitting…')) return;
+  if (proofFiles.some(file => !String(file.type || '').startsWith('image/') && !isHeicImage(file))) return toast('Solution uploads must be image files.', 'orange');
+  if (proofFiles.length > 10) return toast('Choose up to 10 solution pictures for one submission.', 'orange');
+  if (!await StudentUI.confirmSubmit() || !startActionButton(submitBtn, 'Submitting…')) return;
+  const previousProofPaths = submissionProofPaths(submissionFor(task.id));
+  const total = totalPoints(task.id);
+  let result;
   try {
-    let rpcResult;
-    await withLoading('Submitting your answers…', proofFiles.length ? `Uploading ${proofFiles.length} solution picture${proofFiles.length === 1 ? '' : 's'} and saving your answers.` : 'Saving your answers without a solution photo.', async () => {
-      for (let index = 0; index < proofFiles.length; index += 1) {
-        const proofFile = await compressImageForUpload(proofFiles[index], { maxDimension: 1600, targetBytes: 450 * 1024, hardLimitBytes: 500 * 1024, quality: 0.80, minQuality: 0.50, minLongEdge: 900 });
-        const proofPath = `${state.user.id}/${activeStudentAssignment.id}/${Date.now()}-${index + 1}-${safeFileName(proofFile.name)}`;
-        const uploadRes = await db.storage.from('mathside-submission-proofs').upload(proofPath, proofFile, { upsert: false });
-        if (uploadRes.error) throw uploadRes.error;
-        uploadedPaths.push(proofPath);
-      }
-      const { data, error } = await db.rpc('mathside_submit_work', {
-        p_assignment_id: activeStudentAssignment.id,
-        p_answers: answers,
-        p_proof_paths: uploadedPaths
+    const uploadedPaths = await StudentUI.submitFiles(proofFiles);
+    await withLoading('Submitting your work…','Saving your answers.', async () => {
+      StudentUI.pendingRecord();
+      const {data,error} = await db.rpc('mathside_submit_work', {
+        p_assignment_id: task.id, p_answers: answers, p_proof_paths: uploadedPaths
       });
-      if (error) throw error;
-      rpcResult = data;
-      if (previousProofPaths.length) {
-        try { await db.storage.from('mathside-submission-proofs').remove(previousProofPaths); } catch {}
-      }
-      await window.MathsideV10?.clearDraft?.(activeStudentAssignment.id);
-      await refreshStudent();
+      if (error) {StudentUI.rejected(error);throw error;}
+      result = data;
+      await StudentUI.recorded();
     });
-    await finishActionButton(submitBtn, 'Done');
-    closeDialog('answerModal');
-    toast(`Submitted! Auto-check score: ${Number(rpcResult?.auto_score || 0)}/${totalPoints(activeStudentAssignment.id)}.`, 'success');
   } catch (error) {
     resetActionButton(submitBtn);
-    console.error(error);
-    if (uploadedPaths.length) { try { await db.storage.from('mathside-submission-proofs').remove(uploadedPaths); } catch {} }
-    toast(friendlyErrorMessage(error, 'Could not submit your answers.'), 'orange');
+    return StudentUI.failure(error);
   }
+  // A successful submission is final even if an optional refresh fails.
+  resetActionButton(submitBtn);
+  closeDialog('answerModal');
+  const score = result?.auto_score;
+  StudentUI.success('Your activity has been submitted.' + (score == null ? '' : ' Auto-check score: '+Number(score)+'/'+total+'.'));
+  if (previousProofPaths.length) db.storage.from('mathside-submission-proofs').remove(previousProofPaths).catch(()=>{});
+  window.MathsideV10?.clearDraft?.(task.id).catch(()=>{});
+  refreshStudent().catch(()=>toast('Your submission was recorded. Refresh to see the latest task status.','orange','Refresh needed'));
 });
 
 // ---------- SUBMISSIONS / GRADING ----------

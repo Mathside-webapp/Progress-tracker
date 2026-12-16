@@ -3,20 +3,22 @@
    Provides app-shell caching, a graceful offline fallback, and controlled updates. */
 
 // Prior deployment caches: mathside-pwa-v47.1-missing-only-restore and mathside-pwa-v46-create-class-theme.
-const CACHE_NAME = 'mathside-pwa-portal-v66-notifications';
+const CACHE_NAME = 'mathside-pwa-portal-v67-student-dialogs';
 const CACHE_PREFIX = 'mathside-pwa-';
 
 const APP_SHELL = [
   './css/scientific-calculator.css?v=66',
   './css/notifications.css?v=66',
   './js/scientific-calculator.js?v=65',
-  './js/answer-workspace.js?v=66',
+  './js/answer-workspace.js?v=67',
+  './js/student-popups.js?v=67',
+  './css/student-popups.css?v=67',
   './css/student-notebook.css?v=63-badge-center',
-  './js/student-notebook.js?v=61-task-overview',
-  './js/app.js?v=66',
+  './js/student-notebook.js?v=67',
+  './js/app.js?v=67',
   './js/competency-tracker.js?v=48-notebook',
-  './js/v15-performance-tasks.js?v=65',
-  './js/v10-features.js?v=66',
+  './js/v15-performance-tasks.js?v=67',
+  './js/v10-features.js?v=67',
   './assets/portal/ui.png',
   './assets/portal/work-icons.webp',
   './assets/portal/exi-home.webp',

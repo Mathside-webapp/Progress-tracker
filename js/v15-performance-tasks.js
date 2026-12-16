@@ -1911,6 +1911,13 @@
   window.renderStudentPerformanceTasks = renderStudentPerformanceTasks;
 
   async function openStudentPerformanceTask(id) {
+    try {
+      await withLoading('Preparing your performance task…','Loading instructions and attachments.',()=>preparePerformanceTask(id));
+    } catch (e) {
+      toast(friendlyErrorMessage(e,'Check your connection and try again.'),'danger','Could not open task');
+    }
+  }
+  async function preparePerformanceTask(id) {
     const a = assignmentById(id); if (!a || !isPerformanceTask(a)) return;
     if (a.status !== 'published' || studentRestoreLocked(a)) return toast('Your previous submission is recorded. This task is closed for you.', 'orange');
     activePerformanceTaskId = id;
@@ -1981,6 +1988,7 @@
     $('#performanceOutputHint').textContent = a.status === 'archived' ? 'This performance task is archived. You can view it, but you cannot upload a new output.' : existing && !existing.resubmit_allowed ? `You already submitted ${oldPaths.length} picture${oldPaths.length===1?'':'s'}. Ask your teacher to allow another attempt.` : existing ? `You already submitted ${oldPaths.length} picture${oldPaths.length===1?'':'s'}. Upload a new set for your approved attempt.` : 'Upload one or more clear pictures of your output.';
     window.MathsideAnswers.performance(a);
     openDialog('performanceSubmitModal');
+    StudentUI.begin(a,true);
   }
 
 
@@ -2008,55 +2016,43 @@
     const classProjectUrl = a.collaboration_mode === 'class' ? String($('#performanceClassProjectUrl')?.value || '').trim() : '';
     if ([classVideoUrl,classProjectUrl].some(link => link && (!/^https:\/\/[^\s/]+/i.test(link) || link.length > 2048))) return toast('Video and project links must be valid HTTPS URLs.', 'orange');
     const explanation = $('#awText').value.trim();
-    if (!files.length && !explanation) return toast('Write your output or attach a picture.', 'orange');
+    if (!files.length && !explanation) return StudentUI.missing([],false,true);
     if (files.length + Number(Boolean(explanation)) > 10) return toast('Your written output counts as one of the 10 pictures.', 'orange');
     if (files.some(f => !String(f.type||'').startsWith('image/') && !isHeicImage(f))) return toast('Performance task outputs must be image files.', 'orange');
 
     const submitBtn = event.currentTarget.querySelector('button[type="submit"]');
-    if (!window.MathsideActionButton?.start(submitBtn, 'Submitting…')) return;
-    const oldPaths = submissionOutputPaths(existing), newPaths = [];
-    let submittedToServer = false;
-    let classLinksWarning = false;
+    if (!await StudentUI.confirmSubmit() || !window.MathsideActionButton.start(submitBtn,'Submitting…')) return;
+    const oldPaths = submissionOutputPaths(existing);
+    let submittedToServer = false, classLinksWarning = false;
     try {
-      let team = null;
-      if ((a.collaboration_mode || 'individual') !== 'individual') {
-        team = await getPerformanceTeamInfo(a.id);
-        if (!team?.is_leader) throw new Error(a.collaboration_mode === 'class' ? 'Only the class representative selected by your teacher may submit this project.' : 'Only your team leader can submit this performance task.');
-        await saveLeaderParticipationRatings(a, team);
-      }
-
-      await withLoading('Submitting performance task…','Uploading your output pictures and saving your submission.', async () => {
-        if (explanation) files.unshift(await window.MathsideAnswers.outputImage(explanation));
-        for (let i=0; i<files.length; i+=1) {
-          const f = await compressImageForUpload(files[i], { maxDimension: 1600, targetBytes: 450 * 1024, hardLimitBytes: 500 * 1024, quality: 0.80, minQuality: 0.50, minLongEdge: 900 });
-          const path = `${state.user.id}/${a.id}/${Date.now()}-${i+1}-${safeFileName(f.name)}`;
-          const up = await db.storage.from('mathside-submission-proofs').upload(path, f, {upsert:false});
-          if (up.error) throw up.error;
-          newPaths.push(path);
+      if (explanation) files.unshift(await window.MathsideAnswers.outputImage(explanation));
+      const newPaths = await StudentUI.submitFiles(files);
+      await withLoading('Submitting performance task…','Saving your output.', async () => {
+        if ((a.collaboration_mode || 'individual') !== 'individual') {
+          const team = await getPerformanceTeamInfo(a.id);
+          if (!team?.is_leader) throw new Error('Only the assigned leader can submit this output.');
+          await saveLeaderParticipationRatings(a, team);
         }
+        StudentUI.pendingRecord();
         const { error } = await db.rpc('mathside_submit_work', { p_assignment_id:a.id, p_answers:[], p_proof_paths:newPaths });
-        if (error) throw error;
+        if (error) {StudentUI.rejected(error);throw error;}
         submittedToServer = true;
+        await StudentUI.recorded();
         if (a.collaboration_mode === 'class') {
-          const linksSaved = await db.rpc('mathside_save_class_submission_links', { p_assignment_id:a.id, p_video_url:classVideoUrl || null, p_project_url:classProjectUrl || null });
-          if (linksSaved.error) {
-            classLinksWarning = true;
-            console.warn('Class project submitted, optional links could not be saved:', linksSaved.error);
-          }
+          const links = await db.rpc('mathside_save_class_submission_links', {p_assignment_id:a.id,p_video_url:classVideoUrl || null,p_project_url:classProjectUrl || null});
+          classLinksWarning = Boolean(links.error);
         }
-        if (oldPaths.length) await removeStoragePaths('mathside-submission-proofs', oldPaths);
-        await refreshStudent();
-        showStudentPanel('performance');
       });
-      await window.MathsideActionButton.done(submitBtn, 'Done');
-      closeDialog('performanceSubmitModal');
-      toast(classLinksWarning ? 'Class project submitted. Optional links were not saved; contact your teacher or ask to resubmit after the database upgrade.' : 'Performance task submitted.', classLinksWarning ? 'orange' : 'success');
     } catch (error) {
-      window.MathsideActionButton?.reset(submitBtn);
-      console.error(error); if (!submittedToServer && newPaths.length) await removeStoragePaths('mathside-submission-proofs', newPaths);
-      if (submittedToServer) { try { await refreshStudent(); } catch (_) {} }
-      toast(submittedToServer ? 'Your project was submitted, but refreshing the page failed. Reopen Mathside to check your submission.' : friendlyErrorMessage(error, 'Could not submit the performance task.'), 'orange');
+      if(!submittedToServer) return StudentUI.failure(error);
+      classLinksWarning = true;
+    } finally {
+      window.MathsideActionButton.reset(submitBtn);
     }
+    closeDialog('performanceSubmitModal');
+    StudentUI.success(classLinksWarning ? 'Your project was submitted. Optional links could not be confirmed. Please contact your teacher.' : 'Your performance task has been submitted.');
+    if(oldPaths.length)removeStoragePaths('mathside-submission-proofs',oldPaths).catch(()=>{});
+    refreshStudent().then(()=>showStudentPanel('performance')).catch(()=>toast('Your project was recorded. Refresh to see its status.','orange','Refresh needed'));
   });
 
 

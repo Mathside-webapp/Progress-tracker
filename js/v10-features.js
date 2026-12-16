@@ -220,50 +220,52 @@
         const input = document.querySelector(`[name="answer_${q.id}"]`);
         if (input) {
           input.value = value;
-          input.dispatchEvent(new Event('input', { bubbles: true }));
+          window.MathsideAnswers?.syncAnswer(input);
         }
       }
     });
     document.dispatchEvent(new CustomEvent('mathside:answer-draft-applied', { detail: { assignmentId: assignment.id } }));
   }
 
-  async function saveDraft() {
-    if (!connected() || state.profile?.role !== 'student' || !activeStudentAssignment) return;
-    const status = document.getElementById('studentDraftStatus');
-    const answers = collectDraftAnswers(activeStudentAssignment);
-    if (status) status.textContent = 'Saving draft…';
-    const { error } = await db.from('mathside_assignment_drafts').upsert({
-      student_id: currentUserId(),
-      assignment_id: activeStudentAssignment.id,
-      answers,
-      updated_at: new Date().toISOString()
-    }, { onConflict: 'student_id,assignment_id' });
-    if (error) {
-      console.warn('Draft save failed:', error.message || error);
-      if (status) status.textContent = 'Draft could not be saved. Check your connection.';
-      return;
-    }
-    if (status) status.textContent = `Draft saved ${new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).format(new Date())}`;
+  let writing = Promise.resolve();
+  function flushDraft() {
+    clearTimeout(feature.draftTimer);
+    if (!connected() || state.profile?.role !== 'student' || !activeStudentAssignment || !document.getElementById('answerModal').open) return Promise.resolve();
+    const task=activeStudentAssignment;
+    const row={student_id:currentUserId(),assignment_id:task.id,answers:collectDraftAnswers(task),updated_at:new Date().toISOString()};
+    const visible=()=>activeStudentAssignment===task && document.getElementById('answerModal').open;
+    const write=async()=>{
+      try{
+        if (!navigator.onLine)throw new Error('Offline');
+        const {error}=await db.from('mathside_assignment_drafts').upsert(row,{onConflict:'student_id,assignment_id'});
+        if(error)throw error;
+        if(visible())StudentUI.draftStatus('Answer saved automatically.',true);
+      } catch {
+        if(visible()){
+          const saved=await StudentUI.saveLocal();
+          if(visible())StudentUI.draftStatus(saved?'Online save failed. Draft saved on this device.':'Draft not saved. Check your connection.',false);
+        }
+      }
+    };
+    writing=writing.then(write,write);
+    return writing;
   }
-
   function queueDraftSave() {
     clearTimeout(feature.draftTimer);
-    feature.draftTimer = setTimeout(() => saveDraft().catch(() => {}), 650);
+    feature.draftTimer=setTimeout(flushDraft,650);
   }
-
-  async function prepareAnswerDraft(assignment) {
+  async function prepareAnswerDraft(assignment,localTime=0) {
     if (!connected() || state.profile?.role !== 'student' || !assignment) return;
     const status = document.getElementById('studentDraftStatus');
-    if (status) status.textContent = 'Loading saved draft…';
-    const { data, error } = await db.from('mathside_assignment_drafts')
-      .select('answers,updated_at')
-      .eq('student_id', currentUserId())
-      .eq('assignment_id', assignment.id)
-      .maybeSingle();
-    if (activeStudentAssignment?.id !== assignment.id) return;
-    if (!error && data?.answers) {
-      applyDraftAnswers(assignment, data.answers);
-      if (status) status.textContent = `Draft restored from ${formatDateTime(data.updated_at)}.`;
+    if(status&&!localTime)status.textContent='Loading saved draft…';
+    const {data,error}=await db.from('mathside_assignment_drafts').select('answers,updated_at')
+      .eq('student_id',currentUserId()).eq('assignment_id',assignment.id).maybeSingle();
+    if(activeStudentAssignment!==assignment||!document.getElementById('answerModal').open)return;
+    if(localTime && (!data?.answers || Date.parse(data.updated_at)<=localTime))return;
+    if(error){StudentUI.draftStatus('Could not load your online draft.',false);return;}
+    if(data?.answers){
+      applyDraftAnswers(assignment,data.answers);
+      if(status)status.textContent='Draft restored from '+formatDateTime(data.updated_at)+'.';
       return;
     }
     const existing = submissionFor(assignment.id);
@@ -280,9 +282,12 @@
 
   async function clearDraft(assignmentId) {
     if (!connected() || !assignmentId) return;
+    clearTimeout(feature.draftTimer);
+    const owner=currentUserId();
+    await writing;
     await db.from('mathside_assignment_drafts')
       .delete()
-      .eq('student_id', currentUserId())
+      .eq('student_id', owner)
       .eq('assignment_id', assignmentId);
   }
 
@@ -1318,7 +1323,7 @@
   window.MathsideV10 = {
     renderStudentPanel,
     renderTeacherView,
-    prepareAnswerDraft,
+    prepareAnswerDraft, collectDraftAnswers, applyDraftAnswers, flushDraft,
     clearDraft,
     refreshNotifications,
     openNotifications,

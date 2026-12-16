@@ -319,6 +319,7 @@ window.MathsideNotebook = (() => {
     if(!b)return;
     const data=b.dataset;
     if(data.nbGo||data.nbTab)search.value='';
+    if(b.id==='spProfileOpen')return StudentUI.profile();
     if(b.id==='nbCopy'){
       const el=get('studentAccountUsername'), msg=get('nbCopyStatus');
       if(el.textContent==='—')return;
@@ -328,7 +329,10 @@ window.MathsideNotebook = (() => {
     }
     if(data.nbGo){
       if(data.nbGo==='calendar'){cursor=monthStart(new Date());selected='';}
-      return navigate(data.nbGo);
+      if(data.nbGo!=='account')StudentUI.panelLoading('Opening '+pages[data.nbGo][0]+'…');
+      navigate(data.nbGo);
+      if(data.nbGo==='account')StudentUI.profile();
+      return;
     }
     if(data.nbTab){kind='all';filter=data.nbTab;sort=filter==='submitted'?'recent':'due';return navigate('activities');}
     if(data.nbFilter){filter=data.nbFilter;showStudentPanel('activities');root.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});}
