@@ -43,8 +43,12 @@
 .nb .nb-row,.nb .nb-taskrow{display:grid;align-items:center;text-align:left;gap:12px;padding:12px 0;width:100%;min-height:61px;border-radius:0}
 .nb .nb-row+.nb-row,.nb article.nb-taskrow{border-top:1px solid #eeeae7}
 .nb .nb-card>.nb-row:last-child{padding-bottom:6px}
-.nb .nb-symbol{display:inline-grid;place-items:center;width:35px;height:35px;border-radius:10px;color:#c34e09;background:#ffead2;font-size:16px;box-shadow:inset 0 0 0 1px #a1561110}
-.nb .nb-symbol.nb-performance{color:#166963;background:#e0f4ef}
+.nb .nb-symbol{
+ display:inline-block;flex:none;width:35px;height:35px;align-self:center;
+ background:url('../assets/portal/work-icons.webp') left center / 200% 100% no-repeat;
+ filter:drop-shadow(0 2px 2px #54200726)
+}
+.nb .nb-symbol.nb-performance{background-position:right center}
 .nb .nb-type{color:var(--muted);font-size:13px}
 .nb .nb-row>i,.nb summary i,.nb .nb-note i:last-child{color:#958e88;font-size:12px}
 .nb .nb-row b,.nb .nb-taskrow>b{font-weight:570;line-height:1.45}
@@ -186,7 +190,7 @@
 @media(max-width:360px){
  #studentApp.nb{--side:11px}
  .nb .nb-taskrow:not(.nb-labels){grid-template-columns:28px minmax(0,1fr) auto}
- .nb .nb-symbol{width:28px;height:30px}
+ .nb .nb-symbol{width:28px;height:28px}
  .nb .nb-controls{gap:6px}
  .nb #nbSort{padding-left:8px}
  .nb .nb-select i:first-child{display:none}
@@ -299,7 +303,6 @@
 .nb .nb-upcoming:has(.nb-performance){
   --wash:#cdf5e5;--edge:#abdfcf;--accent:#126450;--badge:#99e6cc;
 }
-.nb .nb-upcoming .nb-symbol{color:var(--accent);background:var(--badge);box-shadow:var(--press)}
 .nb .nb-upcoming .nb-kind{color:var(--accent)}
 .nb .nb-upcoming .nb-date{color:#594f4a}
 .nb .nb-labels{color:#754328}
@@ -458,13 +461,8 @@
 .nb .nb-upcoming .nb-kind{min-height:36px;color:#864318}
 .nb .nb-upcoming .nb-kind:has(.nb-performance){color:#126450}
 .nb .nb-upcoming:nth-child(3):not(:has(.nb-performance)){--wash:#ffe9c7;--edge:#f2cfa5}
-.nb .nb-upcoming .nb-symbol,.nb .nb-symbol,.nb .nb-focus .nb-symbol{
- display:inline-grid;place-items:center;color:#a04307;background:linear-gradient(#ffead0,#ffcf97);
- box-shadow:inset 0 1px 1px #ffffffad,0 1px 3px #70320d1c,inset 0 0 0 1px #9a410923;border-radius:10px;flex:none}
-.nb .nb-upcoming .nb-performance,.nb .nb-symbol.nb-performance{background:linear-gradient(#ddfaee,#ace8d4);color:#0b634f}
-.nb .nb-kicker .nb-symbol{background:#fff1d4;padding:0;width:26px;height:26px;border:0;margin:0 2px 0 0;border-radius:8px}
-.nb .nb-kicker .nb-symbol .nb-icon{display:block;font-size:14px}
-.nb .nb-reminder .nb-symbol{width:32px;height:32px;padding:0;min-width:32px;font-size:16px}
+.nb .nb-kicker .nb-symbol{width:32px;height:32px;margin-right:2px}
+.nb .nb-reminder .nb-symbol{width:32px;height:32px}
 .nb .nb-reminder strong{flex:1}
 .nb .nb-reminder time{font-size:12px;color:#993d0b;font-weight:610}
 .nb .nb-upcoming .nb-date{font-size:12px;font-weight:500}
@@ -501,7 +499,7 @@
 .nb .nb-grid :is(button,span){border:none;border-radius:9px;min-height:clamp(48px,4.65vw,66px);gap:4px;flex-direction:column}
 .nb .nb-grid button{color:#453227;background:#fcf9f6;font-weight:550}
 .nb .nb-grid button.has-due:after{display:none}
-.nb .nb-grid button em{font-size:10px;font-weight:600;color:inherit}
+.nb .nb-grid button em{font-size:10px;font-weight:600;color:inherit;text-align:center;white-space:normal}
 .nb .nb-grid button.has-due.perf{background:#d6f4e7;color:#095643}
 .nb .nb-grid button.has-due.past{background:#efebe8;color:#6c5b50}
 .nb .nb-grid button.is-today:not([aria-pressed=true]){background:#b8470c;color:#fff}
@@ -546,8 +544,7 @@
 }
 @media(max-width:365px){
  .nb .nb-upcoming{grid-template-columns:29px auto minmax(0,1fr);gap:3px 7px}
- .nb .nb-kicker .nb-symbol{width:21px;height:21px}
- .nb .nb-kicker .nb-symbol>.nb-icon{font-size:12px}
+ .nb .nb-kicker .nb-symbol{width:27px;height:27px}
  .nb .nb-date,.nb .nb-upcoming .nb-date{font-size:11px}
  .nb .nb-tabs button{gap:3px}
 }
@@ -571,8 +568,6 @@
 .nb .nb-grid .is-today[aria-pressed=true]{background:#ffdec1;color:#87320a}
 .nb .nb-kicker{flex-wrap:wrap;white-space:normal}
 .nb .nb-reminder time{white-space:nowrap}
-.nb .nb-kicker .nb-symbol.nb-performance{color:#0b634f;background:#cbf4e5}
-.nb .nb-kicker .nb-symbol{display:inline-grid;place-items:center}
 .nb .nb-when .nb-date{min-width:0}
 .nb .nb-focus .nb-primary{max-width:100%}
 .nb .nb-symbol{flex-shrink:0}
@@ -604,4 +599,29 @@
 .nb h2 .nb-link{flex-shrink:0}
 @media(min-width:1161px){
  .nb .nb-taskrow>.nb-type,.nb .nb-upcoming .nb-date,.nb .nb-reminder time{font-size:13px}
+}
+
+/* Empty lists keep the same card and render their own small Exi scene. */
+.nb .nb-empty-scene{
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  padding:16px 0 10px;color:var(--ink);gap:5px
+}
+.nb .nb-empty-scene img{
+  display:block;width:min(85%,230px);height:auto;aspect-ratio:546/280;
+  object-fit:contain;mix-blend-mode:multiply;margin-bottom:4px
+}
+.nb .nb-empty-scene strong{font:600 20px/1.2 var(--heading-font);letter-spacing:normal}
+.nb .nb-empty-scene p{font:500 13px/1.45 var(--detail-font);color:var(--muted);max-width:42ch}
+.nb .nb-week .nb-empty-scene{border-top:1px solid var(--line);margin-top:12px}
+.nb :is(.nb-week,.nb-comments) .nb-empty-scene img{width:min(80%,166px)}
+.nb :is(.nb-week,.nb-comments) .nb-empty-scene strong{font-size:18px}
+.nb .nb-tasks.nb-tasks-empty{background:#fff;padding-block:clamp(15px,2vw,30px)}
+.nb .nb-tasks-empty .nb-empty{padding:10px 0;text-align:center}
+.nb .nb-tasks-empty .nb-empty-scene img{width:min(86%,276px)}
+.nb .nb-tasks-empty .nb-empty-scene strong{font-size:clamp(20px,2vw,24px)}
+@media(max-width:560px){
+  .nb .nb-empty-scene{padding:12px 0 6px}
+  .nb .nb-empty-scene img{width:min(80%,180px)}
+  .nb .nb-tasks-empty .nb-empty-scene img{width:min(84%,220px)}
+  .nb .nb-empty-scene strong{font-size:18px}
 }

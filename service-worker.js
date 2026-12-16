@@ -3,22 +3,29 @@
    Provides app-shell caching, a graceful offline fallback, and controlled updates. */
 
 // Prior deployment caches: mathside-pwa-v47.1-missing-only-restore and mathside-pwa-v46-create-class-theme.
-const CACHE_NAME = 'mathside-pwa-portal-v58-loading';
+const CACHE_NAME = 'mathside-pwa-portal-v59-empty-scenes';
 const CACHE_PREFIX = 'mathside-pwa-';
 
 const APP_SHELL = [
-  './css/student-notebook.css?v=57-exi-fredoka',
-  './js/student-notebook.js?v=57-exi-fredoka',
-  './js/app.js?v=58-loading',
+  './css/student-notebook.css?v=59-empty-scenes',
+  './js/student-notebook.js?v=59-empty-scenes',
+  './js/app.js?v=59-student-activity',
   './js/competency-tracker.js?v=48-notebook',
   './js/v15-performance-tasks.js?v=48-notebook',
   './js/v10-features.js?v=48-notebook',
   './assets/portal/ui.png',
+  './assets/portal/work-icons.webp',
   './assets/portal/exi-home.webp',
   './assets/portal/exi-task.webp',
   './assets/portal/exi-progress.webp',
   './assets/portal/exi-calendar.webp',
   './assets/portal/exi-account.webp',
+  './assets/portal/empty-submissions.webp',
+  './assets/portal/empty-activities.webp',
+  './assets/portal/empty-performance.webp',
+  './assets/portal/empty-missed.webp',
+  './assets/portal/empty-deadlines.webp',
+  './assets/portal/empty-feedback.webp',
   './assets/portal/panel-icons.png',
   './assets/portal/inter.woff2',
   './assets/portal/fredoka-600.woff2',

@@ -3924,7 +3924,7 @@ async function openStudentResponsePreview(submissionId) {
   const shownScore = submission.status === 'graded' && submission.teacher_score != null ? Number(submission.teacher_score) : Number(submission.auto_score || 0);
   $('#studentResponseTitle').textContent = assignment.title;
   const responseWasLate = Boolean(assignment.due_at && submission.submitted_at && new Date(submission.submitted_at).getTime() > new Date(assignment.due_at).getTime());
-  $('#studentResponseMeta').textContent = `${sectionLabel(sectionById(assignment.section_id))} · Submitted ${formatStudentDate(submission.submitted_at) || ''}${responseWasLate ? ' · LATE SUBMISSION' : ''} · Attempt ${Number(submission.attempt_count || 1)}`;
+  $('#studentResponseMeta').textContent = `${sectionLabel(sectionById(assignment.section_id))} · ${workTypeLabel(assignment)} · Submitted ${formatStudentDate(submission.submitted_at) || ''}${responseWasLate ? ' · LATE SUBMISSION' : ''} · Attempt ${Number(submission.attempt_count || 1)}`;
   $('#studentResponseScore').innerHTML = `<div><span>${submission.status === 'graded' ? 'Teacher score' : 'Auto-check score'}</span><b>${shownScore}<small>/ ${total}</small></b></div><span class="student-status ${submission.status === 'graded' ? 'status-graded' : 'status-submitted'}">${submission.status === 'graded' ? 'Graded' : 'Submitted'}</span>`;
   $('#studentResponseAnswers').innerHTML = qs.map((q, i) => {
     const answer = answers.find(a => a.question_id === q.id);
@@ -3975,7 +3975,7 @@ document.addEventListener('click', event => {
   if (!assignment) return;
   if (assignment.status !== 'published' || studentRestoreLocked(assignment) || (studentHasRecordedSubmission(assignment.id) && !submissionFor(assignment.id) && !studentClearedSubmission(assignment.id))) return toast('Your previous submission is recorded. This activity is closed for you.', 'orange');
   activeStudentAssignment = assignment;
-  $('#answerAssignmentTitle').textContent = assignment.title;
+  $('#answerAssignmentTitle').textContent = assignment.title || 'Activity';
   $('#answerInstructions').textContent = assignment.instructions || '';
   $('#studentActivityPdf').innerHTML = isActivityPdf(assignment.image_path) ? activityReferenceMarkup(assignment) : '';
   if (assignment.image_url && !isActivityPdf(assignment.image_path)) {

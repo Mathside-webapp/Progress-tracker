@@ -13,9 +13,19 @@ window.MathsideNotebook = (() => {
   const icon = name => `<i aria-hidden="true" class="nb-icon" style="--position:${100*icons.indexOf(name)/(icons.length-1)}%"></i>`;
   function sticker(a) {
     const performance=isPerformanceTask(a);
-    return `<span class="nb-symbol ${performance?'nb-performance':''}" aria-label="${workTypeLabel(a)}" role="img">${icon(performance?'clipboard-text':'book-open')}</span>`;
+    const label=workTypeLabel(a);
+    return `<span class="nb-symbol ${performance?'nb-performance':'nb-activity'}" title="${label}" aria-label="${label}" role="img"></span>`;
   }
   const empty = s => `<p class="nb-empty">${s}</p>`;
+  function emptyScene(scene,title,hint){
+    return `<section class="nb-empty-scene" data-empty="${scene}">
+      <img src="assets/portal/empty-${scene}.webp" alt="" width="546" height="280" decoding="async">
+      <strong>${esc(title)}</strong><p>${esc(hint)}</p>
+    </section>`;
+  }
+  function noSubmissions(){
+    return emptyScene('submissions','No submissions yet','Your submitted work will appear here.');
+  }
   const stamp = d => d ? new Date(d).getTime() : 0;
   const deadline = a => stamp(a.due_at) || Infinity;
   const byDate = (a,b) => deadline(a)-deadline(b) || stamp(b.created_at)-stamp(a.created_at);
@@ -126,10 +136,10 @@ window.MathsideNotebook = (() => {
       <div class="nb-stack nb-work">
       ${rest.length?`<section class="nb-up">${heading('Up next','ongoing')}<div>${rest.slice(0,3).map(nextCard).join('')}</div></section>`:''}
       <article class="nb-card nb-recent">${heading('Recently submitted','submitted')}
-      ${records.slice(0,rest.length?3:6).map(p=>recordRow(p)).join('')||empty('Your submissions will appear here.')}</article>
+      ${records.slice(0,rest.length?3:6).map(p=>recordRow(p)).join('')||noSubmissions()}</article>
       </div><div class="nb-stack nb-planner">
       <article class="nb-card nb-week"><h2>This week<button class="nb-link" data-nb-go="calendar">Calendar ${icon('arrow-right')}</button></h2><div>${days}</div>
-      ${soon.length?`<h3>Next deadlines</h3>${soon.map(reminder).join('')}`:empty('No upcoming deadlines.')}</article>
+      ${soon.length?`<h3>Next deadlines</h3>${soon.map(reminder).join('')}`:emptyScene('deadlines','No upcoming deadlines','Your next due dates will appear here.')}</article>
       ${note?`<button class="nb-note nb-card" data-nb-go="grades"><strong>Teacher feedback ${icon('caret-right')}</strong>
       <span>${esc(note.assignment?.title||'Reviewed work')}</span><em>${esc(note.live.feedback)}</em></button>`:''}
       </div></div>`;
@@ -151,6 +161,32 @@ window.MathsideNotebook = (() => {
       ${Object.entries(options).map(([k,v])=>`<option value="${k}" ${k===value?'selected':''}>${v}</option>`).join('')}
       </select>${icon('caret-down')}</label>`;
   }
+  function emptyTasks(term,groups,assignments){
+    // Search misses are not evidence that a student has no work.
+    if(term)return empty('No matching tasks in this view.');
+    const performance=kind==='performance_task';
+    const type=performance?'performance tasks':'activities';
+    if(filter==='submitted'){
+      if(kind==='all')return noSubmissions();
+      return emptyScene('submissions',performance?'No performance tasks submitted':'No activities submitted',
+        'Your submitted '+type+' will appear here.');
+    }
+    if(filter==='missed'){
+      const title=kind==='all'?'No missed tasks':'No missed '+type;
+      const hint=groups.missed.length?'Choose All types to see other missed work.':
+        groups.ongoing.length?'You haven’t missed any deadlines.':'You’re all caught up!';
+      return emptyScene('missed',title,hint);
+    }
+    if(kind==='all'){
+      return emptyScene('activities','No tasks to do',groups.missed.length?
+        'Check the Missed tab for overdue work.':'New activities and performance tasks will appear here.');
+    }
+    const assigned=assignments.some(a=>workType(a)===kind);
+    const title='No '+type+(assigned?' to do':' yet');
+    const hint=groups.missed.some(({a})=>workType(a)===kind)?
+      'Check the Missed tab for overdue work.':'New '+type+' will appear here.';
+    return emptyScene(performance?'performance':'activities',title,hint);
+  }
   function tasks(assignments,records){
     const groups={ongoing:[],submitted:[],missed:[]};
     for(const a of assignments)if(studentNeedsToSubmit(a))groups[studentAssignmentState(a)].push({a});
@@ -165,10 +201,11 @@ window.MathsideNotebook = (() => {
     rows.sort((x,y)=>sort==='title'?String(x.a.title||'').localeCompare(y.a.title||''):sort==='recent'?recent(y)-recent(x):byDate(x.a,y.a));
     return `<div class="nb-tools"><div class="nb-tabs">${Object.entries(tabs).map(([id,label])=>
       `<button data-nb-filter="${id}" aria-pressed="${filter===id}">${label} <b>${groups[id].length}</b></button>`).join('')}</div>
-      <div class="nb-controls">${select('nbType','Filter by type',{all:'All types',written_work:'Activities',performance_task:'Performance tasks'},kind)}
+      <div class="nb-controls">${select('nbType','Filter by type',{all:'All types',written_work:'Activity',performance_task:'Performance Task'},kind)}
       ${select('nbSort','Sort tasks',{due:'Sort by: Due date',recent:'Sort by: Newest',title:'Sort by: Title'},sort,'sort-ascending')}</div></div>
-      <section class="nb-card nb-tasks" aria-label="Tasks"><div class="nb-taskrow nb-labels"><span></span><b>Task name</b><b>Type</b><b>Due date</b><b>Status</b><b>Action</b></div>
-      ${rows.map(taskRow).join('')||empty(term?'No matching tasks in this view.':kind!=='all'?'No matching tasks. Try All types.':filter==='ongoing'?'You have no pending tasks.':filter==='missed'?'No missed work.':'No submissions yet.')}</section>`;
+      <section class="nb-card nb-tasks${rows.length?'':' nb-tasks-empty'}" aria-label="Tasks">
+      ${rows.length?`<div class="nb-taskrow nb-labels"><span></span><b>Task name</b><b>Type</b><b>Due date</b><b>Status</b><b>Action</b></div>
+        ${rows.map(taskRow).join('')}`:emptyTasks(term,groups,assignments)}</section>`;
   }
   function calendarMarker(items, done) {
     if (items.length > 1) return ['multiple',items.length+' tasks'];
@@ -176,7 +213,7 @@ window.MathsideNotebook = (() => {
     if (!a) return ['', ''];
     if (done.has(a.id)) return ['past finished-day','Submitted'];
     if (studentAssignmentState(a)==='missed') return ['past late-day','Missed'];
-    return isPerformanceTask(a) ? ['perf','Performance'] : ['','Activity'];
+    return [isPerformanceTask(a)?'perf':'',workTypeLabel(a)];
   }
   function calendar(assignments,records){
     const y=cursor.getFullYear(),m=cursor.getMonth(),now=new Date();
@@ -194,7 +231,7 @@ window.MathsideNotebook = (() => {
       if(n<1||n>count)return '<span></span>';
       const day=key(d), today=day===key(now), items=dates.get(day)||[];
       const [kind,label]=calendarMarker(items,done);
-      const marker=label||(today?'Today':'');
+      const marker=kind==='perf'?'PT':label||(today?'Today':'');
       const classes=[today?'is-today':'',items.length?'has-due':'',kind].filter(Boolean).join(' ');
       const ariaLabel=[formatStudentDate(d),today?'Today':'',label].filter(Boolean).join(', ');
       return `<button data-nb-day="${n}" class="${classes}" aria-label="${esc(ariaLabel)}" aria-pressed="${selected===day}"${today?' aria-current="date"':''}>${n}${marker?`<em>${marker}</em>`:''}</button>`;
@@ -213,7 +250,9 @@ window.MathsideNotebook = (() => {
         return `<button class="nb-row nb-agenda" ${p?canView(p)?preview(p):'disabled':workAttr(a)}>${sticker(a)}
           <b>${esc(a.title)}<small>${workTypeLabel(a)} · ${selected?status(a,p):time}</small></b>
           <span>${selected?time:formatStudentDate(a.due_at)}</span></button>`;
-      }).join('')||empty(selected?'No deadlines on this day.':'No upcoming deadlines this month. Select a date to check past work.')}</article></div>`;
+      }).join('')||emptyScene('deadlines',
+        selected?'No deadlines on this day':'No upcoming deadlines this month',
+        selected?'Select another date to check its deadlines.':'Select a date to check past work.')}</article></div>`;
   }
   function progress(records){
     const graded=records.filter(p=>p.graded).sort((a,b)=>stamp(b.when)-stamp(a.when));
@@ -225,7 +264,7 @@ window.MathsideNotebook = (() => {
         ${graded.length>3?`<details><summary>All earlier scores</summary>${graded.slice(3).map(p=>recordRow(p,true)).join('')}</details>`:''}</article>
         <article class="nb-card nb-comments"><h2>${icon('pencil')} Teacher feedback</h2>
         ${comments.map((p,i)=>`<details ${i?'':'open'}><summary>${esc(p.assignment?.title||'Reviewed work')}</summary><p>${esc(p.live.feedback)}</p>
-        ${canView(p)?`<button class="nb-link" ${preview(p)}>View work ${icon('arrow-right')}</button>`:''}</details>`).join('')||empty('No teacher comments yet.')}</article></div></div>`;
+        ${canView(p)?`<button class="nb-link" ${preview(p)}>View work ${icon('arrow-right')}</button>`:''}</details>`).join('')||emptyScene('feedback','No feedback yet','Your teacher’s comments will appear here.')}</article></div></div>`;
   }
   // Competencies are calculated by the existing student RPC or its RLS-scoped fallback.
   function skills(target,items,level){
