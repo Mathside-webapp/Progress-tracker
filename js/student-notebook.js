@@ -439,7 +439,7 @@ function createStudyWorkspace(){
     if(!busy&&(!lastRead||Date.now()-lastRead>15000))schedule(0);
   }
   window.addEventListener("online",()=>{if(uid()===owner)schedule(0);});
-  const banner=()=>`<h1 class="nb-banner" hidden><img src="assets/portal/exi-notebook.webp" alt="Notebook" width="1308" height="218" fetchpriority="high" onload="this.parentElement.hidden=false;this.parentElement.nextElementSibling.hidden=true"></h1><div class="nb-study-banner"><div><h1>Notebook</h1><p>Your personal space to learn and review.</p></div><div class="nb-study-art" aria-hidden="true"><span class="nb-study-art-math"></span><span class="nb-study-art-calendar"></span><span class="nb-study-art-geometry"></span></div></div>`;
+  const banner=()=>`<h1 class="nb-banner" hidden><img src="assets/portal/exi-notebook.webp?v=77" alt="Notebook" width="1308" height="218" fetchpriority="high" onload="this.parentElement.hidden=false;this.parentElement.nextElementSibling.hidden=true"></h1><div class="nb-study-banner"><div><h1>Notebook</h1><p>Your personal space to learn and review.</p></div><div class="nb-study-art" aria-hidden="true"><span class="nb-study-art-math"></span><span class="nb-study-art-calendar"></span><span class="nb-study-art-geometry"></span></div></div>`;
   const status=()=>storageOK?cloudState:cloudState+" · Local storage unavailable";
   const fmt=d=>d?formatStudentDate(d):"";
   function notes(){
