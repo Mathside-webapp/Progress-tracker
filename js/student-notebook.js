@@ -6,7 +6,7 @@ window.MathsideNotebook = (() => {
   const view = get('nbView');
   const pages = {
     overview:['Home','house'], activities:['Task','check-square'], grades:['Progress','chart-bar'],
-    calendar:['Calendar','calendar'], account:['Account','user']
+    calendar:['Calendar','calendar'], notebook:['Notebook','book-open'], account:['Account','user']
   };
   const search = get('nbSearch');
   const icons = 'house check-square chart-bar calendar user list caret-right caret-left arrow-right sort-ascending check-circle pencil copy sign-out graduation-cap chalkboard-teacher identification-card chat-text arrow-left bell caret-down calendar-dots list-checks magnifying-glass x book-open clipboard-text'.split(' ');
@@ -37,6 +37,7 @@ window.MathsideNotebook = (() => {
   const tabs = {ongoing:'To do',submitted:'Submitted',missed:'Missed'};
   let filter, kind, sort, cursor, selected, started;
   function reset(){
+    studyWorkspace.reset();
     filter='ongoing'; kind='all'; sort='due';
     cursor=monthStart(new Date()); selected='';
     try {started=new Set(JSON.parse(localStorage.getItem(startedKey())||'[]'));}
@@ -279,6 +280,133 @@ window.MathsideNotebook = (() => {
         ${c.history.map(h=>`<div class="nb-history">${esc(h.title)}${h.archived?' (Archived)':''}<b>${h.score==null?'Not graded':esc(h.score)+(h.max?' / '+esc(h.max):' pts')}</b></div>`).join('')}</details>`;
     }).join('')+'<small>Select a skill to see related work.</small>';
   }
+function makePractice(raw, previous="") {
+  const s=String(raw||"").replace(/\\\(|\\\)|\\left|\\right|\\,/g,"").replace(/\\sqrt\s*\{(\d+)\}/g,"√$1").replace(/x\^\{2\}|x\^2/g,"x²").replace(/−/g,"-").replace(/\s+/g," ").trim().toLowerCase();
+  const pick=(a)=>a[Math.floor(Math.random()*a.length)];
+  let candidates=[];
+  const add=(prompt,answer,solution)=>candidates.push({prompt,answer:String(answer),solution});
+  const root=s.match(/^(?:simplify(?: the (?:following )?(?:radical|expression))?[: ]+)?√\s*\(?(\d+)\)?[.?!]?$/);
+  const linear=s.match(/^(?:solve(?: for x)?[: ]+)?([+-]?\d*)\s*x\s*([+-])\s*(\d+)\s*=\s*([+-]?\d+)[.?!]?$/);
+  const disc=s.match(/^(?:find|compute|calculate|determine)(?: the)? discriminant(?: of| for)?[: ]+([+-]?\d*)\s*x²\s*([+-])\s*(\d*)\s*x\s*([+-])\s*(\d+)\s*=\s*0[.?!]?$/);
+  if(root && +root[1]>0 && +root[1]<=10000) {
+    for(const k of [2,3,4,5,6,7,8,9])for(const n of [2,3,5,6,7]) {
+      const rad=k*k*n;if(rad===+root[1]||rad>500)continue;
+      add("Simplify √"+rad,k+"√"+n,"√"+rad+" = √("+k*k+" × "+n+") = "+k+"√"+n+".");
+    }
+  } else if(linear && linear[1]!== "0") {
+    const a0=Number(linear[1]||1),b0=Number(linear[3])*(linear[2]==="-"?-1:1),c0=Number(linear[4]);
+    if(!Number.isFinite(a0)||!a0)return null;
+    for(const a of [2,3,4,5,6,7,8,9])for(const x of [-4,-3,-2,2,3,4,5,6,7,8]) {
+      const b=pick([2,3,4,5,6,7,8,9])*(b0<0?-1:1),c=a*x+b;
+      if(a===a0&&b===b0&&c===c0)continue;
+      if((c0-b0)/a0<0&&x>0 || (c0-b0)/a0>0&&x<0)continue;
+      add("Solve for x: "+a+"x "+(b<0?"− ":"+ ")+Math.abs(b)+" = "+c,x,a+"x = "+(c-b)+". Divide both sides by "+a+": x = "+x+".");
+    }
+  } else if(disc){
+    const a0=Number(disc[1]||1),b0=Number(disc[3]||1)*(disc[2]==="-"?-1:1),c0=Number(disc[5])*(disc[4]==="-"?-1:1);
+    for(const a of a0===1?[1]:[2,3,4])for(const b of [2,3,4,5,6,7,8,9])for(const c of [1,2,3,4,5,6]) {
+      const bb=b0<0?-b:b,cc=c0<0?-c:c;
+      if(a===a0&&bb===b0&&cc===c0)continue;
+      add("Find the discriminant of "+(a===1?"":a)+"x² "+(bb<0?"− ":"+ ")+Math.abs(bb)+"x "+(cc<0?"− ":"+ ")+Math.abs(cc)+" = 0",bb*bb-4*a*cc,"D = b² − 4ac = ("+bb+")² − 4("+a+")("+cc+") = "+(bb*bb-4*a*cc)+".");
+    }
+  }
+  const options=candidates.filter(x=>x.prompt!==previous);
+  return options.length?pick(options):null;
+}
+function answerMatches(input, expected){
+  const norm=x=>String(x).trim().toLowerCase().replace(/\\\(|\\\)/g,"").replace(/\\sqrt\s*\{(\d+)\}/g,"√$1").replace(/sqrt\s*\(?(\d+)\)?/g,"√$1").replace(/−/g,"-").replace(/^x\s*=\s*/,"").replace(/\s|\*/g,"");
+  const a=norm(input),b=norm(expected);
+  return a===b||(/^[+-]?\d+(?:\.\d+)?$/.test(a)&&/^[+-]?\d+(?:\.\d+)?$/.test(b)&&Number(a)===Number(b));
+}
+function createStudyWorkspace(){
+  let owner="", data={notes:[],mistakes:{}},tab="notes",noteId="",mistakeId="",filter="",storageOK=true;
+  const key=()=> "mathside:study-notebook:v1:"+owner;
+  const uid=()=>String(state.user?.id||"");
+  const write=()=>{if(!owner)return;try{localStorage.setItem(key(),JSON.stringify(data));storageOK=true;}catch{storageOK=false;}};
+  function load(){
+    const id=uid();if(id===owner)return;
+    owner=id;tab="notes";noteId="";mistakeId="";filter="";storageOK=true;data={notes:[],mistakes:{}};
+    if(id)try{const d=JSON.parse(localStorage.getItem(key())||"{}");data.notes=Array.isArray(d.notes)?d.notes:[];data.mistakes=d.mistakes&&typeof d.mistakes==="object"?d.mistakes:{};}catch{storageOK=false;}
+  }
+  function sync(records){
+    load();if(!owner||state.profile?.role!=="student")return;
+    let dirty=false;
+    for(const p of records){
+      if(!p.live||p.live.status!=="graded"||String(p.live.student_id)!==owner||!p.assignment||isPerformanceTask(p.assignment))continue;
+      const answers=state.submissionAnswers.filter(a=>String(a.submission_id)===String(p.live.id));
+      const questions=questionsFor(p.assignmentId);
+      for(const q of questions){
+        const a=answers.find(v=>String(v.question_id)===String(q.id));if(!a)continue;
+        const id=p.assignmentId+":"+q.id;
+        const verdict=a.manual_is_correct!=null?a.manual_is_correct:a.is_correct;
+        if(verdict===true){if(data.mistakes[id]){delete data.mistakes[id];dirty=true;}continue;}
+        if(verdict!==false)continue;
+        const text=String(q.question_text||"");
+        const current={id,assignmentId:p.assignmentId,title:String(p.assignment.title||"Activity"),position:q.position||questions.indexOf(q)+1,question:text,answer:String(a.answer_text||""),comment:String(a.teacher_comment||""),date:p.when||p.live.graded_at||"",attemptId:String(p.live.id)};
+        const old=data.mistakes[id];
+        if(!old||old.question!==text||old.attemptId!==current.attemptId){data.mistakes[id]={...current,practice:makePractice(text),tries:0,correct:0,last:null};dirty=true;}
+        else if(["title","position","answer","comment","date"].some(k=>old[k]!==current[k])){Object.assign(old,current);dirty=true;}
+      }
+    }
+    for(const [id,m] of Object.entries(data.mistakes))if(studentClearedSubmission(m.assignmentId)){delete data.mistakes[id];dirty=true;}
+    if(dirty)write();
+  }
+  const banner=()=>`<div class="nb-study-banner"><div><h1>Notebook</h1><p>Your personal space to learn and review.</p></div><div class="nb-study-art" aria-hidden="true"><span class="nb-study-art-math"></span><span class="nb-study-art-calendar"></span><span class="nb-study-art-geometry"></span></div></div>`;
+  const status=()=>storageOK?"Saved on this device":"Storage unavailable — changes may not persist";
+  const fmt=d=>d?formatStudentDate(d):"";
+  function notes(){
+    const sorted=[...data.notes].sort((a,b)=>String(b.updated).localeCompare(String(a.updated)));
+    const shown=sorted.filter(n=>(n.title+" "+n.body).toLowerCase().includes(filter.toLowerCase()));
+    const n=data.notes.find(n=>n.id===noteId)||shown[0];noteId=n?.id||"";
+    return `<div class="nb-study-columns"><section class="nb-card nb-study-list"><div class="nb-study-head"><h2>My notes</h2><button class="nb-primary" data-study-action="new">+ New note</button></div><input class="nb-study-input" id="nbStudyFilter" aria-label="Search notes" placeholder="Search notes…" value="${esc(filter)}"><div class="nb-study-rows">${shown.map(x=>`<button class="nb-study-row" data-study-note="${esc(x.id)}" aria-pressed="${x.id===noteId}"><span class="nb-study-list-icon">${icon("book-open")}</span><span><b>${esc(x.title||"Untitled note")}</b><small>${esc(fmt(x.updated))}</small></span>${icon("caret-right")}</button>`).join("")||`<p class="nb-study-empty">${filter?"No matching notes.":"No notes yet. Create your first note."}</p>`}</div></section><section class="nb-card nb-study-detail">${n?`<div class="nb-study-head"><input class="nb-study-title" id="nbStudyTitle" aria-label="Note title" maxlength="160" value="${esc(n.title)}" placeholder="Untitled note"><small id="nbStudySaved" role="status">${esc(status())}</small></div><div class="nb-study-toolbar">${["√","²","π","θ","×","÷","−","±","•"].map(v=>`<button class="nb-outline" data-study-symbol="${esc(v)}" aria-label="Insert ${esc(v)}">${esc(v)}</button>`).join("")}</div><textarea class="nb-study-editor" id="nbStudyBody" aria-label="Note content" placeholder="Start writing your notes…" maxlength="50000">${esc(n.body)}</textarea><div class="nb-study-actions"><button class="nb-primary" data-study-action="save">Save note</button><button class="nb-outline" data-study-action="delete">Delete note</button></div>`:`<div class="nb-study-empty"><span class="nb-study-art-small"></span><h2>Make it yours</h2><p>Write formulas, lesson summaries and your own examples.</p><button class="nb-primary" data-study-action="new">+ New note</button></div>`}</section></div>`;
+  }
+  function mistakes(){
+    const all=Object.values(data.mistakes).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+    const topics=[...new Set(all.map(x=>x.title))].sort();
+    const list=all.filter(x=>!filter||x.title===filter);
+    const m=list.find(x=>x.id===mistakeId)||list[0];mistakeId=m?.id||"";
+    return `<div class="nb-study-columns"><section class="nb-card nb-study-list"><div class="nb-study-head"><h2>My mistakes <span class="nb-study-count">${all.length}</span></h2></div><select id="nbStudyTopic" class="nb-study-input" aria-label="Filter by activity"><option value="">All activities</option>${topics.map(t=>`<option value="${esc(t)}" ${t===filter?"selected":""}>${esc(t)}</option>`).join("")}</select><div class="nb-study-rows">${list.map(x=>`<button class="nb-study-row" data-study-mistake="${esc(x.id)}" aria-pressed="${x.id===mistakeId}"><span class="nb-study-list-icon">${icon("clipboard-text")}</span><span><b>${esc(x.title)}</b><small>Question ${esc(x.position)} · ${esc(fmt(x.date))}</small></span><span class="nb-study-pill ${x.correct?"done":""}">${x.correct?"Practiced":"Not practiced"}</span></button>`).join("")||`<div class="nb-study-empty"><span class="nb-study-art-small"></span><p>${filter?"No mistakes for this activity.":"No checked mistakes yet. Incorrect answers from graded activities will appear here automatically."}</p></div>`}</div></section><section class="nb-card nb-study-detail">${m?`<div class="nb-study-head"><div><h2>${esc(m.title)}</h2><small>Question ${esc(m.position)}</small></div><span class="nb-study-pill">Optional practice</span></div><div class="nb-study-compare"><article class="nb-study-original"><h3>Your original mistake</h3><p class="nb-study-question">${richMath(m.question)}</p><small>Your answer</small><p class="nb-study-wrong">${richStudentAnswer(m.answer||"No answer")}</p>${m.comment?`<small>Teacher comment</small><p>${esc(m.comment)}</p>`:""}</article><article class="nb-study-similar"><h3>Similar question</h3>${m.practice?`<p class="nb-study-question">${esc(m.practice.prompt)}</p><small>Automatically prepared · Not graded</small>`:`<p>A verified similar question is not available for this question type yet.</p><small>Review your original question and teacher feedback.</small>`}</article></div>${m.practice?`<label class="nb-study-answer-label" for="nbStudyAnswer">Your practice answer</label><div class="nb-study-answer"><input id="nbStudyAnswer" class="nb-study-input" placeholder="Enter your answer…" autocomplete="off" maxlength="300"><button class="nb-primary" data-study-action="check">Check answer</button></div><p id="nbStudyResult" role="status" class="nb-study-result">${m.last?esc(m.last):""}</p><div class="nb-study-actions"><button class="nb-outline" data-study-action="another">${icon("arrow-right")} Generate another</button><button class="nb-outline" data-study-action="solution">${icon("book-open")} Show solution</button></div><div id="nbStudySolution" class="nb-study-solution" hidden>${esc(m.practice.solution)}</div>`:""}<small>Practice is optional. It does not affect grades or deadlines.</small>`:`<div class="nb-study-empty"><h2>Review at your own pace</h2><p>Choose a recorded mistake to view it and try a similar question when available.</p></div>`}</section></div>`;
+  }
+  function render(){
+    load();return `${banner()}<div id="nbStudyWorkspace"><nav class="nb-card nb-study-tabs" aria-label="Notebook sections"><button data-study-tab="notes" aria-pressed="${tab==="notes"}">${icon("book-open")} My notes</button><button data-study-tab="mistakes" aria-pressed="${tab==="mistakes"}">${icon("x")} Mistakes</button></nav>${tab==="notes"?notes():mistakes()}</div>`;
+  }
+  function redraw(focusId){
+    const v=get("nbStudyWorkspace");if(!v)return;
+    v.innerHTML=`<nav class="nb-card nb-study-tabs" aria-label="Notebook sections"><button data-study-tab="notes" aria-pressed="${tab==="notes"}">${icon("book-open")} My notes</button><button data-study-tab="mistakes" aria-pressed="${tab==="mistakes"}">${icon("x")} Mistakes</button></nav>${tab==="notes"?notes():mistakes()}`;
+    if(focusId)get(focusId)?.focus({preventScroll:true});
+  }
+  root.addEventListener("click",e=>{
+    const b=e.target.closest("#nbStudyWorkspace button");if(!b)return;
+    const d=b.dataset;
+    if(d.studyTab){tab=d.studyTab;filter="";redraw();return;}
+    if(d.studyNote){noteId=d.studyNote;redraw();return;}
+    if(d.studyMistake){mistakeId=d.studyMistake;redraw();return;}
+    const n=data.notes.find(x=>x.id===noteId),m=data.mistakes[mistakeId];
+    if(d.studySymbol&&n){const t=get("nbStudyBody");if(t){t.setRangeText(d.studySymbol,t.selectionStart,t.selectionEnd,"end");t.dispatchEvent(new Event("input",{bubbles:true}));t.focus();}return;}
+    switch(d.studyAction){
+      case "new":{const id=globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random();data.notes.push({id,title:"Untitled note",body:"",updated:new Date().toISOString()});noteId=id;filter="";write();redraw("nbStudyTitle");get("nbStudyTitle")?.select();break;}
+      case "save":write();redraw();break;
+      case "delete":if(n&&window.confirm("Delete this note? This cannot be undone.")){data.notes=data.notes.filter(x=>x.id!==n.id);noteId="";write();redraw();}break;
+      case "check":{const input=get("nbStudyAnswer"),result=get("nbStudyResult");if(!m?.practice||!input?.value.trim()){if(result)result.textContent="Enter an answer first.";break;}const ok=answerMatches(input.value,m.practice.answer);m.tries=(m.tries||0)+1;if(ok)m.correct=(m.correct||0)+1;m.last=ok?"Correct! Well done.":"Not quite. Try again or view the solution.";write();if(result){result.textContent=m.last;result.classList.toggle("correct",ok);}if(ok){const row=[...root.querySelectorAll("[data-study-mistake]")].find(x=>x.dataset.studyMistake===m.id);const pill=row?.querySelector(".nb-study-pill");if(pill){pill.textContent="Practiced";pill.classList.add("done");}}break;}
+      case "another":if(m?.practice){const p=makePractice(m.question,m.practice.prompt);if(p){m.practice=p;m.last=null;write();redraw("nbStudyAnswer");}}break;
+      case "solution":{const s=get("nbStudySolution");if(s){s.hidden=!s.hidden;b.textContent=s.hidden?"Show solution":"Hide solution";}break;}
+    }
+  });
+  root.addEventListener("input",e=>{
+    if(!e.target.closest("#nbStudyWorkspace"))return;
+    if(e.target.id==="nbStudyFilter"){const pos=e.target.selectionStart;filter=e.target.value;redraw("nbStudyFilter");get("nbStudyFilter")?.setSelectionRange(pos,pos);return;}
+    const n=data.notes.find(x=>x.id===noteId);
+    if(n&&["nbStudyTitle","nbStudyBody"].includes(e.target.id)){
+      if(e.target.id==="nbStudyTitle")n.title=e.target.value;else n.body=e.target.value;
+      n.updated=new Date().toISOString();write();const s=get("nbStudySaved");if(s)s.textContent=status();
+      const row=[...root.querySelectorAll("[data-study-note]")].find(x=>x.dataset.studyNote===n.id);if(row){row.querySelector("b").textContent=n.title||"Untitled note";row.querySelector("small").textContent=fmt(n.updated);}
+    }
+  });
+  root.addEventListener("change",e=>{if(e.target.id==="nbStudyTopic"){filter=e.target.value;redraw("nbStudyTopic");}});
+  root.addEventListener("keydown",e=>{if(e.target.id==="nbStudyAnswer"&&e.key==="Enter"){e.preventDefault();root.querySelector('[data-study-action="check"]')?.click();}});
+  return {sync,render,reset(){owner="";load();}};
+}
+  const studyWorkspace=createStudyWorkspace();
   function show(page){
     if(!started)reset();
     if(page==='todo'||page==='performance')search.value='';
@@ -299,6 +427,11 @@ window.MathsideNotebook = (() => {
     const assignments=state.assignments.filter(a=>a.status==='published'&&!a.archived_at&&!(stamp(a.publish_at)>Date.now()));
     const records=studentActivityProgress().filter(p=>p.submitted && !(p.assignment?.status==='published' && studentClearedSubmission(p.assignmentId))).sort((a,b)=>
       stamp(b.live?.submitted_at||b.history?.submitted_at||b.when)-stamp(a.live?.submitted_at||a.history?.submitted_at||a.when));
+    studyWorkspace.sync(records);
+    if(page==='notebook'){
+      if(!get('nbStudyWorkspace')||!get('nbStudyWorkspace').contains(document.activeElement)||!document.activeElement.matches('input,textarea,select'))view.innerHTML=studyWorkspace.render();
+      return page;
+    }
     const title=pages[page][0];
     const header=`<h1 class="nb-banner"><img src="assets/portal/exi-${title.toLowerCase()}.webp"
       alt="${title}" width="1308" height="218" fetchpriority="high"></h1>`;
