@@ -426,7 +426,7 @@ function createStudyWorkspace(){
       }
       data.mistakes=result;lastRead=Date.now();cloudState=Object.keys(outbox).length?"Saving…":"Synced to Mathside";write();
       const panel=get("nbStudyWorkspace");
-      if(panel&&!panel.contains(document.activeElement))redraw();
+      if(panel&&!(panel.contains(document.activeElement)&&document.activeElement.matches("input,textarea,select")))redraw();
       paintStatus();
     }catch(error){
       if(alive(id,rev)){cloudState=Object.keys(outbox).length?"Not synced — retrying when connected":"Offline or sync unavailable";console.warn("Notebook sync:",error);write();paintStatus();}
