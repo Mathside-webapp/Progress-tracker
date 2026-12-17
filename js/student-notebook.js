@@ -319,40 +319,128 @@ function answerMatches(input, expected){
   return a===b||(/^[+-]?\d+(?:\.\d+)?$/.test(a)&&/^[+-]?\d+(?:\.\d+)?$/.test(b)&&Number(a)===Number(b));
 }
 function createStudyWorkspace(){
-  let owner="", data={notes:[],mistakes:{}},tab="notes",noteId="",mistakeId="",filter="",storageOK=true;
-  const key=()=> "mathside:study-notebook:v1:"+owner;
+  let owner="",data={notes:[],mistakes:{}},tab="notes",noteId="",mistakeId="",filter="",storageOK=true;
+  let outbox={},migrated=false,timer=0,busy=false,lastRead=0,epoch=0,cloudState="Connecting…";
   const uid=()=>String(state.user?.id||"");
-  const write=()=>{if(!owner)return;try{localStorage.setItem(key(),JSON.stringify(data));storageOK=true;}catch{storageOK=false;}};
+  const key=()=> "mathside:study-notebook:v1:"+owner;
+  const uuid=()=>globalThis.crypto.randomUUID();
+  const validId=id=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+  const alive=(id,rev)=>owner===id&&uid()===id&&epoch===rev&&state.profile?.role==="student";
+  const write=()=>{if(!owner)return;try{localStorage.setItem(key(),JSON.stringify({...data,cloudOutbox:outbox,cloudMigrated:migrated}));storageOK=true;}catch{storageOK=false;}};
+  function paintStatus(){
+    for(const id of ["nbStudySaved","nbStudyCloud"]) {const el=get(id);if(el)el.textContent=status();}
+  }
+  function queue(table,row,op="upsert"){
+    const k=table+":"+row.id;outbox[k]={table,row:{...row,student_id:owner},op};
+    cloudState="Saving…";write();paintStatus();schedule(650);
+  }
+  function noteRow(n){return {id:n.id,title:n.title||"Untitled note",body:n.body||"",updated_at:n.updated||new Date().toISOString()};}
+  function saveNote(n){queue("mathside_student_notes",noteRow(n));}
+  function practiceRow(m,p,answer=null,correct=null){
+    return {id:p.id,mistake_id:m.id,question_text:p.prompt,correct_answer:p.answer,solution_text:p.solution||"",student_answer:answer,is_correct:correct,created_at:p.created,answered_at:answer===null?null:new Date().toISOString()};
+  }
+  function prepare(m,previous=""){
+    const p=makePractice(m.question,previous);if(!p)return null;
+    return {...p,id:uuid(),created:new Date().toISOString(),answered:false};
+  }
+  function savePractice(m,p,answer=null,correct=null){if(validId(m.id))queue("mathside_practice_attempts",practiceRow(m,p,answer,correct));}
   function load(){
     const id=uid();if(id===owner)return;
-    owner=id;tab="notes";noteId="";mistakeId="";filter="";storageOK=true;data={notes:[],mistakes:{}};
-    if(id)try{const d=JSON.parse(localStorage.getItem(key())||"{}");data.notes=Array.isArray(d.notes)?d.notes:[];data.mistakes=d.mistakes&&typeof d.mistakes==="object"?d.mistakes:{};}catch{storageOK=false;}
-  }
-  function sync(records){
-    load();if(!owner||state.profile?.role!=="student")return;
-    let dirty=false;
-    for(const p of records){
-      if(!p.live||p.live.status!=="graded"||String(p.live.student_id)!==owner||!p.assignment||isPerformanceTask(p.assignment))continue;
-      const answers=state.submissionAnswers.filter(a=>String(a.submission_id)===String(p.live.id));
-      const questions=questionsFor(p.assignmentId);
-      for(const q of questions){
-        const a=answers.find(v=>String(v.question_id)===String(q.id));if(!a)continue;
-        const id=p.assignmentId+":"+q.id;
-        const verdict=a.manual_is_correct!=null?a.manual_is_correct:a.is_correct;
-        if(verdict===true){if(data.mistakes[id]){delete data.mistakes[id];dirty=true;}continue;}
-        if(verdict!==false)continue;
-        const text=String(q.question_text||"");
-        const current={id,assignmentId:p.assignmentId,title:String(p.assignment.title||"Activity"),position:q.position||questions.indexOf(q)+1,question:text,answer:String(a.answer_text||""),comment:String(a.teacher_comment||""),date:p.when||p.live.graded_at||"",attemptId:String(p.live.id)};
-        const old=data.mistakes[id];
-        if(!old||old.question!==text||old.attemptId!==current.attemptId){data.mistakes[id]={...current,practice:makePractice(text),tries:0,correct:0,last:null};dirty=true;}
-        else if(["title","position","answer","comment","date"].some(k=>old[k]!==current[k])){Object.assign(old,current);dirty=true;}
+    clearTimeout(timer);epoch++;owner=id;tab="notes";noteId="";mistakeId="";filter="";storageOK=true;
+    outbox={};migrated=false;busy=false;lastRead=0;cloudState="Connecting…";data={notes:[],mistakes:{}};
+    if(id)try{
+      const d=JSON.parse(localStorage.getItem(key())||"{}");
+      data.notes=Array.isArray(d.notes)?d.notes:[];
+      data.mistakes=d.mistakes&&typeof d.mistakes==="object"?d.mistakes:{};
+      outbox=d.cloudOutbox&&typeof d.cloudOutbox==="object"?d.cloudOutbox:{};
+      migrated=Boolean(d.cloudMigrated);
+      if(!migrated){
+        for(const n of data.notes){if(!validId(n.id))n.id=uuid();}
       }
-    }
-    for(const [id,m] of Object.entries(data.mistakes))if(studentClearedSubmission(m.assignmentId)){delete data.mistakes[id];dirty=true;}
-    if(dirty)write();
+    }catch{storageOK=false;}
   }
+  function schedule(delay=0){
+    clearTimeout(timer);if(!owner)return;
+    timer=setTimeout(()=>{void cloudSync();},delay);
+  }
+  async function readAll(table,fields,id,active=false){
+    const result=[];
+    for(let offset=0;;offset+=500){
+      let q=db.from(table).select(fields).eq("student_id",id).order("id",{ascending:true});
+      if(active)q=q.eq("is_active",true);
+      const {data:rows,error}=await q.range(offset,offset+499);
+      if(error)throw error;
+      result.push(...(rows||[]));if((rows||[]).length<500)return result;
+    }
+  }
+  async function cloudSync(){
+    load();const id=owner,rev=epoch;
+    if(!id||!db||!alive(id,rev)||busy)return;
+    busy=true;cloudState="Syncing…";paintStatus();
+    try{
+      if(!migrated){
+        const legacy=data.notes.filter(n=>!outbox["mathside_student_notes:"+n.id]).map(n=>({...noteRow(n),student_id:id}));
+        for(let i=0;i<legacy.length;i+=100){
+          if(!alive(id,rev))return;
+          const {error}=await db.from("mathside_student_notes").upsert(legacy.slice(i,i+100),{onConflict:"id",ignoreDuplicates:true});
+          if(error)throw error;
+        }
+        if(!alive(id,rev))return;
+        migrated=true;write();
+      }
+      for(const [k,item] of Object.entries(outbox)){
+        if(!alive(id,rev))return;
+        if(!["mathside_student_notes","mathside_practice_attempts"].includes(item.table)||item.row.student_id!==id)continue;
+        const query=item.op==="delete"?db.from(item.table).delete().eq("id",item.row.id).eq("student_id",id):db.from(item.table).upsert(item.row,{onConflict:"id"});
+        const {error}=await query;if(error)throw error;
+        if(!alive(id,rev))return;
+        if(outbox[k]===item)delete outbox[k];write();
+      }
+      if(!alive(id,rev))return;
+      const [notes,mistakes,attempts]=await Promise.all([
+        readAll("mathside_student_notes","id,title,body,updated_at",id),
+        readAll("mathside_student_mistakes","id,assignment_id,submission_id,question_id,attempt_count,activity_title,question_position,question_text,student_answer,teacher_comment,recorded_at",id,true),
+        readAll("mathside_practice_attempts","id,mistake_id,question_text,correct_answer,solution_text,student_answer,is_correct,created_at,answered_at",id)
+      ]);
+      if(!alive(id,rev))return;
+      const localNotes=new Map(data.notes.map(n=>[n.id,n]));
+      const merged=new Map(notes.map(n=>[n.id,{id:n.id,title:n.title,body:n.body,updated:n.updated_at}]));
+      for(const item of Object.values(outbox)){
+        if(item.table!=="mathside_student_notes")continue;
+        if(item.op==="delete")merged.delete(item.row.id);
+        else if(localNotes.has(item.row.id))merged.set(item.row.id,localNotes.get(item.row.id));
+      }
+      data.notes=[...merged.values()];
+      const allAttempts=new Map(attempts.map(a=>[a.id,a]));
+      for(const item of Object.values(outbox))if(item.table==="mathside_practice_attempts"&&item.op==="upsert")allAttempts.set(item.row.id,item.row);
+      const grouped=new Map();
+      for(const a of allAttempts.values()){if(!grouped.has(a.mistake_id))grouped.set(a.mistake_id,[]);grouped.get(a.mistake_id).push(a);}
+      const result={};
+      for(const row of mistakes){
+        const list=(grouped.get(row.id)||[]).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))||String(b.id).localeCompare(String(a.id)));
+        const latest=list[0];
+        const m={id:row.id,assignmentId:row.assignment_id,attemptId:row.submission_id,title:row.activity_title,position:row.question_position,question:row.question_text,answer:row.student_answer||"",comment:row.teacher_comment||"",date:row.recorded_at,tries:list.filter(a=>a.answered_at).length,correct:list.filter(a=>a.is_correct===true).length,last:latest?.answered_at?(latest.is_correct?"Correct! Well done.":"Not quite. Try again or view the solution."):null};
+        m.practice=latest?{id:latest.id,prompt:latest.question_text,answer:latest.correct_answer,solution:latest.solution_text,created:latest.created_at,answered:!!latest.answered_at}:prepare(m);
+        result[m.id]=m;
+        if(!latest&&m.practice)savePractice(m,m.practice);
+      }
+      data.mistakes=result;lastRead=Date.now();cloudState=Object.keys(outbox).length?"Saving…":"Synced to Mathside";write();
+      const panel=get("nbStudyWorkspace");
+      if(panel&&!panel.contains(document.activeElement))redraw();
+      paintStatus();
+    }catch(error){
+      if(alive(id,rev)){cloudState=Object.keys(outbox).length?"Not synced — retrying when connected":"Offline or sync unavailable";console.warn("Notebook sync:",error);write();paintStatus();}
+    }finally{
+      if(alive(id,rev)){busy=false;if(Object.keys(outbox).length)schedule(cloudState.startsWith("Not synced")?15000:700);}
+    }
+  }
+  function sync(){
+    load();if(!owner||state.profile?.role!=="student")return;
+    if(!busy&&(!lastRead||Date.now()-lastRead>15000))schedule(0);
+  }
+  window.addEventListener("online",()=>{if(uid()===owner)schedule(0);});
   const banner=()=>`<div class="nb-study-banner"><div><h1>Notebook</h1><p>Your personal space to learn and review.</p></div><div class="nb-study-art" aria-hidden="true"><span class="nb-study-art-math"></span><span class="nb-study-art-calendar"></span><span class="nb-study-art-geometry"></span></div></div>`;
-  const status=()=>storageOK?"Saved on this device":"Storage unavailable — changes may not persist";
+  const status=()=>storageOK?cloudState:cloudState+" · Local storage unavailable";
   const fmt=d=>d?formatStudentDate(d):"";
   function notes(){
     const sorted=[...data.notes].sort((a,b)=>String(b.updated).localeCompare(String(a.updated)));
@@ -368,11 +456,11 @@ function createStudyWorkspace(){
     return `<div class="nb-study-columns"><section class="nb-card nb-study-list"><div class="nb-study-head"><h2>My mistakes <span class="nb-study-count">${all.length}</span></h2></div><select id="nbStudyTopic" class="nb-study-input" aria-label="Filter by activity"><option value="">All activities</option>${topics.map(t=>`<option value="${esc(t)}" ${t===filter?"selected":""}>${esc(t)}</option>`).join("")}</select><div class="nb-study-rows">${list.map(x=>`<button class="nb-study-row" data-study-mistake="${esc(x.id)}" aria-pressed="${x.id===mistakeId}"><span class="nb-study-list-icon">${icon("clipboard-text")}</span><span><b>${esc(x.title)}</b><small>Question ${esc(x.position)} · ${esc(fmt(x.date))}</small></span><span class="nb-study-pill ${x.correct?"done":""}">${x.correct?"Practiced":"Not practiced"}</span></button>`).join("")||`<div class="nb-study-empty"><span class="nb-study-art-small"></span><p>${filter?"No mistakes for this activity.":"No checked mistakes yet. Incorrect answers from graded activities will appear here automatically."}</p></div>`}</div></section><section class="nb-card nb-study-detail">${m?`<div class="nb-study-head"><div><h2>${esc(m.title)}</h2><small>Question ${esc(m.position)}</small></div><span class="nb-study-pill">Optional practice</span></div><div class="nb-study-compare"><article class="nb-study-original"><h3>Your original mistake</h3><p class="nb-study-question">${richMath(m.question)}</p><small>Your answer</small><p class="nb-study-wrong">${richStudentAnswer(m.answer||"No answer")}</p>${m.comment?`<small>Teacher comment</small><p>${esc(m.comment)}</p>`:""}</article><article class="nb-study-similar"><h3>Similar question</h3>${m.practice?`<p class="nb-study-question">${esc(m.practice.prompt)}</p><small>Automatically prepared · Not graded</small>`:`<p>A verified similar question is not available for this question type yet.</p><small>Review your original question and teacher feedback.</small>`}</article></div>${m.practice?`<label class="nb-study-answer-label" for="nbStudyAnswer">Your practice answer</label><div class="nb-study-answer"><input id="nbStudyAnswer" class="nb-study-input" placeholder="Enter your answer…" autocomplete="off" maxlength="300"><button class="nb-primary" data-study-action="check">Check answer</button></div><p id="nbStudyResult" role="status" class="nb-study-result">${m.last?esc(m.last):""}</p><div class="nb-study-actions"><button class="nb-outline" data-study-action="another">${icon("arrow-right")} Generate another</button><button class="nb-outline" data-study-action="solution">${icon("book-open")} Show solution</button></div><div id="nbStudySolution" class="nb-study-solution" hidden>${esc(m.practice.solution)}</div>`:""}<small>Practice is optional. It does not affect grades or deadlines.</small>`:`<div class="nb-study-empty"><h2>Review at your own pace</h2><p>Choose a recorded mistake to view it and try a similar question when available.</p></div>`}</section></div>`;
   }
   function render(){
-    load();return `${banner()}<div id="nbStudyWorkspace"><nav class="nb-card nb-study-tabs" aria-label="Notebook sections"><button data-study-tab="notes" aria-pressed="${tab==="notes"}">${icon("book-open")} My notes</button><button data-study-tab="mistakes" aria-pressed="${tab==="mistakes"}">${icon("x")} Mistakes</button></nav>${tab==="notes"?notes():mistakes()}</div>`;
+    load();return `${banner()}<div id="nbStudyWorkspace"><div class="nb-study-cloud" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px"><small id="nbStudyCloud" role="status">${esc(status())}</small><button class="nb-link" data-study-action="sync">Sync now</button></div><nav class="nb-card nb-study-tabs" aria-label="Notebook sections"><button data-study-tab="notes" aria-pressed="${tab==="notes"}">${icon("book-open")} My notes</button><button data-study-tab="mistakes" aria-pressed="${tab==="mistakes"}">${icon("x")} Mistakes</button></nav>${tab==="notes"?notes():mistakes()}</div>`;
   }
   function redraw(focusId){
     const v=get("nbStudyWorkspace");if(!v)return;
-    v.innerHTML=`<nav class="nb-card nb-study-tabs" aria-label="Notebook sections"><button data-study-tab="notes" aria-pressed="${tab==="notes"}">${icon("book-open")} My notes</button><button data-study-tab="mistakes" aria-pressed="${tab==="mistakes"}">${icon("x")} Mistakes</button></nav>${tab==="notes"?notes():mistakes()}`;
+    v.innerHTML=`<div class="nb-study-cloud" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px"><small id="nbStudyCloud" role="status">${esc(status())}</small><button class="nb-link" data-study-action="sync">Sync now</button></div><nav class="nb-card nb-study-tabs" aria-label="Notebook sections"><button data-study-tab="notes" aria-pressed="${tab==="notes"}">${icon("book-open")} My notes</button><button data-study-tab="mistakes" aria-pressed="${tab==="mistakes"}">${icon("x")} Mistakes</button></nav>${tab==="notes"?notes():mistakes()}`;
     if(focusId)get(focusId)?.focus({preventScroll:true});
   }
   root.addEventListener("click",e=>{
@@ -384,11 +472,12 @@ function createStudyWorkspace(){
     const n=data.notes.find(x=>x.id===noteId),m=data.mistakes[mistakeId];
     if(d.studySymbol&&n){const t=get("nbStudyBody");if(t){t.setRangeText(d.studySymbol,t.selectionStart,t.selectionEnd,"end");t.dispatchEvent(new Event("input",{bubbles:true}));t.focus();}return;}
     switch(d.studyAction){
-      case "new":{const id=globalThis.crypto?.randomUUID?.()||Date.now()+"-"+Math.random();data.notes.push({id,title:"Untitled note",body:"",updated:new Date().toISOString()});noteId=id;filter="";write();redraw("nbStudyTitle");get("nbStudyTitle")?.select();break;}
-      case "save":write();redraw();break;
-      case "delete":if(n&&window.confirm("Delete this note? This cannot be undone.")){data.notes=data.notes.filter(x=>x.id!==n.id);noteId="";write();redraw();}break;
-      case "check":{const input=get("nbStudyAnswer"),result=get("nbStudyResult");if(!m?.practice||!input?.value.trim()){if(result)result.textContent="Enter an answer first.";break;}const ok=answerMatches(input.value,m.practice.answer);m.tries=(m.tries||0)+1;if(ok)m.correct=(m.correct||0)+1;m.last=ok?"Correct! Well done.":"Not quite. Try again or view the solution.";write();if(result){result.textContent=m.last;result.classList.toggle("correct",ok);}if(ok){const row=[...root.querySelectorAll("[data-study-mistake]")].find(x=>x.dataset.studyMistake===m.id);const pill=row?.querySelector(".nb-study-pill");if(pill){pill.textContent="Practiced";pill.classList.add("done");}}break;}
-      case "another":if(m?.practice){const p=makePractice(m.question,m.practice.prompt);if(p){m.practice=p;m.last=null;write();redraw("nbStudyAnswer");}}break;
+      case "new":{const id=uuid();const note={id,title:"Untitled note",body:"",updated:new Date().toISOString()};data.notes.push(note);noteId=id;filter="";saveNote(note);redraw("nbStudyTitle");get("nbStudyTitle")?.select();break;}
+      case "sync":schedule(0);break;
+      case "save":if(n)saveNote(n);schedule(0);redraw();break;
+      case "delete":if(n&&window.confirm("Delete this note? This cannot be undone.")){data.notes=data.notes.filter(x=>x.id!==n.id);noteId="";queue("mathside_student_notes",{id:n.id},"delete");redraw();}break;
+      case "check":{const input=get("nbStudyAnswer"),result=get("nbStudyResult");if(!m?.practice||!input?.value.trim()){if(result)result.textContent="Enter an answer first.";break;}const ok=answerMatches(input.value,m.practice.answer);if(!validId(m.id)){if(result)result.textContent="Connect to Mathside to sync this mistake before practicing.";schedule(0);break;}if(m.practice.answered)m.practice={...m.practice,id:uuid(),created:new Date().toISOString(),answered:false};savePractice(m,m.practice,input.value.trim(),ok);m.practice.answered=true;m.tries=(m.tries||0)+1;if(ok)m.correct=(m.correct||0)+1;m.last=ok?"Correct! Well done.":"Not quite. Try again or view the solution.";write();if(result){result.textContent=m.last;result.classList.toggle("correct",ok);}if(ok){const row=[...root.querySelectorAll("[data-study-mistake]")].find(x=>x.dataset.studyMistake===m.id);const pill=row?.querySelector(".nb-study-pill");if(pill){pill.textContent="Practiced";pill.classList.add("done");}}break;}
+      case "another":if(m?.practice&&validId(m.id)){const p=prepare(m,m.practice.prompt);if(p){m.practice=p;m.last=null;savePractice(m,p);redraw("nbStudyAnswer");}}break;
       case "solution":{const s=get("nbStudySolution");if(s){s.hidden=!s.hidden;b.textContent=s.hidden?"Show solution":"Hide solution";}break;}
     }
   });
@@ -398,13 +487,13 @@ function createStudyWorkspace(){
     const n=data.notes.find(x=>x.id===noteId);
     if(n&&["nbStudyTitle","nbStudyBody"].includes(e.target.id)){
       if(e.target.id==="nbStudyTitle")n.title=e.target.value;else n.body=e.target.value;
-      n.updated=new Date().toISOString();write();const s=get("nbStudySaved");if(s)s.textContent=status();
+      n.updated=new Date().toISOString();saveNote(n);const s=get("nbStudySaved");if(s)s.textContent=status();
       const row=[...root.querySelectorAll("[data-study-note]")].find(x=>x.dataset.studyNote===n.id);if(row){row.querySelector("b").textContent=n.title||"Untitled note";row.querySelector("small").textContent=fmt(n.updated);}
     }
   });
   root.addEventListener("change",e=>{if(e.target.id==="nbStudyTopic"){filter=e.target.value;redraw("nbStudyTopic");}});
   root.addEventListener("keydown",e=>{if(e.target.id==="nbStudyAnswer"&&e.key==="Enter"){e.preventDefault();root.querySelector('[data-study-action="check"]')?.click();}});
-  return {sync,render,reset(){owner="";load();}};
+  return {sync,render,reset(){clearTimeout(timer);epoch++;owner="";load();}};
 }
   const studyWorkspace=createStudyWorkspace();
   function show(page){
