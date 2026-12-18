@@ -2587,6 +2587,7 @@ $('#questionBuilder').addEventListener('click', event => {
 });
 
 let mathKeyboardTarget = null;
+let mathKeyboardOptions = null;
 let mathKeyboardSelection = { start: 0, end: 0 };
 let mathKeyboardGeometryBound = false;
 let mathKeyboardTouchHandledAt = 0;
@@ -2784,17 +2785,25 @@ try {
   window.customElements?.whenDefined?.('math-field')?.then(promoteMathKeyboardToMathLive).catch?.(() => {});
 } catch (_) {}
 
-function openMathKeyboard(target, label = 'Math field') {
+function openMathKeyboard(target, label = 'Math field', options = null) {
   if (!target) return;
   mathKeyboardTarget = target;
+  mathKeyboardOptions = options;
+  const isNote = Boolean(options?.onInsert);
+  $('#mathKeyboardModal')?.classList.toggle('nb-equation-mode', isNote);
+  const noteTools = $('#mathKeyboardNotebookTools');
+  const removeButton = $('#mathKeyboardRemoveEquationBtn');
+  if (noteTools) noteTools.hidden = !isNote;
+  if (removeButton) removeButton.hidden = !options?.onRemove;
+  $('#mathKeyboardInsertBtn').textContent = options?.insertLabel || 'Insert into field';
   mathKeyboardSelection = {
     start: Number.isInteger(target.selectionStart) ? target.selectionStart : String(target.value || '').length,
     end: Number.isInteger(target.selectionEnd) ? target.selectionEnd : String(target.value || '').length
   };
   const isStudentAnswer = Boolean(target.closest?.('.student-math-answer-wrap'));
-  const initialValue = isStudentAnswer ? studentAnswerLatex(target.value) : '';
+  const initialValue = options?.initialValue ?? (isStudentAnswer ? studentAnswerLatex(target.value) : '');
   setMathKeyboardEditorMode(isMathLiveReady(), initialValue);
-  $('#mathKeyboardTargetLabel').textContent = `Insert formatted mathematics into: ${label}.`;
+  $('#mathKeyboardTargetLabel').textContent = options?.description || `Insert formatted mathematics into: ${label}.`;
   openMathKeyboardDialog();
 
   // Reset to the numeric keypad every time so a reopened keyboard is predictable.
@@ -2811,11 +2820,17 @@ function openMathKeyboard(target, label = 'Math field') {
   // iOS can ignore an immediate focus during a modal transition. Focus on the
   // next frame and once more shortly after; the Mathside keypad remains usable
   // even if iOS refuses to open its native software keyboard.
-  requestAnimationFrame(() => focusMathKeyboardEditor());
-  setTimeout(focusMathKeyboardEditor, 120);
+  const focusIfOpen = () => {
+    if ($('#mathKeyboardModal')?.hasAttribute('open')) focusMathKeyboardEditor();
+  };
+  requestAnimationFrame(focusIfOpen);
+  setTimeout(focusIfOpen, 120);
 }
 
 function closeMathKeyboard() {
+  const options = mathKeyboardOptions;
+  mathKeyboardOptions = null;
+  mathKeyboardTarget = null;
   closeMathKeyboardDialog();
   try {
     window.mathVirtualKeyboard?.hide?.();
@@ -2824,6 +2839,7 @@ function closeMathKeyboard() {
     }
   } catch (_) {}
   document.documentElement.style.setProperty('--math-vk-height', '0px');
+  options?.onClose?.();
 }
 
 function mathKeyboardTriggerFromEvent(event) {
@@ -2907,6 +2923,10 @@ $('#mathKeyboardModal')?.addEventListener('cancel', event => {
   event.preventDefault();
   closeMathKeyboard();
 });
+$('#mathKeyboardRemoveEquationBtn')?.addEventListener('click', () => {
+  if (!mathKeyboardOptions?.onRemove) return;
+  if (mathKeyboardOptions.onRemove() !== false) closeMathKeyboard();
+});
 $('#mathKeyboardInsertBtn')?.addEventListener('click', () => {
   if (!mathKeyboardTarget) return closeMathKeyboard();
   const editor = currentMathKeyboardEditor();
@@ -2914,6 +2934,10 @@ $('#mathKeyboardInsertBtn')?.addEventListener('click', () => {
   if (!latex) return toast('Enter your answer in the Math Keyboard first.', 'orange', 'Math Keyboard');
   if (/\\placeholder\s*\{\s*\}/i.test(latex) || /^\s*\^/.test(latex)) {
     return toast('Your math answer is incomplete. Fill every blank in the Math Keyboard before inserting it.', 'orange', 'Complete your answer');
+  }
+  if (mathKeyboardOptions?.onInsert) {
+    if (mathKeyboardOptions.onInsert(latex) !== false) closeMathKeyboard();
+    return;
   }
   const current = String(mathKeyboardTarget.value || '');
   const start = Math.max(0, Math.min(mathKeyboardSelection.start, current.length));

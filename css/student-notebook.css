@@ -741,3 +741,17 @@
 /* Crop the baked-in white top margin of the approved Notebook artwork only. */
 #studentApp.nb .nb-notebook-banner{overflow:hidden;}
 #studentApp.nb .nb-notebook-banner img{display:block;width:100%;height:auto;max-width:none;margin-top:-0.85%;}
+
+/* Notebook math: preserve its original paper/card styling. */
+.nb .nb-study-toolbar .nb-equation-insert{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:750;white-space:nowrap;padding-inline:10px;color:#9d3b08;background:#fff0da;border-color:#edb677}
+.nb .nb-study-toolbar .nb-equation-insert span{font-size:17px;line-height:1}
+.nb .nb-study-editor[contenteditable]{position:relative;white-space:pre-wrap;overflow-wrap:anywhere;resize:vertical;overflow:auto;min-height:260px;line-height:1.85;cursor:text}
+.nb .nb-study-editor[data-empty="true"]::before{content:attr(data-placeholder);color:#756e67;pointer-events:none;position:absolute;top:10px;left:12px}
+.nb .nb-study-editor .nb-note-equation{display:inline-flex;vertical-align:middle;max-width:100%;overflow-x:auto;align-items:center;line-height:1.45;min-height:28px;padding:3px 6px;margin:1px 2px;border:1px solid #efcfad;background:#fff8ed;color:inherit;border-radius:6px;font-family:inherit;font-size:inherit;cursor:pointer;white-space:nowrap;text-align:left;touch-action:manipulation}
+.nb .nb-study-editor .nb-note-equation:hover,.nb .nb-study-editor .nb-note-equation:focus-visible{border-color:#d76c25;background:#fff0d9;outline:2px solid #d76c25;outline-offset:1px}
+.nb .nb-study-editor .nb-note-equation math-span{font-size:1.12em;pointer-events:none;max-width:none;user-select:none}
+.nb .nb-study-math-hint{margin:0 0 5px;color:#756257;font-size:12px;line-height:1.4}
+#mathKeyboardNotebookTools[hidden],#mathKeyboardRemoveEquationBtn[hidden]{display:none!important}
+#mathKeyboardRemoveEquationBtn{color:#a53022}
+#mathKeyboardModal.nb-equation-mode .math-keyboard-actions>div{flex-wrap:wrap}
+@media(max-width:480px){.nb .nb-study-editor[contenteditable]{min-height:220px}.nb .nb-study-toolbar .nb-equation-insert{min-height:38px}}

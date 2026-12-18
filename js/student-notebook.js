@@ -320,7 +320,7 @@ function answerMatches(input, expected){
 }
 function createStudyWorkspace(){
   let owner="",data={notes:[],mistakes:{}},tab="notes",noteId="",mistakeId="",filter="",storageOK=true;
-  let outbox={},migrated=false,timer=0,busy=false,lastRead=0,epoch=0,cloudState="Connecting…",noteAction=null;
+  let outbox={},migrated=false,timer=0,busy=false,lastRead=0,epoch=0,cloudState="Connecting…",noteAction=null,equationSession=null,savedNoteRange=null;
   const uid=()=>String(state.user?.id||"");
   const key=()=> "mathside:study-notebook:v1:"+owner;
   const uuid=()=>globalThis.crypto.randomUUID();
@@ -346,7 +346,7 @@ function createStudyWorkspace(){
   function savePractice(m,p,answer=null,correct=null){if(validId(m.id))queue("mathside_practice_attempts",practiceRow(m,p,answer,correct));}
   function load(){
     const id=uid();if(id===owner)return;
-    clearTimeout(timer);epoch++;noteAction=null;owner=id;tab="notes";noteId="";mistakeId="";filter="";storageOK=true;
+    clearTimeout(timer);epoch++;noteAction=null;equationSession=null;savedNoteRange=null;owner=id;tab="notes";noteId="";mistakeId="";filter="";storageOK=true;
     outbox={};migrated=false;busy=false;lastRead=0;cloudState="Connecting…";data={notes:[],mistakes:{}};
     if(id)try{
       const d=JSON.parse(localStorage.getItem(key())||"{}");
@@ -426,7 +426,7 @@ function createStudyWorkspace(){
       }
       data.mistakes=result;lastRead=Date.now();cloudState=Object.keys(outbox).length?"Saving…":"Synced to Mathside";write();
       const panel=get("nbStudyWorkspace");
-      if(panel&&!(panel.contains(document.activeElement)&&document.activeElement.matches("input,textarea,select")))redraw();
+      if(panel&&!isEditing())redraw();
       paintStatus();
     }catch(error){
       if(alive(id,rev)){cloudState=Object.keys(outbox).length?"Not synced — retrying when connected":"Offline or sync unavailable";console.warn("Notebook sync:",error);write();paintStatus();}
@@ -442,11 +442,130 @@ function createStudyWorkspace(){
   const banner=()=>`<h1 class="nb-banner nb-notebook-banner" hidden><img src="assets/portal/exi-notebook.webp?v=77" alt="Notebook" width="1308" height="218" fetchpriority="high" onload="this.parentElement.hidden=false;this.parentElement.nextElementSibling.hidden=true"></h1><div class="nb-study-banner"><div><h1>Notebook</h1><p>Your personal space to learn and review.</p></div><div class="nb-study-art" aria-hidden="true"><span class="nb-study-art-math"></span><span class="nb-study-art-calendar"></span><span class="nb-study-art-geometry"></span></div></div>`;
   const status=()=>storageOK?cloudState:cloudState+" · Local storage unavailable";
   const fmt=d=>d?formatStudentDate(d):"";
+
+  // Keep the existing text-column format: ordinary prose + \( LaTeX \).
+  // Chips are atomic, escaped DOM elements; only their original LaTeX is saved.
+  const NOTE_LIMIT=50000;
+  const mathToken=/\\\(([\s\S]*?)\\\)/g;
+  const forbiddenMath=/\\(?:href|url|html\w*|includegraphics|class|style|cssId|require|input|write|def|newcommand|renewcommand)\b/i;
+  const wrapEquation=latex=>"\\("+latex+"\\)";
+  function equationHTML(latex){
+    const safe=esc(latex);
+    const visible=forbiddenMath.test(latex)?safe:'<math-span>'+safe+'</math-span>';
+    return '<button type="button" class="nb-note-equation" contenteditable="false" data-study-equation="'+safe+'" aria-label="Edit equation: '+safe+'" title="Edit equation">'+visible+'</button>';
+  }
+  function noteBodyHTML(body){
+    const source=String(body||"");
+    let result="",last=0;
+    for(const m of source.matchAll(mathToken)){
+      result+=esc(source.slice(last,m.index))+equationHTML(m[1]);last=m.index+m[0].length;
+    }
+    return result+esc(source.slice(last));
+  }
+  const isBlock=node=>node.nodeType===1&&/^(DIV|P|LI|UL|OL|PRE|BLOCKQUOTE|H[1-6])$/.test(node.tagName);
+  function readNoteDOM(node){
+    if(node.nodeType===3)return node.nodeValue||"";
+    if(node.nodeType===1&&node.hasAttribute("data-study-equation"))return wrapEquation(node.dataset.studyEquation);
+    if(node.nodeType===1&&node.tagName==="BR")return "\n";
+    const children=[...node.childNodes];
+    if(children.length===1&&children[0].nodeName==="BR")return "";
+    let text="",previousBlock=false,seen=false;
+    for(const child of children){
+      const block=isBlock(child);
+      if(seen&&(block||previousBlock))text+="\n";
+      text+=readNoteDOM(child);previousBlock=block;seen=true;
+    }
+    return text;
+  }
+  function noteEditor(){return get("nbStudyBody");}
+  function belongsToEditor(editor,range){
+    return Boolean(editor&&range&&editor.contains(range.startContainer)&&editor.contains(range.endContainer)&&
+      !(range.startContainer.nodeType===1?range.startContainer:range.startContainer.parentElement)?.closest("[data-study-equation]")&&
+      !(range.endContainer.nodeType===1?range.endContainer:range.endContainer.parentElement)?.closest("[data-study-equation]"));
+  }
+  function captureNoteRange(){
+    const editor=noteEditor(),selection=window.getSelection();
+    if(selection?.rangeCount){
+      const range=selection.getRangeAt(0);
+      if(belongsToEditor(editor,range))savedNoteRange=range.cloneRange();
+    }
+  }
+  document.addEventListener("selectionchange",captureNoteRange);
+  function noteRange(editor){
+    captureNoteRange();
+    if(belongsToEditor(editor,savedNoteRange))return savedNoteRange.cloneRange();
+    const range=document.createRange();range.selectNodeContents(editor);range.collapse(false);return range;
+  }
+  function restoreNoteRange(editor,range){
+    if(!editor?.isConnected)return;
+    editor.focus({preventScroll:true});
+    const selected=belongsToEditor(editor,range)?range:document.createRange();
+    if(!belongsToEditor(editor,range)){selected.selectNodeContents(editor);selected.collapse(false);}
+    const selection=window.getSelection();selection?.removeAllRanges();selection?.addRange(selected);
+    savedNoteRange=selected.cloneRange();
+  }
+  function noteLengthWarning(){toast("Notes can contain up to 50,000 characters. Shorten the note before adding more.","orange","Notebook");}
+  function replaceNoteRange(editor,range,html,raw){
+    if(!belongsToEditor(editor,range))return null;
+    if(readNoteDOM(editor).length-readNoteDOM(range.cloneContents()).length+raw.length>NOTE_LIMIT){
+      noteLengthWarning();return null;
+    }
+    const template=document.createElement("template");template.innerHTML=html;
+    const fragment=template.content,last=fragment.lastChild;
+    range.deleteContents();
+    if(last){range.insertNode(fragment);range.setStartAfter(last);}
+    range.collapse(true);
+    savedNoteRange=range.cloneRange();
+    editor.dispatchEvent(new Event("input",{bubbles:true}));
+    return savedNoteRange;
+  }
+  function insertNoteText(editor,text){
+    const range=replaceNoteRange(editor,noteRange(editor),noteBodyHTML(text),text);
+    if(range)restoreNoteRange(editor,range);
+  }
+  function isEditing(){
+    const panel=get("nbStudyWorkspace"),active=document.activeElement;
+    return Boolean(equationSession||(panel?.contains(active)&&(active?.matches("input,textarea,select,[contenteditable=true]")||active?.closest("#nbStudyBody,.nb-study-toolbar"))));
+  }
+  function openNoteEquation(n,chip=null){
+    const editor=noteEditor();
+    if(!editor||!n||noteAction||equationSession||!alive(owner,epoch))return;
+    const id=owner,rev=epoch,targetId=n.id;
+    let range=noteRange(editor);
+    if(chip){
+      range=document.createRange();range.selectNode(chip);
+    }
+    const session={};equationSession=session;
+    const valid=()=>alive(id,rev)&&noteId===targetId&&editor.isConnected&&editor===noteEditor();
+    const finish=(html,raw)=>{
+      if(!valid())return true;
+      const updated=replaceNoteRange(editor,range,html,raw);
+      if(!updated)return false;
+      range=updated.cloneRange();return true;
+    };
+    openMathKeyboard(editor,"Notebook",{
+      initialValue:chip?.dataset.studyEquation||"",
+      description:chip?"Edit the equation in your notebook.":"Write an equation to insert into your note.",
+      insertLabel:chip?"Update equation":"Insert equation",
+      onInsert(latex){
+        if(forbiddenMath.test(latex)||/\\[()]/.test(latex)||latex.length>NOTE_LIMIT){
+          toast("Use mathematical symbols and expressions only.","orange","Notebook");return false;
+        }
+        if(/\{\s*\}/.test(latex)){toast("Fill in all empty parts of the equation before inserting it.","orange","Notebook");return false;}
+        return finish(equationHTML(latex),wrapEquation(latex));
+      },
+      onRemove:chip?()=>finish("",""):null,
+      onClose(){
+        if(equationSession===session)equationSession=null;
+        if(valid())restoreNoteRange(editor,range);
+      }
+    });
+  }
   function notes(){
     const sorted=[...data.notes].sort((a,b)=>String(b.updated).localeCompare(String(a.updated)));
     const shown=sorted.filter(n=>(n.title+" "+n.body).toLowerCase().includes(filter.toLowerCase()));
     const n=data.notes.find(n=>n.id===noteId)||shown[0];noteId=n?.id||"";
-    return `<div class="nb-study-columns"><section class="nb-card nb-study-list"><div class="nb-study-head"><h2>My notes</h2><button class="nb-primary" data-study-action="new">+ New note</button></div><input class="nb-study-input" id="nbStudyFilter" aria-label="Search notes" placeholder="Search notes…" value="${esc(filter)}"><div class="nb-study-rows">${shown.map(x=>`<button class="nb-study-row" data-study-note="${esc(x.id)}" aria-pressed="${x.id===noteId}"><span class="nb-study-list-icon">${icon("book-open")}</span><span><b>${esc(x.title||"Untitled note")}</b><small>${esc(fmt(x.updated))}</small></span>${icon("caret-right")}</button>`).join("")||`<p class="nb-study-empty">${filter?"No matching notes.":"No notes yet. Create your first note."}</p>`}</div></section><section class="nb-card nb-study-detail">${n?`<div class="nb-study-head"><input class="nb-study-title" id="nbStudyTitle" aria-label="Note title" maxlength="160" value="${esc(n.title)}" placeholder="Untitled note"><small id="nbStudySaved" role="status">${esc(status())}</small></div><div class="nb-study-toolbar">${["√","²","π","θ","×","÷","−","±","•"].map(v=>`<button class="nb-outline" data-study-symbol="${esc(v)}" aria-label="Insert ${esc(v)}">${esc(v)}</button>`).join("")}</div><textarea class="nb-study-editor" id="nbStudyBody" aria-label="Note content" placeholder="Start writing your notes…" maxlength="50000">${esc(n.body)}</textarea><div class="nb-study-actions"><button class="nb-primary" data-study-action="save">Save note</button><button class="nb-outline" data-study-action="delete">Delete note</button></div>`:`<div class="nb-study-empty"><span class="nb-study-art-small"></span><h2>Make it yours</h2><p>Write formulas, lesson summaries and your own examples.</p><button class="nb-primary" data-study-action="new">+ New note</button></div>`}</section></div>`;
+    return `<div class="nb-study-columns"><section class="nb-card nb-study-list"><div class="nb-study-head"><h2>My notes</h2><button class="nb-primary" data-study-action="new">+ New note</button></div><input class="nb-study-input" id="nbStudyFilter" aria-label="Search notes" placeholder="Search notes…" value="${esc(filter)}"><div class="nb-study-rows">${shown.map(x=>`<button class="nb-study-row" data-study-note="${esc(x.id)}" aria-pressed="${x.id===noteId}"><span class="nb-study-list-icon">${icon("book-open")}</span><span><b>${esc(x.title||"Untitled note")}</b><small>${esc(fmt(x.updated))}</small></span>${icon("caret-right")}</button>`).join("")||`<p class="nb-study-empty">${filter?"No matching notes.":"No notes yet. Create your first note."}</p>`}</div></section><section class="nb-card nb-study-detail">${n?`<div class="nb-study-head"><input class="nb-study-title" id="nbStudyTitle" aria-label="Note title" maxlength="160" value="${esc(n.title)}" placeholder="Untitled note"><small id="nbStudySaved" role="status">${esc(status())}</small></div><div class="nb-study-toolbar"><button type="button" class="nb-outline nb-equation-insert" data-study-action="equation"><span aria-hidden="true">ƒx</span> Insert equation</button>${["√","²","π","θ","×","÷","−","±","•"].map(v=>`<button type="button" class="nb-outline" data-study-symbol="${esc(v)}" aria-label="Insert ${esc(v)}">${esc(v)}</button>`).join("")}</div><p class="nb-study-math-hint" id="nbStudyMathHint">Write your notes normally. Tap an equation to edit it.</p><div class="nb-study-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note content" aria-describedby="nbStudyMathHint" id="nbStudyBody" data-placeholder="Start writing your notes…" data-empty="${!n.body}">${noteBodyHTML(n.body)}</div><div class="nb-study-actions"><button class="nb-primary" data-study-action="save">Save note</button><button class="nb-outline" data-study-action="delete">Delete note</button></div>`:`<div class="nb-study-empty"><span class="nb-study-art-small"></span><h2>Make it yours</h2><p>Write formulas, lesson summaries and your own examples.</p><button class="nb-primary" data-study-action="new">+ New note</button></div>`}</section></div>`;
   }
   function mistakes(){
     const all=Object.values(data.mistakes).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
@@ -460,6 +579,7 @@ function createStudyWorkspace(){
   }
   function redraw(focusId){
     const v=get("nbStudyWorkspace");if(!v)return;
+    savedNoteRange=null;
     v.innerHTML=`<div class="nb-study-cloud" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px"><small id="nbStudyCloud" role="status">${esc(status())}</small><button class="nb-link" data-study-action="sync">Sync now</button></div><nav class="nb-card nb-study-tabs" aria-label="Notebook sections"><button data-study-tab="notes" aria-pressed="${tab==="notes"}">${icon("book-open")} My notes</button><button data-study-tab="mistakes" aria-pressed="${tab==="mistakes"}">${icon("x")} Mistakes</button></nav>${tab==="notes"?notes():mistakes()}`;
     if(focusId)get(focusId)?.focus({preventScroll:true});
   }
@@ -527,7 +647,9 @@ function createStudyWorkspace(){
     if(d.studyNote){noteId=d.studyNote;redraw();return;}
     if(d.studyMistake){mistakeId=d.studyMistake;redraw();return;}
     const n=data.notes.find(x=>x.id===noteId),m=data.mistakes[mistakeId];
-    if(d.studySymbol&&n){const t=get("nbStudyBody");if(t){t.setRangeText(d.studySymbol,t.selectionStart,t.selectionEnd,"end");t.dispatchEvent(new Event("input",{bubbles:true}));t.focus();}return;}
+    if(b.hasAttribute("data-study-equation")&&n){openNoteEquation(n,b);return;}
+    if(d.studyAction==="equation"&&n){openNoteEquation(n);return;}
+    if(d.studySymbol&&n){const t=noteEditor();if(t)insertNoteText(t,d.studySymbol);return;}
     switch(d.studyAction){
       case "new":case "save":case "delete":void runNoteAction(d.studyAction,n);break;
       case "sync":schedule(0);break;
@@ -541,14 +663,52 @@ function createStudyWorkspace(){
     if(e.target.id==="nbStudyFilter"){const pos=e.target.selectionStart;filter=e.target.value;redraw("nbStudyFilter");get("nbStudyFilter")?.setSelectionRange(pos,pos);return;}
     const n=data.notes.find(x=>x.id===noteId);
     if(n&&["nbStudyTitle","nbStudyBody"].includes(e.target.id)){
-      if(e.target.id==="nbStudyTitle")n.title=e.target.value;else n.body=e.target.value;
+      if(e.target.id==="nbStudyTitle")n.title=e.target.value;
+      else{
+        const editor=e.target,body=readNoteDOM(editor);
+        if(body.length>NOTE_LIMIT){
+          editor.innerHTML=noteBodyHTML(n.body);editor.dataset.empty=String(!n.body);savedNoteRange=null;
+          restoreNoteRange(editor,null);noteLengthWarning();return;
+        }
+        editor.dataset.empty=String(!body);
+        if(body===n.body)return;
+        n.body=body;
+      }
       n.updated=new Date().toISOString();saveNote(n);const s=get("nbStudySaved");if(s)s.textContent=status();
       const row=[...root.querySelectorAll("[data-study-note]")].find(x=>x.dataset.studyNote===n.id);if(row){row.querySelector("b").textContent=n.title||"Untitled note";row.querySelector("small").textContent=fmt(n.updated);}
     }
   });
+
+  root.addEventListener("pointerdown",e=>{
+    if(e.target.closest("#nbStudyWorkspace .nb-study-toolbar"))captureNoteRange();
+  });
+  root.addEventListener("paste",e=>{
+    const editor=noteEditor();if(!editor?.contains(e.target))return;
+    e.preventDefault();if(e.clipboardData)insertNoteText(editor,e.clipboardData.getData("text/plain"));
+  });
+  root.addEventListener("drop",e=>{
+    const editor=noteEditor();if(!editor?.contains(e.target))return;
+    e.preventDefault();
+    const text=e.dataTransfer?.getData("text/plain");
+    if(text){
+      const range=document.caretRangeFromPoint?.(e.clientX,e.clientY);
+      if(belongsToEditor(editor,range))savedNoteRange=range;
+      const selection=window.getSelection();selection?.removeAllRanges();
+      insertNoteText(editor,text);
+    }
+  });
+  for(const type of ["copy","cut"])root.addEventListener(type,e=>{
+    const editor=noteEditor();if(!editor?.contains(e.target))return;
+    const range=noteRange(editor);if(range.collapsed||!e.clipboardData)return;
+    e.preventDefault();e.clipboardData.setData("text/plain",readNoteDOM(range.cloneContents()));
+    if(type==="cut"){
+      const next=replaceNoteRange(editor,range,"","");
+      if(next)restoreNoteRange(editor,next);
+    }
+  });
   root.addEventListener("change",e=>{if(e.target.id==="nbStudyTopic"){filter=e.target.value;redraw("nbStudyTopic");}});
   root.addEventListener("keydown",e=>{if(e.target.id==="nbStudyAnswer"&&e.key==="Enter"){e.preventDefault();root.querySelector('[data-study-action="check"]')?.click();}});
-  return {sync,render,reset(){clearTimeout(timer);epoch++;owner="";load();}};
+  return {sync,render,isEditing,reset(){clearTimeout(timer);epoch++;equationSession=null;savedNoteRange=null;owner="";load();}};
 }
   const studyWorkspace=createStudyWorkspace();
   function show(page){
@@ -573,7 +733,7 @@ function createStudyWorkspace(){
       stamp(b.live?.submitted_at||b.history?.submitted_at||b.when)-stamp(a.live?.submitted_at||a.history?.submitted_at||a.when));
     studyWorkspace.sync(records);
     if(page==='notebook'){
-      if(!get('nbStudyWorkspace')||!get('nbStudyWorkspace').contains(document.activeElement)||!document.activeElement.matches('input,textarea,select'))view.innerHTML=studyWorkspace.render();
+      if(!get('nbStudyWorkspace')||!studyWorkspace.isEditing())view.innerHTML=studyWorkspace.render();
       return page;
     }
     const title=pages[page][0];
