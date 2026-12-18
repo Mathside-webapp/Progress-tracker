@@ -320,7 +320,7 @@ function answerMatches(input, expected){
 }
 function createStudyWorkspace(){
   let owner="",data={notes:[],mistakes:{}},tab="notes",noteId="",mistakeId="",filter="",storageOK=true;
-  let outbox={},migrated=false,timer=0,busy=false,lastRead=0,epoch=0,cloudState="Connecting…";
+  let outbox={},migrated=false,timer=0,busy=false,lastRead=0,epoch=0,cloudState="Connecting…",noteAction=null;
   const uid=()=>String(state.user?.id||"");
   const key=()=> "mathside:study-notebook:v1:"+owner;
   const uuid=()=>globalThis.crypto.randomUUID();
@@ -346,7 +346,7 @@ function createStudyWorkspace(){
   function savePractice(m,p,answer=null,correct=null){if(validId(m.id))queue("mathside_practice_attempts",practiceRow(m,p,answer,correct));}
   function load(){
     const id=uid();if(id===owner)return;
-    clearTimeout(timer);epoch++;owner=id;tab="notes";noteId="";mistakeId="";filter="";storageOK=true;
+    clearTimeout(timer);epoch++;noteAction=null;owner=id;tab="notes";noteId="";mistakeId="";filter="";storageOK=true;
     outbox={};migrated=false;busy=false;lastRead=0;cloudState="Connecting…";data={notes:[],mistakes:{}};
     if(id)try{
       const d=JSON.parse(localStorage.getItem(key())||"{}");
@@ -463,6 +463,63 @@ function createStudyWorkspace(){
     v.innerHTML=`<div class="nb-study-cloud" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px"><small id="nbStudyCloud" role="status">${esc(status())}</small><button class="nb-link" data-study-action="sync">Sync now</button></div><nav class="nb-card nb-study-tabs" aria-label="Notebook sections"><button data-study-tab="notes" aria-pressed="${tab==="notes"}">${icon("book-open")} My notes</button><button data-study-tab="mistakes" aria-pressed="${tab==="mistakes"}">${icon("x")} Mistakes</button></nav>${tab==="notes"?notes():mistakes()}`;
     if(focusId)get(focusId)?.focus({preventScroll:true});
   }
+  // Only explicit note actions open a modal; typing keeps the existing silent autosave.
+  // The outbox remains the source of truth for offline edits and server acknowledgement.
+  async function waitForNoteSync(id,rev,noteKey){
+    if(!navigator.onLine||!db)return "pending";
+    schedule(0);
+    const deadline=Date.now()+10000;
+    while(alive(id,rev)){
+      if(!outbox[noteKey])return "synced";
+      if(!navigator.onLine||(!busy&&cloudState.startsWith("Not synced"))||Date.now()>=deadline)return "pending";
+      await sleep(100);
+    }
+    return "cancelled";
+  }
+  async function runNoteAction(action,n){
+    if(noteAction||!owner||!alive(owner,epoch)||((action==="save"||action==="delete")&&!n))return;
+    const token={},id=owner,rev=epoch;
+    noteAction=token;
+    let targetId=n?.id, outcome="cancelled";
+    const labels={new:"Creating your note…",save:"Saving your note…",delete:"Deleting your note…"};
+    try{
+      if(action==="delete"&&!await StudentUI.confirmNoteDelete(n.title)){
+        if(alive(id,rev)&&noteId===targetId)get("nbStudyWorkspace")?.querySelector('[data-study-action="delete"]')?.focus({preventScroll:true});
+        return;
+      }
+      if(!alive(id,rev))return;
+      await withLoading(labels[action],"Please wait while Mathside updates your notebook.",async()=>{
+        if(action==="new"){
+          targetId=uuid();
+          const note={id:targetId,title:"Untitled note",body:"",updated:new Date().toISOString()};
+          data.notes.push(note);noteId=targetId;filter="";saveNote(note);
+        }else if(action==="save"){
+          saveNote(n);
+        }else{
+          data.notes=data.notes.filter(x=>x.id!==targetId);
+          if(noteId===targetId)noteId="";
+          queue("mathside_student_notes",{id:targetId},"delete");
+        }
+        redraw();
+        outcome=await waitForNoteSync(id,rev,"mathside_student_notes:"+targetId);
+      });
+      if(!alive(id,rev)||!get("nbStudyWorkspace"))return;
+      if(outcome==="pending"){
+        const detail=storageOK
+          ? "Your change is saved on this device and will sync automatically when the connection is available."
+          : "Your change has not synced, and local storage is unavailable. Keep Mathside open and use Sync now to retry.";
+        await StudentUI.message(detail,storageOK?"warning":"danger","Note sync pending");
+      }
+      if(action==="new"&&noteId===targetId&&alive(id,rev)){
+        const input=get("nbStudyTitle");input?.focus({preventScroll:true});input?.select();
+      }
+    }catch(error){
+      console.warn("Notebook action:",error);
+      if(alive(id,rev)&&get("nbStudyWorkspace"))await StudentUI.message("Check your connection and use Sync now to retry.","danger","Unable to update note");
+    }finally{
+      if(noteAction===token)noteAction=null;
+    }
+  }
   root.addEventListener("click",e=>{
     const b=e.target.closest("#nbStudyWorkspace button");if(!b)return;
     const d=b.dataset;
@@ -472,10 +529,8 @@ function createStudyWorkspace(){
     const n=data.notes.find(x=>x.id===noteId),m=data.mistakes[mistakeId];
     if(d.studySymbol&&n){const t=get("nbStudyBody");if(t){t.setRangeText(d.studySymbol,t.selectionStart,t.selectionEnd,"end");t.dispatchEvent(new Event("input",{bubbles:true}));t.focus();}return;}
     switch(d.studyAction){
-      case "new":{const id=uuid();const note={id,title:"Untitled note",body:"",updated:new Date().toISOString()};data.notes.push(note);noteId=id;filter="";saveNote(note);redraw("nbStudyTitle");get("nbStudyTitle")?.select();break;}
+      case "new":case "save":case "delete":void runNoteAction(d.studyAction,n);break;
       case "sync":schedule(0);break;
-      case "save":if(n)saveNote(n);schedule(0);redraw();break;
-      case "delete":if(n&&window.confirm("Delete this note? This cannot be undone.")){data.notes=data.notes.filter(x=>x.id!==n.id);noteId="";queue("mathside_student_notes",{id:n.id},"delete");redraw();}break;
       case "check":{const input=get("nbStudyAnswer"),result=get("nbStudyResult");if(!m?.practice||!input?.value.trim()){if(result)result.textContent="Enter an answer first.";break;}const ok=answerMatches(input.value,m.practice.answer);if(!validId(m.id)){if(result)result.textContent="Connect to Mathside to sync this mistake before practicing.";schedule(0);break;}if(m.practice.answered)m.practice={...m.practice,id:uuid(),created:new Date().toISOString(),answered:false};savePractice(m,m.practice,input.value.trim(),ok);m.practice.answered=true;m.tries=(m.tries||0)+1;if(ok)m.correct=(m.correct||0)+1;m.last=ok?"Correct! Well done.":"Not quite. Try again or view the solution.";write();if(result){result.textContent=m.last;result.classList.toggle("correct",ok);}if(ok){const row=[...root.querySelectorAll("[data-study-mistake]")].find(x=>x.dataset.studyMistake===m.id);const pill=row?.querySelector(".nb-study-pill");if(pill){pill.textContent="Practiced";pill.classList.add("done");}}break;}
       case "another":if(m?.practice&&validId(m.id)){const p=prepare(m,m.practice.prompt);if(p){m.practice=p;m.last=null;savePractice(m,p);redraw("nbStudyAnswer");}}break;
       case "solution":{const s=get("nbStudySolution");if(s){s.hidden=!s.hidden;b.textContent=s.hidden?"Show solution":"Hide solution";}break;}

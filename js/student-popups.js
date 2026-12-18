@@ -178,6 +178,19 @@
       ).result) === "submit"
     );
   }
+  async function confirmNoteDelete(title) {
+    const label = String(title || "Untitled note").trim() || "Untitled note";
+    const name = label.length > 90 ? label.slice(0, 90) + "…" : label;
+    const view = popup(
+      "missing",
+      "Delete this note?",
+      "“" + name + "” will be removed from your notebook. This cannot be undone.",
+      button("cancel", "Keep note", null, "muted") + button("delete", "Delete note", "x", "danger"),
+    );
+    view.d.querySelector('[data-sp="cancel"]')?.focus({preventScroll:true});
+    view.d.addEventListener("cancel", () => view.finish("cancel"));
+    return (await view.result) === "delete";
+  }
   function success(body) {
     return popup("success", "Submitted successfully!", body, button("done", "Done", "check")).result;
   }
@@ -631,6 +644,7 @@
     attachments,
     submitFiles,
     confirmSubmit,
+    confirmNoteDelete,
     success,
     missing,
     recorded,
